@@ -34,6 +34,9 @@ jobs:
       - name: Probe feedNet API (Discovery)
         run: python src/probe_api.py
 
+      - name: Scrape feedNet Live Data
+        run: python src/fetch_reports.py
+
       - name: Generate Base Map (Step 1)
         run: python src/build_base_map.py
 
