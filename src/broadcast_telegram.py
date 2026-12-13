@@ -16,6 +16,7 @@ def broadcast_to_telegram():
     html_path = os.path.join(base_dir, "mesh_map_offline.html")
 
     base_url = f"https://api.telegram.org/bot{BOT_TOKEN}"
+    failures = 0
 
     # 1. Send the Snapshot Image
     print("Uploading visual snapshot to Telegram...")
@@ -41,7 +42,9 @@ def broadcast_to_telegram():
             response.raise_for_status()
             print("Snapshot uploaded successfully.")
     except Exception as e:
-        print(f"Failed to send photo: {e}")
+        failures += 1
+        # Don't print e: request exceptions include the URL, which contains the bot token
+        print(f"Failed to send photo: {type(e).__name__}")
 
     # 2. Send the Offline HTML File
     print("Uploading offline HTML mesh...")
@@ -68,7 +71,12 @@ def broadcast_to_telegram():
             response.raise_for_status()
             print("HTML Document uploaded successfully.")
     except Exception as e:
-        print(f"Failed to send document: {e}")
+        failures += 1
+        print(f"Failed to send document: {type(e).__name__}")
+
+    # Make the workflow step go red instead of silently "succeeding"
+    if failures:
+        sys.exit(1)
 
 if __name__ == "__main__":
     broadcast_to_telegram()

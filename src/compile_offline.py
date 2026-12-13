@@ -50,4 +50,8 @@ def make_html_offline(input_file, output_file):
 
 if __name__ == "__main__":
     # In production, these paths will be relative to the GitHub Actions workspace
-    make_html_offline("mesh_map_base.html", "mesh_map_offline.html")
+    base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    make_html_offline(
+        os.path.join(base_dir, "mesh_map_base.html"),
+        os.path.join(base_dir, "mesh_map_offline.html"),
+    )

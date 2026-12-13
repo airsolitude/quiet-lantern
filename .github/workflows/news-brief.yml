@@ -1,0 +1,74 @@
+name: News Brief & Escalation Level
+
+on:
+  schedule:
+    # Daily full brief at 08:00 Tehran (04:30 UTC; Iran has no DST)
+    - cron: '30 4 * * *'
+    # Hourly checks 18:30-03:30 Tehran (15-00 UTC): Israeli evening + Washington working day,
+    # when most US/Israeli decisions and announcements land
+    - cron: '0 15-23 * * *'
+    - cron: '0 0 * * *'
+    # Every 2h the rest of the day
+    - cron: '0 2-14/2 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'daily = always post the brief, check = post only if the level jumps to High/Severe'
+        type: choice
+        options: [daily, check]
+        default: daily
+      dry_run:
+        description: 'Build the brief but do not post'
+        type: boolean
+        default: true
+
+concurrency:
+  group: news-brief
+  cancel-in-progress: false
+
+jobs:
+  brief:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install requests feedparser pytz
+
+      # Remembers the last posted level, so check runs alert only on a rise
+      - name: Restore brief state
+        uses: actions/cache/restore@v4
+        with:
+          path: data/brief_state.json
+          key: brief-state-${{ github.run_id }}
+          restore-keys: brief-state-
+
+      - name: Build and post brief
+        env:
+          BRIEF_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || (github.event.schedule == '30 4 * * *' && 'daily' || 'check') }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python src/news_brief.py
+
+      - name: Save brief state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data/brief_state.json
+          key: brief-state-${{ github.run_id }}
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: brief-${{ github.run_id }}
+          path: |
+            data/brief.json
+            data/brief.txt
+          retention-days: 7
