@@ -13,6 +13,11 @@ Hourly GitHub Actions pipeline that scrapes live marker data from field reports,
 
 Each run uploads its outputs as an artifact for 3 days.
 
+## News brief (`news-brief.yml`)
+`src/news_brief.py` pulls the last 24h from Al Jazeera, BBC Persian, BBC News, Reuters and AP (via Google News), news outlet and DW, keeps Iran-related stories, and works out an escalation level (Low / Elevated / High / Severe). The level compares the last 24h of field reports attack, strike and field reports, evacuation warnings and airspace notices with the prior 6-day average, plus escalation vs ceasefire wording in headlines. Every input is printed in the post. It's an indicator, not a prediction.
+- Daily brief at 08:00 Tehran.
+- Hourly checks 18:30–03:30 Tehran and every 2h otherwise. These post only when the level rises to High or Severe.
+
 ## Setup
 - Repo secrets: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
 - Settings → Pages → deploy from branch `gh-pages`.
