@@ -33,8 +33,24 @@ def generate_urban_mesh_map():
     except Exception as e:
         print(f"Error parsing JSON data: {e}")
 
-    # Save the HTML file
-    output_filename = "mesh_map_base.html"
+    # Flag clearly when this run has no live data, so nobody reads an empty map as "all clear"
+    meta_path = os.path.join(base_dir, "data", "scrape_meta.json")
+    try:
+        with open(meta_path, 'r', encoding='utf-8') as f:
+            meta = json.load(f)
+    except Exception:
+        meta = {"live": False}
+    if not meta.get("live"):
+        banner = (
+            '<div style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);'
+            'z-index:9999;background:#333;color:#fff;padding:10px 20px;border-radius:6px;'
+            'font-family:sans-serif;font-size:16px;">'
+            'No live data this run | داده زنده‌ای در این اجرا دریافت نشد</div>'
+        )
+        mesh_map.get_root().html.add_child(folium.Element(banner))
+
+    # Save the HTML file next to the repo root so every step finds it
+    output_filename = os.path.join(base_dir, "mesh_map_base.html")
     mesh_map.save(output_filename)
     print(f"Generated base map: {output_filename}")
 
