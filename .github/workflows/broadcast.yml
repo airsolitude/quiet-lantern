@@ -53,6 +53,10 @@ jobs:
         id: scrape
         run: python src/fetch_reports.py
 
+      - name: Fetch Air & Ship Traffic (optional layer)
+        continue-on-error: true
+        run: python src/fetch_traffic.py
+
       - name: Generate Base Map (Step 1)
         run: python src/build_base_map.py
 
@@ -69,6 +73,7 @@ jobs:
           path: |
             data/active_zones.json
             data/scrape_meta.json
+            data/traffic.json
             alert_map.png
             mesh_map_offline.html
           retention-days: 3
