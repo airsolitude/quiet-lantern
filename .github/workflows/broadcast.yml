@@ -10,10 +10,6 @@ on:
         description: 'Build everything but skip the Telegram broadcast and Pages deploy'
         type: boolean
         default: false
-      probe:
-        description: 'Also run the API discovery probe (debug only)'
-        type: boolean
-        default: false
 
 permissions:
   contents: write # Needed to push the gh-pages branch
@@ -53,12 +49,7 @@ jobs:
       - name: Install Playwright Chromium (+ system deps)
         run: playwright install --with-deps chromium
 
-      - name: Probe feedNet API (Discovery)
-        if: ${{ inputs.probe }}
-        continue-on-error: true
-        run: python src/probe_api.py
-
-      - name: Scrape feedNet Live Data
+      - name: Fetch field reports Alerts (API)
         id: scrape
         run: python src/fetch_reports.py
 
@@ -77,6 +68,7 @@ jobs:
           name: mesh-${{ github.run_id }}
           path: |
             data/active_zones.json
+            data/scrape_meta.json
             alert_map.png
             mesh_map_offline.html
           retention-days: 3
