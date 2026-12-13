@@ -20,3 +20,6 @@ __pycache__/
 # Playwright / Browsers
 .cache/
 ms-playwright/
+
+# Built Pages site
+public/

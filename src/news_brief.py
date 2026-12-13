@@ -7,6 +7,7 @@ in the post so readers can judge it themselves.
 
 BRIEF_MODE=daily  -> always post the full brief
 BRIEF_MODE=check  -> post only if the level is High/Severe and higher than the last post
+BRIEF_MODE=page   -> build brief.json for the web page only, never post
 DRY_RUN=true      -> build everything, post nothing
 """
 import html
@@ -225,6 +226,9 @@ def main():
     print(f"Level {level} ({pts} pts), {len(news)} headlines")
     for w in why:
         print("  " + w)
+
+    if MODE == "page":
+        return
 
     try:
         with open(STATE_PATH, encoding="utf-8") as f:
