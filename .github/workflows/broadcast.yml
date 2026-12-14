@@ -10,6 +10,10 @@ on:
         description: 'Build everything but skip the Telegram broadcast and Pages deploy'
         type: boolean
         default: false
+      telegram_check:
+        description: 'Only check the Telegram bot/chat setup (posts nothing)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -20,7 +24,22 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  telegram-check:
+    if: ${{ inputs.telegram_check }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check Telegram setup (no posting)
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          pip install -q requests
+          python src/telegram_check.py
+
   build-and-broadcast:
+    if: ${{ !inputs.telegram_check }}
     # Pinned: ubuntu-latest moved to 26.04, which Playwright 1.58 does not support
     runs-on: ubuntu-24.04
     timeout-minutes: 20
