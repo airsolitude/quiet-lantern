@@ -66,6 +66,31 @@ jobs:
       - name: Capture High-Res Snapshot (Step 3)
         run: python src/generate_snapshot.py
 
+      - name: News Brief for the Page (no posting)
+        continue-on-error: true
+        env:
+          BRIEF_MODE: page
+        run: python src/news_brief.py
+
+      - name: Build Pages Dashboard
+        run: python src/build_site.py
+
+      - name: Screenshot Dashboard (for checking)
+        continue-on-error: true
+        run: |
+          python - <<'PY'
+          import os
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              b = p.chromium.launch()
+              for name, w, h in (("desktop", 1280, 1900), ("phone", 390, 2600)):
+                  pg = b.new_page(viewport={"width": w, "height": h})
+                  pg.goto("file://" + os.path.abspath("public/index.html"))
+                  pg.wait_for_timeout(6000)
+                  pg.screenshot(path=f"dashboard_{name}.png")
+              b.close()
+          PY
+
       - name: Upload Build Artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -76,6 +101,8 @@ jobs:
             data/traffic.json
             alert_map.png
             mesh_map_offline.html
+            public/
+            dashboard_*.png
           retention-days: 3
 
       - name: Broadcast to Telegram (Step 4)
@@ -85,12 +112,6 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python src/broadcast_telegram.py
-
-      - name: Prepare Public Directory for Pages (Step 5)
-        if: ${{ !inputs.dry_run && steps.scrape.outputs.live == 'true' }}
-        run: |
-          mkdir -p public
-          cp mesh_map_offline.html public/index.html
 
       - name: Deploy to GitHub Pages
         if: ${{ !inputs.dry_run && steps.scrape.outputs.live == 'true' }}
