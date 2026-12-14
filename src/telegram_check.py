@@ -25,7 +25,7 @@ def call(method, **params):
 
 def main():
     if not TOKEN or not CHAT:
-        print("FAIL: TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID secret is missing")
+        print("FAIL: TELEGRAM_BOT_TOKEN secret or TELEGRAM_CHAT_ID is missing")
         sys.exit(1)
 
     me, err = call("getMe")
