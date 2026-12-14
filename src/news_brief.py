@@ -182,7 +182,7 @@ def build_message(level, why, news, now):
     lines += [
         "",
         "<i>Not a prediction. Based on field reports reports and trusted outlets. | این پیش‌بینی نیست.</i>",
-        "🆔 @irantransitmesh",
+        "🆔 @urbantransitmesh",
     ]
     msg = "\n".join(lines)
     return msg[:4000]
