@@ -25,7 +25,7 @@ def _popup(zone):
 
 
 def generate_urban_mesh_map():
-    mesh_map = folium.Map(location=[32.4279, 53.6880], zoom_start=5, tiles="CartoDB positron")
+    mesh_map = folium.Map(location=[32.4279, 53.6880], zoom_start=5, tiles="OpenStreetMap")
 
     json_path = os.path.join(BASE_DIR, "data", "active_zones.json")
     try:
