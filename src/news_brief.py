@@ -188,6 +188,18 @@ def build_message(level, why, news, now):
     return msg[:4000]
 
 
+def tg_reason(e):
+    """Safe failure reason: HTTP status + Telegram's description. Never includes the URL/token."""
+    resp = getattr(e, "response", None)
+    if resp is None:
+        return type(e).__name__
+    try:
+        desc = resp.json().get("description", "")
+    except Exception:
+        desc = ""
+    return f"HTTP {resp.status_code} {desc}".strip()
+
+
 def post(msg):
     token, chat = os.getenv("TELEGRAM_BOT_TOKEN"), os.getenv("TELEGRAM_CHAT_ID")
     if not token or not chat:
@@ -201,7 +213,7 @@ def post(msg):
         )
         r.raise_for_status()
     except Exception as e:
-        print(f"Telegram post failed: {type(e).__name__}")
+        print(f"Telegram post failed: {tg_reason(e)}")
         sys.exit(1)
 
 
