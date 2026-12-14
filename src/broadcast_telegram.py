@@ -2,6 +2,18 @@ import os
 import requests
 import sys
 
+def tg_reason(e):
+    """Safe failure reason: HTTP status + Telegram's description. Never includes the URL/token."""
+    resp = getattr(e, "response", None)
+    if resp is None:
+        return type(e).__name__
+    try:
+        desc = resp.json().get("description", "")
+    except Exception:
+        desc = ""
+    return f"HTTP {resp.status_code} {desc}".strip()
+
+
 def broadcast_to_telegram():
     # In GitHub Actions, these will be pulled from environment variables (Secrets)
     BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
@@ -44,7 +56,7 @@ def broadcast_to_telegram():
     except Exception as e:
         failures += 1
         # Don't print e: request exceptions include the URL, which contains the bot token
-        print(f"Failed to send photo: {type(e).__name__}")
+        print(f"Failed to send photo: {tg_reason(e)}")
 
     # 2. Send the Offline HTML File
     print("Uploading offline HTML mesh...")
@@ -72,7 +84,7 @@ def broadcast_to_telegram():
             print("HTML Document uploaded successfully.")
     except Exception as e:
         failures += 1
-        print(f"Failed to send document: {type(e).__name__}")
+        print(f"Failed to send document: {tg_reason(e)}")
 
     # Make the workflow step go red instead of silently "succeeding"
     if failures:
