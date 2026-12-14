@@ -16,7 +16,7 @@ BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(BASE, "data")
 PUB = os.path.join(BASE, "public")
 TEHRAN = pytz.timezone("Asia/Tehran")
-TELEGRAM = "https://t.me/irantransitmesh"
+TELEGRAM = "https://t.me/urbantransitmesh"
 
 LEVEL_STYLE = {
     "Low": ("#2e7d32", "پایین"),
@@ -166,7 +166,7 @@ footer{{color:var(--muted);font-size:13px;padding-bottom:40px}}
 <footer>
   Reports from <a href="" target="_blank" rel="noopener">field reports</a>; most are unverified citizen and field reports.
   Headlines from Al Jazeera, BBC Persian, BBC News, Reuters, AP, news outlet and DW.
-  Get updates on <a href="{TELEGRAM}" target="_blank" rel="noopener">Telegram @irantransitmesh</a> ·
+  Get updates on <a href="{TELEGRAM}" target="_blank" rel="noopener">Telegram @urbantransitmesh</a> ·
   <a href="data/active_zones.json">raw data</a>
 </footer>
 </body></html>"""

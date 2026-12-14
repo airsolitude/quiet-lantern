@@ -1,7 +1,7 @@
 # Quiet Lantern
 
 🌐 **Live dashboard:** https://airsolitude.github.io/quiet-lantern/  
-📣 **Telegram:** [@irantransitmesh](https://t.me/irantransitmesh)
+📣 **Telegram:** [@urbantransitmesh](https://t.me/urbantransitmesh)
 
 Hourly GitHub Actions pipeline that scrapes live marker data from field reports, renders a map, broadcasts a snapshot plus an offline HTML map to Telegram, and publishes a web dashboard to GitHub Pages via GitHub Actions.
 

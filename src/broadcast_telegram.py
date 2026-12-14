@@ -37,7 +37,7 @@ def broadcast_to_telegram():
         "🔴 وضعیت شبکه ترانزیت ملی | National Transit Mesh Status\n\n"
         "نقشه تصویری با کیفیت بالا پیوست شده است. برای استفاده از نقشه تعاملی بدون نیاز به اینترنت، فایل HTML زیر را دانلود کنید.\n"
         "High-res visual attached. For the interactive offline map, download the HTML document below.\n\n"
-        "🆔 @irantransitmesh"
+        "🆔 @urbantransitmesh"
     )
 
     try:
@@ -66,7 +66,7 @@ def broadcast_to_telegram():
         "فایل را دانلود کرده و در هر مرورگری باز کنید.\n\n"
         "📥 Interactive Offline Map (No Internet Required)\n"
         "Download the file and open it in any browser.\n\n"
-        "🆔 @irantransitmesh"
+        "🆔 @urbantransitmesh"
     )
 
     try:
