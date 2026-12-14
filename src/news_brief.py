@@ -6,7 +6,8 @@ trusted outlets are reporting escalation vs. de-escalation. Every input is shown
 in the post so readers can judge it themselves.
 
 BRIEF_MODE=daily  -> always post the full brief
-BRIEF_MODE=check  -> post only if the level is High/Severe and higher than the last post
+BRIEF_MODE=check  -> post only if the level rises to High/Severe, or the 1-week chance
+                     that fighting resumes (Polymarket) reaches 50%+ and is up 15+ points
 BRIEF_MODE=page   -> build brief.json for the web page only, never post
 DRY_RUN=true      -> build everything, post nothing
 """
@@ -20,6 +21,8 @@ from datetime import datetime, timedelta, timezone
 import feedparser
 import pytz
 import requests
+
+from war_odds import get_odds
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(BASE_DIR, "data")
@@ -168,13 +171,28 @@ def score(last24, prior, news):
     return level, max(pts, 0), why
 
 
-def build_message(level, why, news, now):
+def odds_lines(odds):
+    if not odds.get("rows"):
+        return [f"<i>Market odds unavailable ({html.escape(odds.get('error', ''))})</i>"]
+    out = ["📊 <b>Chance fighting resumes</b> | احتمال ازسرگیری جنگ"]
+    for pair in dict.fromkeys(r["pair"] for r in odds["rows"]):
+        parts = [f"<b>{r['pct']}%</b> by {r['deadline'][:6]} (1 {r['horizon']})"
+                 for r in odds["rows"] if r["pair"] == pair]
+        out.append(f"• {pair}: " + " · ".join(parts))
+    out.append("<i>Polymarket crowd odds that the ceasefire breaks, not certainty.</i>")
+    return out
+
+
+def week_max(odds):
+    return max([r["pct"] for r in odds.get("rows", []) if r["horizon"] == "week"] or [0])
+
+
+def build_message(level, why, news, now, odds):
     stamp = now.astimezone(TEHRAN).strftime("%Y-%m-%d %H:%M")
-    lines = [
-        f"{LEVEL_ICON[level]} <b>Escalation level: {level}</b> | سطح تنش: {LEVELS_FA[level]}",
+    lines = odds_lines(odds) + [
         f"<i>{stamp} Tehran</i>",
         "",
-        "<b>Why</b>",
+        f"{LEVEL_ICON[level]} <b>On-the-ground activity: {level}</b> | فعالیت میدانی: {LEVELS_FA[level]}",
     ] + [f"• {html.escape(w)}" for w in why] + ["", "<b>Top headlines (24h)</b>"]
     picks = [n for n in news if n["escalation"]][:6] + [n for n in news if not n["escalation"]][:2]
     for n in picks[:8]:
@@ -227,15 +245,20 @@ def main():
         last24, prior = {}, {}
     news = fetch_news(now)
     level, pts, why = score(last24, prior, news)
-    msg = build_message(level, why, news, now)
+    odds = get_odds(now)
+    msg = build_message(level, why, news, now, odds)
 
     with open(OUT_JSON, "w", encoding="utf-8") as f:
         json.dump({"level": level, "points": pts, "why": why, "reports_last24": last24,
-                   "reports_prior6d": prior, "news": news, "generated_utc": now.isoformat()}, f,
+                   "reports_prior6d": prior, "news": news, "odds": odds, "generated_utc": now.isoformat()}, f,
                   indent=2, ensure_ascii=False)
     with open(OUT_TXT, "w", encoding="utf-8") as f:
         f.write(msg)
     print(f"Level {level} ({pts} pts), {len(news)} headlines")
+    for r in odds.get("rows", []):
+        print(f"  Odds {r['pair']} {r['horizon']}: {r['pct']}% (by {r['deadline']})")
+    if odds.get("error"):
+        print("  Odds: " + odds["error"])
     for w in why:
         print("  " + w)
 
@@ -249,7 +272,9 @@ def main():
         state = {}
     last_level = state.get("last_level", "Low")
 
-    should_post = MODE == "daily" or (
+    wk, last_wk = week_max(odds), state.get("last_week_pct", 0)
+    odds_jump = wk >= 50 and wk - last_wk >= 15
+    should_post = MODE == "daily" or odds_jump or (
         LEVELS.index(level) >= LEVELS.index("High") and LEVELS.index(level) > LEVELS.index(last_level)
     )
     if not should_post:
@@ -263,8 +288,12 @@ def main():
     # Remember the level so check-mode only alerts on a rise
     if should_post and not DRY_RUN:
         state["last_level"] = level
+        if odds.get("rows"):
+            state["last_week_pct"] = wk
     elif MODE == "check" and LEVELS.index(level) < LEVELS.index(last_level):
         state["last_level"] = level  # cooled down: allow a future rise to alert again
+    if MODE == "check" and odds.get("rows") and wk < last_wk:
+        state["last_week_pct"] = wk  # odds eased: allow a future jump to alert again
     state["updated_utc"] = now.isoformat()
     with open(STATE_PATH, "w", encoding="utf-8") as f:
         json.dump(state, f)

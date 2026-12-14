@@ -44,6 +44,18 @@ def tehran(ts):
         return ""
 
 
+def pct_color(p):
+    return "#2e7d32" if p < 15 else "#f9a825" if p < 35 else "#ef6c00" if p < 60 else "#c62828"
+
+
+def iso(ts):
+    try:
+        t = datetime.fromisoformat(str(ts).replace("Z", "+00:00"))
+        return (t if t.tzinfo else t.replace(tzinfo=timezone.utc)).isoformat()
+    except Exception:
+        return ""
+
+
 def esc(v):
     return html.escape(str(v or ""))
 
@@ -75,13 +87,35 @@ def main():
         level_html = f"""
         <section class="card level" style="border-color:{color}">
           <div class="lvl-head"><span class="dot" style="background:{color}"></span>
-            <div><div class="lvl">Escalation level: <b style="color:{color}">{esc(level)}</b></div>
-            <div class="fa" dir="rtl">سطح تنش: <b style="color:{color}">{fa}</b></div></div></div>
+            <div><div class="lvl">On-the-ground activity: <b style="color:{color}">{esc(level)}</b></div>
+            <div class="fa" dir="rtl">فعالیت میدانی: <b style="color:{color}">{fa}</b></div></div></div>
           <ul class="why">{why}</ul>
-          <p class="muted">An indicator, not a prediction. It compares the last 24 hours of field reports reports with the previous 6-day average, plus how trusted outlets are reporting. <span dir="rtl">این شاخص پیش‌بینی نیست.</span></p>
+          <p class="muted">Not a prediction. It compares the last 24 hours of field reports reports with the previous 6-day average, plus how trusted outlets are reporting. <span dir="rtl">این شاخص پیش‌بینی نیست.</span></p>
         </section>"""
     else:
         level_html = '<section class="card"><p class="muted">Escalation level unavailable for this update.</p></section>'
+
+    # Market odds card (Polymarket)
+    odds = brief.get("odds") or {}
+    if odds.get("rows"):
+        cells = []
+        for pair in dict.fromkeys(r["pair"] for r in odds["rows"]):
+            rs = {r["horizon"]: r for r in odds["rows"] if r["pair"] == pair}
+            fa = next(r["pair_fa"] for r in odds["rows"] if r["pair"] == pair)
+            tiles = "".join(
+                f'<a class="odd" href="{esc(rs[h]["url"])}" target="_blank" rel="noopener">'
+                f'<div class="pct" style="color:{pct_color(rs[h]["pct"])}">{rs[h]["pct"]}%</div>'
+                f'<div class="muted">within a {h}<br>by {esc(rs[h]["deadline"])}</div></a>'
+                for h in ("week", "month") if h in rs)
+            cells.append(f'<div class="pair"><div class="pname">{esc(pair)} <span class="fa" dir="rtl">{esc(fa)}</span></div><div class="odds">{tiles}</div></div>')
+        odds_html = f"""
+        <section class="card">
+          <h2>Chance fighting resumes <span class="fa muted" dir="rtl">احتمال ازسرگیری جنگ</span></h2>
+          <div class="pairs">{''.join(cells)}</div>
+          <p class="muted">Crowd odds from Polymarket that each ceasefire breaks by that date. They're a market's estimate, not certainty. Tap a number to see its market. <span dir="rtl">برآورد بازار است، نه قطعیت.</span></p>
+        </section>"""
+    else:
+        odds_html = f'<section class="card"><p class="muted">Market odds unavailable this update. {esc(odds.get("error", ""))}</p></section>'
 
     # Counts by type
     chips = "".join(
@@ -99,7 +133,7 @@ def main():
         rows.append(f"""
         <li class="alert">
           <div class="a-top"><span class="tag" style="background:{esc(z.get('color', '#888'))}">{esc(z.get('zone_name'))}</span>
-          <span class="muted">{tehran(z.get('created_at'))}</span></div>
+          <span class="muted ago" data-t="{iso(z.get('created_at'))}">{tehran(z.get('created_at'))}</span></div>
           <div class="place">{esc(place)}</div>
           <div>{desc_en}</div>
           {f'<div class="fa" dir="rtl">{desc_fa}</div>' if desc_fa else ''}
@@ -111,7 +145,7 @@ def main():
     picks = [n for n in news if n.get("escalation")][:8] + [n for n in news if not n.get("escalation")][:4]
     news_html = "".join(
         f'<li><a href="{esc(n.get("link"))}" target="_blank" rel="noopener">{esc(n.get("title"))}</a>'
-        f'<div class="muted">{esc(n.get("source"))} · {tehran(n.get("published_utc"))}</div></li>'
+        f'<div class="muted">{esc(n.get("source"))} · <span class="ago" data-t="{iso(n.get("published_utc"))}">{tehran(n.get("published_utc"))}</span></div></li>'
         for n in picks
     ) or '<li class="muted">No Iran headlines in the last 24 hours.</li>'
 
@@ -146,15 +180,20 @@ iframe{{width:100%;height:65vh;min-height:380px;border:0;border-radius:10px;back
 ul.list{{list-style:none;margin:0;padding:0}}ul.list li{{padding:10px 0;border-top:1px solid var(--line)}}ul.list li:first-child{{border-top:0}}
 .a-top{{display:flex;justify-content:space-between;gap:8px;align-items:center}}
 .tag{{color:#000;font-size:12px;font-weight:600;border-radius:6px;padding:1px 8px}}.place{{font-weight:600;margin-top:4px}}
+.pairs{{display:grid;grid-template-columns:1fr 1fr;gap:12px}}@media(max-width:700px){{.pairs{{grid-template-columns:1fr}}}}
+.pair{{border:1px solid var(--line);border-radius:12px;padding:12px}}.pname{{font-weight:600;margin-bottom:8px}}
+.odds{{display:flex;gap:10px}}.odd{{flex:1;text-decoration:none;color:inherit;background:#0f1115;border-radius:10px;padding:10px;text-align:center}}
+.pct{{font-size:34px;font-weight:700;line-height:1.1}}.stale{{color:#ffb74d;margin-top:4px}}
 footer{{color:var(--muted);font-size:13px;padding-bottom:40px}}
 </style></head>
 <body>
 <header>
   <h1>Iran Transit Mesh</h1>
   <div class="fa" dir="rtl">نقشه ایمنی شهروندی ایران</div>
-  <div class="updated">Updated {now_teh} Tehran time · refreshes hourly · {meta.get('count', len(zones))} reports in the last 24 hours</div>
+  <div class="updated" id="upd" data-t="{datetime.now(timezone.utc).isoformat()}">Updated {now_teh} Tehran time · refreshes every 30 min · {meta.get('count', len(zones))} reports in the last 24 hours</div>
 </header>
 <main>
+  {odds_html}
   {level_html}
   <section class="card"><h2>Live map</h2>{map_html}</section>
   <section class="card"><h2>Last 24 hours by type</h2>{chips or '<span class="muted">No data</span>'}</section>
@@ -169,6 +208,14 @@ footer{{color:var(--muted);font-size:13px;padding-bottom:40px}}
   Get updates on <a href="{TELEGRAM}" target="_blank" rel="noopener">Telegram @urbantransitmesh</a> ·
   <a href="data/active_zones.json">raw data</a>
 </footer>
+<script>
+function ago(t){{const m=Math.round((Date.now()-new Date(t))/60000);if(isNaN(m))return null;
+ if(m<1)return "just now";if(m<60)return m+" min ago";const h=Math.round(m/60);if(h<48)return h+" h ago";return Math.round(h/24)+" days ago";}}
+document.querySelectorAll(".ago").forEach(e=>{{const a=ago(e.dataset.t);if(a)e.textContent=a+" · "+e.textContent;}});
+const u=document.getElementById("upd");const mins=(Date.now()-new Date(u.dataset.t))/60000;
+const a=ago(u.dataset.t);if(a)u.insertAdjacentHTML("afterbegin","<b>"+a+"</b> · ");
+if(mins>120)u.insertAdjacentHTML("beforeend",'<div class="stale">This data is over 2 hours old. GitHub may have delayed the update.</div>');
+</script>
 </body></html>"""
     with open(os.path.join(PUB, "index.html"), "w", encoding="utf-8") as f:
         f.write(page)

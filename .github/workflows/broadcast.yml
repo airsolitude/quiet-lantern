@@ -2,8 +2,9 @@ name: Offshore Pipeline - National Mesh
 
 on:
   schedule:
-    # Top of every hour (GitHub may delay or skip scheduled runs under load)
-    - cron: '0 * * * *'
+    # Off the top of the hour: GitHub delays/drops many ':00' schedules under load
+    - cron: '17 * * * *'   # full run: Telegram + page
+    - cron: '47 * * * *'   # page refresh only, no Telegram post
   workflow_dispatch:
     inputs:
       dry_run:
@@ -133,8 +134,8 @@ jobs:
           path: ./public
 
       - name: Broadcast to Telegram (Step 4)
-        # Only broadcast real data: skip on dry runs and when the scrape got nothing live
-        if: ${{ !inputs.dry_run && steps.scrape.outputs.live == 'true' }}
+        # Only broadcast real data: skip on dry runs, page-only refreshes, and when the scrape got nothing live
+        if: ${{ !inputs.dry_run && github.event.schedule != '47 * * * *' && steps.scrape.outputs.live == 'true' }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
