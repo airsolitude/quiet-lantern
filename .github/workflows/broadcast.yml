@@ -126,6 +126,12 @@ jobs:
             dashboard_*.png
           retention-days: 3
 
+      - name: Package Site for GitHub Pages
+        if: ${{ !inputs.dry_run && steps.scrape.outputs.live == 'true' }}
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ./public
+
       - name: Broadcast to Telegram (Step 4)
         # Only broadcast real data: skip on dry runs and when the scrape got nothing live
         if: ${{ !inputs.dry_run && steps.scrape.outputs.live == 'true' }}
@@ -134,16 +140,11 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python src/broadcast_telegram.py
 
-      - name: Package Site for GitHub Pages
-        if: ${{ !inputs.dry_run && steps.scrape.outputs.live == 'true' }}
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: ./public
-
   # Separate job so branch dry runs never touch the github-pages environment
   deploy-pages:
     needs: build-and-broadcast
-    if: ${{ !inputs.dry_run && needs.build-and-broadcast.outputs.live == 'true' }}
+    # Publish even if the Telegram step failed: the site is packaged before it
+    if: ${{ !cancelled() && !inputs.dry_run && needs.build-and-broadcast.outputs.live == 'true' }}
     runs-on: ubuntu-24.04
     permissions:
       pages: write
