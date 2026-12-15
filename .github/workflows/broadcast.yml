@@ -1,12 +1,15 @@
 name: Hourly Map Update
 
 on:
-  schedule:
-    # Off the top of the hour: GitHub delays/drops many ':00' schedules under load
-    - cron: '17 * * * *'   # full run: Telegram + page
-    - cron: '47 * * * *'   # page refresh only, no Telegram post
+  # Timed by scheduler.yml (:17 full run, :47 page only). GitHub's own cron fired this
+  # workflow only every 6 to 10 hours, so it has no schedule of its own.
   workflow_dispatch:
     inputs:
+      mode:
+        description: 'full = page + Telegram post; page = page refresh only (no Telegram, no AI call)'
+        type: choice
+        options: [full, page]
+        default: full
       dry_run:
         description: 'Build everything but skip the Telegram broadcast and Pages deploy'
         type: boolean
@@ -93,8 +96,8 @@ jobs:
         env:
           BRIEF_MODE: page
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          # Skip the AI call on :47 page refreshes to stay within the free tier (50 requests/day)
-          AI_DIGEST: ${{ github.event.schedule == '47 * * * *' && 'false' || 'true' }}
+          # Skip the AI call on page-only refreshes to stay within the free tier (50 requests/day)
+          AI_DIGEST: ${{ inputs.mode == 'page' && 'false' || 'true' }}
         run: python src/news_brief.py
 
       - name: Build odds history (Polymarket, daily since Dec 2025)
@@ -143,7 +146,7 @@ jobs:
 
       - name: Post map update to Telegram
         # Only broadcast real data: skip on dry runs, page-only refreshes, and when the scrape got nothing live
-        if: ${{ !inputs.dry_run && github.event.schedule != '47 * * * *' && steps.scrape.outputs.live == 'true' }}
+        if: ${{ !inputs.dry_run && inputs.mode != 'page' && steps.scrape.outputs.live == 'true' }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: "@urbantransitmesh"

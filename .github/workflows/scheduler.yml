@@ -1,0 +1,39 @@
+name: Scheduler
+
+# Dispatches the map and brief runs on their minute. GitHub's own cron fired the hourly
+# map run only every 6 to 10 hours on this repository, so the schedules live here now.
+# One run stays up for about 5h40m, then starts its successor; the cron below is only a
+# backstop that restarts the chain if it ever stops (an older run exits when a newer one starts).
+on:
+  schedule:
+    - cron: '3 */4 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dispatch dry runs only (nothing posted or deployed) and do not start a successor'
+        type: boolean
+        default: false
+      minutes:
+        description: 'Minutes to run before handing over'
+        type: string
+        default: '340'
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  tick:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v5
+      - name: Dispatch runs on time
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          REF: ${{ github.ref_name }}
+          DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+          MINUTES: ${{ inputs.minutes || '340' }}
+        run: python3 src/scheduler.py

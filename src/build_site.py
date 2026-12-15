@@ -123,6 +123,9 @@ def main():
     shutil.copytree(os.path.join(SITE, "vendor"), os.path.join(PUB, "vendor"), dirs_exist_ok=True)
     with open(os.path.join(PUB, "index.html"), "w", encoding="utf-8") as f:
         f.write(page)
+    # Small file the open page polls to learn that newer data is published
+    with open(os.path.join(PUB, "data", "version.json"), "w", encoding="utf-8") as f:
+        json.dump({"generated": payload["generated"]}, f)
     print(f"Built public/index.html ({len(zones)} alerts, level {brief.get('level')}, {len(headlines)} headlines)")
 
 
