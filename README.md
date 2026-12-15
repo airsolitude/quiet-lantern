@@ -1,35 +1,70 @@
 # Quiet Lantern
 
-🌐 **Live dashboard:** https://airsolitude.github.io/quiet-lantern/  
-📣 **Telegram:** [@urbantransitmesh](https://t.me/urbantransitmesh)
+Open-source situational awareness for Iran. The project aggregates geolocated civilian-safety reports, computes a rule-based ground activity indicator, and tracks market-implied probabilities of renewed hostilities. Output is published hourly to a web dashboard and a Telegram channel.
 
-Hourly GitHub Actions pipeline that scrapes live marker data from field reports, renders a map, broadcasts a snapshot plus an offline HTML map to Telegram, and publishes a web dashboard to GitHub Pages via GitHub Actions.
+- Dashboard: https://airsolitude.github.io/quiet-lantern/ (English / Persian)
+- Telegram: [@urbantransitmesh](https://t.me/urbantransitmesh)
 
-## Pipeline
-1. `src/fetch_reports.py` – reads the feed's public API (`/layers`, `/features/feed`, `/features/{id}`) for the last 24h of alerts: evacuation warnings, confirmed attacks, strikes, field and citizen reports, checkpoints, forces gatherings, protests, maritime events, airspace notices, earthquakes. Writes `data/active_zones.json` + `data/scrape_meta.json`. If the API fails the run is flagged `live=false`; nothing is ever invented. Tune with `MESH_LOOKBACK_HOURS` / `MESH_MAX_ITEMS`.
-2. `src/build_base_map.py` – Folium map, one toggleable layer per alert type, bilingual popups, danger-radius circles when the source gives one.
-   - `src/fetch_traffic.py` adds an optional Air traffic / Ship traffic layer (feed's own feeds, hidden by default, nothing classified or flagged). It never blocks the run.
-3. `src/compile_offline.py` – inlines CSS/JS into `mesh_map_offline.html`.
-4. `src/generate_snapshot.py` – timestamped PNG snapshot.
-5. `src/broadcast_telegram.py` – sends both to Telegram (only when `live=true`).
-6. Builds the dashboard (`src/build_site.py`) and deploys it with `actions/deploy-pages` (only when `live=true`).
+## Data sources
 
-Each run uploads its outputs as an artifact for 3 days.
+| Source | Content | Access |
+|---|---|---|
+| field reports | Geolocated reports: evacuation notices, attacks, strikes, field and citizen reports, checkpoints, force gatherings, protests, maritime events, airspace notices, earthquakes | Public API (``) |
+| News outlets | Iran-related headlines from Al Jazeera, BBC News, BBC Persian, Reuters, AP, news outlet, DW | RSS (Reuters and AP via Google News) |
+| Polymarket | US–Iran and Israel–Iran "ceasefire continues through <date>?" contracts | Public Gamma API, no key |
 
-## News brief (`news-brief.yml`)
-`src/news_brief.py` pulls the last 24h from Al Jazeera, BBC Persian, BBC News, Reuters and AP (via Google News), news outlet and DW, keeps Iran-related stories, and works out an escalation level (Low / Elevated / High / Severe). The level compares the last 24h of field reports attack, strike and field reports, evacuation warnings and airspace notices with the prior 6-day average, plus escalation vs ceasefire wording in headlines. Every input is printed in the post. It's an indicator, not a prediction.
-- Daily brief at 08:00 Tehran.
-- Hourly checks 18:30–03:30 Tehran and every 2h otherwise. These post only when the activity level rises to High or Severe, or the 1-week chance that fighting resumes reaches 50%+ and is up 15+ points since the last post.
+Most field reports reports are unverified citizen and field submissions. Items flagged as verified are verified by the source, not by this project. If the API is unavailable, the cycle is marked `live=false` and nothing is published; no data is synthesised.
 
-### Chance fighting resumes (`src/war_odds.py`)
-Crowd odds from Polymarket's public "US x Iran" and "Israel x Iran" "ceasefire continues through <date>?" markets: chance = 1 − price of Yes, for the market closest to 1 week and 1 month ahead (markets under $5k volume are ignored). They're a market's estimate, not certainty, and each number links to its market. No API key is needed.
+## Outputs
 
-### Freshness
-The full run (Telegram + page) is scheduled at :17 each hour and a page-only refresh at :47. GitHub still delays or drops some scheduled runs, so the page shows how old its data is and warns after 2 hours.
+### Hourly map update (`.github/workflows/broadcast.yml`)
+1. `src/fetch_reports.py`: reports from the last 24 hours to `data/active_zones.json` and `data/scrape_meta.json`. Tunable with `MESH_LOOKBACK_HOURS` and `MESH_MAX_ITEMS`.
+2. `src/fetch_traffic.py`: optional air and maritime traffic layer from the feed's own feeds. Hidden by default and unclassified. Never blocks the run.
+3. `src/build_base_map.py`: Folium map on OpenStreetMap tiles, one toggleable layer per report type, bilingual popups, source-provided danger radii.
+4. `src/compile_offline.py`: inlines assets into a single `mesh_map_offline.html`.
+5. `src/generate_snapshot.py`: PNG snapshot with a Gregorian / Solar Hijri timestamp.
+6. `src/news_brief.py` (page mode): refreshes indicators and probabilities for the dashboard. Posts nothing.
+7. `src/build_site.py`: builds the dashboard, deployed with `actions/deploy-pages`.
+8. `src/broadcast_telegram.py`: posts the snapshot and the offline map. The caption carries the date in both calendars, the Tehran and UTC time, report counts by type, the activity level and the probabilities.
+
+Schedule: full cycle at minute 17 of every hour. A dashboard-only refresh runs at minute 47 and posts nothing. GitHub may delay scheduled runs, so the dashboard shows the age of its data and flags it as delayed after 2 hours.
+
+### Situation brief (`.github/workflows/news-brief.yml`)
+`src/news_brief.py` produces a structured brief: header with date (Gregorian and Solar Hijri) and time (IRST and UTC), summary, probability table, ground indicators, key reporting, and a Persian summary.
+- Daily brief: 08:00 Tehran.
+- Threshold checks: hourly 18:30 to 03:30 Tehran, every 2 hours otherwise. A threshold alert is posted only when:
+  - the activity level rises to High or Severe, or
+  - the 7-day probability reaches 50% or more and has risen by at least 15 points since the last post.
+
+## Methodology
+
+### Ground activity indicator
+A rule-based, descriptive score. It is not a forecast.
+- Kinetic reports (attack, strike, field, maritime) in the last 24 hours against the daily mean of the previous 6 days: +1 at 1.5x, +2 at 3x.
+- Evacuation notices in the window: +2.
+- Airspace notices in the window: +1.
+- Escalatory headlines: +1 at 5 or more, +2 at 15 or more. -1 when de-escalatory headlines are 5 or more and exceed half the escalatory count.
+- Levels: Low (0 to 1), Elevated (2 to 3), High (4 to 5), Severe (6 or more).
+
+All inputs are published with every brief and in `data/brief.json`.
+
+### Probability of renewed hostilities (`src/war_odds.py`)
+- Probability = 1 - price of Yes on the ceasefire contract whose resolution date is closest to 7 and 30 days ahead.
+- Window: within 4 days for the 7-day horizon and 18 days for the 30-day horizon. Contracts resolving on or after the horizon are preferred.
+- Contracts under $5,000 volume are excluded.
+- Figures are market-implied estimates from traders' pricing, not an assessment by this project. Each figure links to its contract.
 
 ## Setup
-- Repo secret: `TELEGRAM_BOT_TOKEN`. The channel (`@urbantransitmesh`) is set in the workflow files as `TELEGRAM_CHAT_ID`; the bot must be an admin of it.
-- Settings → Pages → Source: **GitHub Actions**.
+- Repository secret: `TELEGRAM_BOT_TOKEN`. The bot must be an admin of the channel with permission to post.
+- The channel ID (`@urbantransitmesh`) is set as `TELEGRAM_CHAT_ID` in both workflow files.
+- Pages: Settings > Pages > Source: GitHub Actions.
 
 ## Manual runs
-Actions → *Offshore Pipeline* → Run workflow. Tick **dry_run** to build without broadcasting or deploying.
+Actions > Hourly Map Update > Run workflow:
+- `dry_run`: build everything without posting or deploying.
+- `telegram_check`: verify the token, the channel and the bot's admin rights. Posts nothing.
+
+## Limitations
+- Report locations and content come from the source and are largely unverified.
+- In the offline HTML map, base tiles need a network connection. Report layers are embedded.
+- Map circle sizes are drawn in screen pixels, not ground distance.

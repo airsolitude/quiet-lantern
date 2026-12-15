@@ -1,4 +1,4 @@
-name: News Brief & Escalation Level
+name: Situation Brief
 
 on:
   schedule:

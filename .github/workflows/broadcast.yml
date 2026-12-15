@@ -1,4 +1,4 @@
-name: Offshore Pipeline - National Mesh
+name: Hourly Map Update
 
 on:
   schedule:
@@ -71,7 +71,7 @@ jobs:
       - name: Install Playwright Chromium (+ system deps)
         run: playwright install --with-deps chromium
 
-      - name: Fetch field reports Alerts (API)
+      - name: Fetch field reports reports
         id: scrape
         run: python src/fetch_reports.py
 
@@ -79,22 +79,22 @@ jobs:
         continue-on-error: true
         run: python src/fetch_traffic.py
 
-      - name: Generate Base Map (Step 1)
+      - name: Build base map
         run: python src/build_base_map.py
 
-      - name: Compile Offline HTML (Step 2)
+      - name: Compile offline HTML map
         run: python src/compile_offline.py
 
-      - name: Capture High-Res Snapshot (Step 3)
+      - name: Capture map snapshot
         run: python src/generate_snapshot.py
 
-      - name: News Brief for the Page (no posting)
+      - name: Build brief data for dashboard (no posting)
         continue-on-error: true
         env:
           BRIEF_MODE: page
         run: python src/news_brief.py
 
-      - name: Build Pages Dashboard
+      - name: Build dashboard
         run: python src/build_site.py
 
       - name: Screenshot Dashboard (for checking)
@@ -133,7 +133,7 @@ jobs:
         with:
           path: ./public
 
-      - name: Broadcast to Telegram (Step 4)
+      - name: Post map update to Telegram
         # Only broadcast real data: skip on dry runs, page-only refreshes, and when the scrape got nothing live
         if: ${{ !inputs.dry_run && github.event.schedule != '47 * * * *' && steps.scrape.outputs.live == 'true' }}
         env:

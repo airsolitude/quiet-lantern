@@ -1,29 +1,20 @@
 """Build the GitHub Pages dashboard in ./public.
 
-public/index.html  - dashboard: escalation level, alert counts, latest alerts, headlines, live map
+public/index.html  - dashboard (English / Persian), rendered client-side from an embedded data block
 public/map.html    - the self-contained map (mesh_map_offline.html)
 public/data/*.json - the raw data behind the page
 """
-import html
 import json
 import os
 import shutil
 from datetime import datetime, timezone
 
-import pytz
+from fmt import CHANNEL, parse_ts
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(BASE, "data")
 PUB = os.path.join(BASE, "public")
-TEHRAN = pytz.timezone("Asia/Tehran")
-TELEGRAM = "https://t.me/urbantransitmesh"
-
-LEVEL_STYLE = {
-    "Low": ("#2e7d32", "پایین"),
-    "Elevated": ("#f9a825", "افزایش‌یافته"),
-    "High": ("#ef6c00", "بالا"),
-    "Severe": ("#c62828", "بحرانی"),
-}
+TELEGRAM = "https://t.me/" + CHANNEL.lstrip("@")
 
 
 def load(name, default):
@@ -34,30 +25,20 @@ def load(name, default):
         return default
 
 
-def tehran(ts):
-    try:
-        t = datetime.fromisoformat(str(ts).replace("Z", "+00:00"))
-        if t.tzinfo is None:
-            t = t.replace(tzinfo=timezone.utc)
-        return t.astimezone(TEHRAN).strftime("%b %d, %H:%M")
-    except Exception:
-        return ""
-
-
-def pct_color(p):
-    return "#2e7d32" if p < 15 else "#f9a825" if p < 35 else "#ef6c00" if p < 60 else "#c62828"
-
-
 def iso(ts):
+    t = parse_ts(ts)
+    return t.isoformat() if t else ""
+
+
+def deadline_iso(s):
     try:
-        t = datetime.fromisoformat(str(ts).replace("Z", "+00:00"))
-        return (t if t.tzinfo else t.replace(tzinfo=timezone.utc)).isoformat()
+        return datetime.strptime(s, "%b %d, %Y").replace(hour=12, tzinfo=timezone.utc).isoformat()
     except Exception:
         return ""
 
 
-def esc(v):
-    return html.escape(str(v or ""))
+def first_line(s):
+    return (s or "").split("\n")[0].strip()
 
 
 def main():
@@ -77,149 +58,301 @@ def main():
     if os.path.exists(os.path.join(BASE, "alert_map.png")):
         shutil.copy(os.path.join(BASE, "alert_map.png"), os.path.join(PUB, "alert_map.png"))
 
-    now_teh = datetime.now(timezone.utc).astimezone(TEHRAN).strftime("%Y-%m-%d %H:%M")
+    fa_names = {z.get("zone_name"): z.get("zone_name_fa") for z in zones if z.get("zone_name_fa")}
+    alerts = [{
+        "type": z.get("zone_name") or "", "type_fa": z.get("zone_name_fa") or "",
+        "color": z.get("color") or "#8a8f98",
+        "place": ", ".join(x for x in (z.get("city"), z.get("province")) if x),
+        "en": first_line(z.get("description_en")), "fa": first_line(z.get("description_fa")),
+        "t": iso(z.get("created_at")), "verified": z.get("verified") == "verified",
+    } for z in sorted(zones, key=lambda z: iso(z.get("created_at")), reverse=True)[:80]]
 
-    # Escalation card
-    level = brief.get("level")
-    if level in LEVEL_STYLE:
-        color, fa = LEVEL_STYLE[level]
-        why = "".join(f"<li>{esc(w)}</li>" for w in brief.get("why", []))
-        level_html = f"""
-        <section class="card level" style="border-color:{color}">
-          <div class="lvl-head"><span class="dot" style="background:{color}"></span>
-            <div><div class="lvl">On-the-ground activity: <b style="color:{color}">{esc(level)}</b></div>
-            <div class="fa" dir="rtl">فعالیت میدانی: <b style="color:{color}">{fa}</b></div></div></div>
-          <ul class="why">{why}</ul>
-          <p class="muted">Not a prediction. It compares the last 24 hours of field reports reports with the previous 6-day average, plus how trusted outlets are reporting. <span dir="rtl">این شاخص پیش‌بینی نیست.</span></p>
-        </section>"""
-    else:
-        level_html = '<section class="card"><p class="muted">Escalation level unavailable for this update.</p></section>'
-
-    # Market odds card (Polymarket)
-    odds = brief.get("odds") or {}
-    if odds.get("rows"):
-        cells = []
-        for pair in dict.fromkeys(r["pair"] for r in odds["rows"]):
-            rs = {r["horizon"]: r for r in odds["rows"] if r["pair"] == pair}
-            fa = next(r["pair_fa"] for r in odds["rows"] if r["pair"] == pair)
-            tiles = "".join(
-                f'<a class="odd" href="{esc(rs[h]["url"])}" target="_blank" rel="noopener">'
-                f'<div class="pct" style="color:{pct_color(rs[h]["pct"])}">{rs[h]["pct"]}%</div>'
-                f'<div class="muted">within a {h}<br>by {esc(rs[h]["deadline"])}</div></a>'
-                for h in ("week", "month") if h in rs)
-            cells.append(f'<div class="pair"><div class="pname">{esc(pair)} <span class="fa" dir="rtl">{esc(fa)}</span></div><div class="odds">{tiles}</div></div>')
-        odds_html = f"""
-        <section class="card">
-          <h2>Chance fighting resumes <span class="fa muted" dir="rtl">احتمال ازسرگیری جنگ</span></h2>
-          <div class="pairs">{''.join(cells)}</div>
-          <p class="muted">Crowd odds from Polymarket that each ceasefire breaks by that date. They're a market's estimate, not certainty. Tap a number to see its market. <span dir="rtl">برآورد بازار است، نه قطعیت.</span></p>
-        </section>"""
-    else:
-        odds_html = f'<section class="card"><p class="muted">Market odds unavailable this update. {esc(odds.get("error", ""))}</p></section>'
-
-    # Counts by type
-    chips = "".join(
-        f'<span class="chip">{esc(k)} <b>{v}</b></span>'
-        for k, v in sorted((meta.get("by_layer") or {}).items(), key=lambda x: -x[1])
-    )
-
-    # Latest alerts
-    zones_sorted = sorted(zones, key=lambda z: str(z.get("created_at", "")), reverse=True)[:20]
-    rows = []
-    for z in zones_sorted:
-        place = ", ".join(x for x in (z.get("city"), z.get("province")) if x)
-        desc_en = esc((z.get("description_en") or "").split("\n")[0])
-        desc_fa = esc((z.get("description_fa") or "").split("\n")[0])
-        rows.append(f"""
-        <li class="alert">
-          <div class="a-top"><span class="tag" style="background:{esc(z.get('color', '#888'))}">{esc(z.get('zone_name'))}</span>
-          <span class="muted ago" data-t="{iso(z.get('created_at'))}">{tehran(z.get('created_at'))}</span></div>
-          <div class="place">{esc(place)}</div>
-          <div>{desc_en}</div>
-          {f'<div class="fa" dir="rtl">{desc_fa}</div>' if desc_fa else ''}
-        </li>""")
-    alerts_html = "".join(rows) or '<li class="muted">No alerts in the last 24 hours.</li>'
-
-    # Headlines
     news = brief.get("news", [])
-    picks = [n for n in news if n.get("escalation")][:8] + [n for n in news if not n.get("escalation")][:4]
-    news_html = "".join(
-        f'<li><a href="{esc(n.get("link"))}" target="_blank" rel="noopener">{esc(n.get("title"))}</a>'
-        f'<div class="muted">{esc(n.get("source"))} · <span class="ago" data-t="{iso(n.get("published_utc"))}">{tehran(n.get("published_utc"))}</span></div></li>'
-        for n in picks
-    ) or '<li class="muted">No Iran headlines in the last 24 hours.</li>'
+    picks = [n for n in news if n.get("escalation")][:8] + [n for n in news if not n.get("escalation")][:6]
+    headlines = [{"title": n.get("title"), "link": n.get("link"), "source": n.get("source"),
+                  "t": iso(n.get("published_utc")), "esc": bool(n.get("escalation"))} for n in picks]
 
-    map_html = (
-        '<iframe src="map.html" title="Alert map" loading="lazy"></iframe>'
-        '<div class="links"><a href="map.html" target="_blank">Open full map</a>'
-        '<a href="map.html" download="iran_transit_mesh_map.html">Download map file</a></div>'
-        if has_map else '<p class="muted">Map unavailable for this update.</p>'
-    )
-
-    page = f"""<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="refresh" content="900">
-<title>Iran Transit Mesh · Live safety map</title>
-<meta name="description" content="Hourly civilian-safety map for Iran from field reports reports, with a daily news brief.">
-<style>
-:root{{--bg:#0f1115;--card:#171a21;--line:#262b36;--text:#e8eaed;--muted:#9aa0a6;--accent:#4fc3f7}}
-*{{box-sizing:border-box}}body{{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}}
-header,main,footer{{max-width:1100px;margin:0 auto;padding:16px}}
-header h1{{margin:0;font-size:24px}}header .fa{{font-size:18px;color:var(--muted)}}
-.updated{{color:var(--muted);font-size:13px;margin-top:4px}}
-.card{{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}}
-.level{{border-width:2px}}.lvl-head{{display:flex;gap:12px;align-items:center}}.lvl{{font-size:20px}}
-.dot{{width:18px;height:18px;border-radius:50%;flex:none}}.why{{margin:12px 0;padding-left:20px}}
-.muted{{color:var(--muted);font-size:13px}}.fa{{font-family:Tahoma,"Vazirmatn",sans-serif}}
-h2{{font-size:17px;margin:0 0 12px}}
-iframe{{width:100%;height:65vh;min-height:380px;border:0;border-radius:10px;background:#222}}
-.links{{display:flex;gap:16px;margin-top:8px;flex-wrap:wrap}}a{{color:var(--accent)}}
-.chip{{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin:0 6px 6px 0;font-size:13px}}
-.grid{{display:grid;grid-template-columns:1fr 1fr;gap:16px}}@media(max-width:800px){{.grid{{grid-template-columns:1fr}}}}
-ul.list{{list-style:none;margin:0;padding:0}}ul.list li{{padding:10px 0;border-top:1px solid var(--line)}}ul.list li:first-child{{border-top:0}}
-.a-top{{display:flex;justify-content:space-between;gap:8px;align-items:center}}
-.tag{{color:#000;font-size:12px;font-weight:600;border-radius:6px;padding:1px 8px}}.place{{font-weight:600;margin-top:4px}}
-.pairs{{display:grid;grid-template-columns:1fr 1fr;gap:12px}}@media(max-width:700px){{.pairs{{grid-template-columns:1fr}}}}
-.pair{{border:1px solid var(--line);border-radius:12px;padding:12px}}.pname{{font-weight:600;margin-bottom:8px}}
-.odds{{display:flex;gap:10px}}.odd{{flex:1;text-decoration:none;color:inherit;background:#0f1115;border-radius:10px;padding:10px;text-align:center}}
-.pct{{font-size:34px;font-weight:700;line-height:1.1}}.stale{{color:#ffb74d;margin-top:4px}}
-footer{{color:var(--muted);font-size:13px;padding-bottom:40px}}
-</style></head>
-<body>
-<header>
-  <h1>Iran Transit Mesh</h1>
-  <div class="fa" dir="rtl">نقشه ایمنی شهروندی ایران</div>
-  <div class="updated" id="upd" data-t="{datetime.now(timezone.utc).isoformat()}">Updated {now_teh} Tehran time · refreshes every 30 min · {meta.get('count', len(zones))} reports in the last 24 hours</div>
-</header>
-<main>
-  {odds_html}
-  {level_html}
-  <section class="card"><h2>Live map</h2>{map_html}</section>
-  <section class="card"><h2>Last 24 hours by type</h2>{chips or '<span class="muted">No data</span>'}</section>
-  <div class="grid">
-    <section class="card"><h2>Latest reports</h2><ul class="list">{alerts_html}</ul></section>
-    <section class="card"><h2>Top headlines</h2><ul class="list">{news_html}</ul></section>
-  </div>
-</main>
-<footer>
-  Reports from <a href="" target="_blank" rel="noopener">field reports</a>; most are unverified citizen and field reports.
-  Headlines from Al Jazeera, BBC Persian, BBC News, Reuters, AP, news outlet and DW.
-  Get updates on <a href="{TELEGRAM}" target="_blank" rel="noopener">Telegram @urbantransitmesh</a> ·
-  <a href="data/active_zones.json">raw data</a>
-</footer>
-<script>
-function ago(t){{const m=Math.round((Date.now()-new Date(t))/60000);if(isNaN(m))return null;
- if(m<1)return "just now";if(m<60)return m+" min ago";const h=Math.round(m/60);if(h<48)return h+" h ago";return Math.round(h/24)+" days ago";}}
-document.querySelectorAll(".ago").forEach(e=>{{const a=ago(e.dataset.t);if(a)e.textContent=a+" · "+e.textContent;}});
-const u=document.getElementById("upd");const mins=(Date.now()-new Date(u.dataset.t))/60000;
-const a=ago(u.dataset.t);if(a)u.insertAdjacentHTML("afterbegin","<b>"+a+"</b> · ");
-if(mins>120)u.insertAdjacentHTML("beforeend",'<div class="stale">This data is over 2 hours old. GitHub may have delayed the update.</div>');
-</script>
-</body></html>"""
+    payload = {
+        "generated": datetime.now(timezone.utc).isoformat(),
+        "live": bool(meta.get("live")),
+        "count": meta.get("count", len(zones)),
+        "window_h": meta.get("lookback_hours", 24),
+        "by_layer": [{"en": k, "fa": fa_names.get(k, k), "n": v}
+                     for k, v in sorted((meta.get("by_layer") or {}).items(), key=lambda x: -x[1])],
+        "level": brief.get("level"),
+        "ind": brief.get("indicators"),
+        "odds": [dict(r, deadline_iso=deadline_iso(r.get("deadline"))) for r in (brief.get("odds") or {}).get("rows", [])],
+        "odds_error": (brief.get("odds") or {}).get("error"),
+        "alerts": alerts,
+        "news": headlines,
+        "has_map": has_map,
+        "telegram": TELEGRAM,
+        "channel": CHANNEL,
+    }
+    blob = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
+    page = TEMPLATE.replace("__DATA__", blob)
     with open(os.path.join(PUB, "index.html"), "w", encoding="utf-8") as f:
         f.write(page)
-    print(f"Built public/index.html ({len(zones)} alerts, level {level}, {len(picks)} headlines)")
+    print(f"Built public/index.html ({len(zones)} alerts, level {brief.get('level')}, {len(headlines)} headlines)")
+
+
+TEMPLATE = r"""<!doctype html>
+<html lang="en" dir="ltr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="900">
+<title>Quiet Lantern | Iran situational awareness</title>
+<meta name="description" content="Open-source situational awareness for Iran: geolocated field reports reports, ground activity indicators and market-implied probabilities of renewed hostilities. Updated hourly.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Vazirmatn:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0d10;--panel:#111418;--line:#1f242b;--line2:#2a3038;--text:#e6e8eb;--dim:#8b929c;--faint:#5c636d;
+--accent:#7aa2f7;--amber:#d9a441;--red:#d0604f;--green:#5fa87a;--r:10px;
+--sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+html[lang=fa]{--sans:Vazirmatn,Tahoma,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}.mono{font-family:var(--mono);font-feature-settings:"tnum"}.dim{color:var(--dim)}.faint{color:var(--faint)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+/* top bar */
+.bar{position:sticky;top:0;z-index:10;background:rgba(11,13,16,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:20px;height:56px}
+.brand{font-weight:600;letter-spacing:.02em;white-space:nowrap}.brand small{display:block;font-weight:400;font-size:11px;color:var(--dim);letter-spacing:.04em;text-transform:uppercase}
+html[lang=fa] .brand small{text-transform:none;letter-spacing:0}
+.clocks{display:flex;gap:18px;margin-inline-start:auto;font-size:12px}.clocks div{white-space:nowrap}.clocks b{font-weight:500;color:var(--text)}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;padding:2px}
+.seg button{all:unset;cursor:pointer;padding:3px 10px;border-radius:6px;font-size:12px;color:var(--dim)}
+.seg button[aria-pressed=true]{background:var(--line2);color:var(--text)}
+@media(max-width:760px){.clocks .utc,.clocks .greg{display:none}}
+/* status */
+.status{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:18px 0 6px;font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);border-radius:999px;padding:3px 12px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(95,168,122,.6);animation:p 2.4s infinite}
+.pill.stale .dot{background:var(--amber);animation:none}.pill.off .dot{background:var(--red);animation:none}
+@keyframes p{70%{box-shadow:0 0 0 6px rgba(95,168,122,0)}100%{box-shadow:0 0 0 0 rgba(95,168,122,0)}}
+/* panels */
+.grid{display:grid;gap:14px;margin:14px 0}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1.15fr .85fr}
+@media(max-width:980px){.g4{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;min-width:0}
+.ph{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+.ph h2{margin:0;font-size:12px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+html[lang=fa] .ph h2{text-transform:none;letter-spacing:0;font-size:13px}
+.kpi .v{font:500 28px/1.1 var(--mono);margin:6px 0 4px}.kpi .l{font-size:12px;color:var(--dim)}.kpi .s{font-size:12px;color:var(--faint)}
+/* odds */
+.otable{width:100%;border-collapse:collapse}.otable th{font-size:11px;font-weight:500;color:var(--faint);text-align:start;padding:0 0 8px;text-transform:uppercase;letter-spacing:.06em}
+.otable td{padding:10px 0;border-top:1px solid var(--line);vertical-align:middle}
+.otable td.p{width:34%;padding-inline-end:14px}
+.meter{display:flex;align-items:center;gap:10px;text-decoration:none}
+.meter .n{font:500 18px var(--mono);min-width:3.2em}.meter .track{flex:1;height:4px;background:var(--line2);border-radius:2px;overflow:hidden}
+.meter .fill{height:100%;border-radius:2px}.meter .d{font-size:11px;color:var(--faint);white-space:nowrap}
+.meter:hover .n{text-decoration:underline}
+.note{font-size:12px;color:var(--faint);margin:12px 0 0}
+/* map + feed */
+.mapbox{position:relative;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:#15191e}
+.mapbox iframe{display:block;width:100%;height:560px;border:0}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{all:unset;cursor:pointer;font-size:12px;border:1px solid var(--line2);border-radius:999px;padding:2px 10px;color:var(--dim);display:inline-flex;gap:6px;align-items:center}
+.chip i{width:6px;height:6px;border-radius:50%;display:inline-block}.chip[aria-pressed=true]{color:var(--text);border-color:var(--dim)}
+.search{all:unset;width:100%;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:6px 10px;margin-bottom:10px;box-sizing:border-box}
+.feed{list-style:none;margin:0;padding:0;max-height:470px;overflow:auto}
+.feed li{padding:10px 0;border-top:1px solid var(--line)}.feed li:first-child{border-top:0}
+.row1{display:flex;justify-content:space-between;gap:8px;font-size:12px}.tp{display:inline-flex;gap:6px;align-items:center;color:var(--dim)}
+.tp i{width:6px;height:6px;border-radius:50%}.place{font-weight:500;margin-top:2px}.desc{color:var(--dim);font-size:13px}
+.ver{font-size:10px;border:1px solid var(--line2);border-radius:4px;padding:0 5px;color:var(--green);margin-inline-start:6px}
+.links{display:flex;gap:16px;margin-top:10px;font-size:12px}.links a{color:var(--accent);text-decoration:none}
+/* headlines */
+.news{list-style:none;margin:0;padding:0}.news li{display:grid;grid-template-columns:74px 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.news li:first-child{border-top:0}.news a{text-decoration:none}.news a:hover{text-decoration:underline}.news .src{font-size:12px;color:var(--faint)}
+.tag{font-size:10px;color:var(--amber);border:1px solid rgba(217,164,65,.4);border-radius:4px;padding:0 5px;margin-inline-start:6px}
+/* breakdown */
+.bars{display:grid;gap:8px}.bars .r{display:grid;grid-template-columns:1fr 46px;gap:10px;align-items:center;font-size:13px}
+.bars .t{height:3px;background:var(--line2);border-radius:2px;margin-top:4px}.bars .t span{display:block;height:100%;background:var(--accent);border-radius:2px}
+details{border-top:1px solid var(--line);padding:14px 0}summary{cursor:pointer;color:var(--dim);font-size:13px}
+details p,details li{color:var(--dim);font-size:13px;max-width:900px}
+footer{border-top:1px solid var(--line);margin-top:24px;padding:18px 0 40px;font-size:12px;color:var(--faint)}footer a{color:var(--dim)}
+.empty{color:var(--faint);font-size:13px;padding:8px 0}
+</style></head>
+<body>
+<div class="bar"><div class="wrap">
+  <div class="brand">Quiet Lantern<small data-i="tagline"></small></div>
+  <div class="clocks mono">
+    <div class="greg dim"><span id="dg"></span></div>
+    <div class="dim"><span id="dj"></span></div>
+    <div><span class="faint">IRST</span> <b id="ct"></b></div>
+    <div class="utc"><span class="faint">UTC</span> <b id="cu"></b></div>
+  </div>
+  <div class="seg" role="group" aria-label="Language"><button data-l="en">EN</button><button data-l="fa">FA</button></div>
+</div></div>
+
+<main class="wrap">
+  <div class="status">
+    <span class="pill" id="pill"><span class="dot"></span><span id="pillt"></span></span>
+    <span class="dim" id="upd"></span>
+  </div>
+
+  <div class="grid g4" id="kpis"></div>
+
+  <div class="grid g2">
+    <section class="panel">
+      <div class="ph"><h2 data-i="odds_h"></h2><span class="faint" style="font-size:12px" data-i="odds_src"></span></div>
+      <div id="odds"></div>
+      <p class="note" data-i="odds_note"></p>
+    </section>
+    <section class="panel">
+      <div class="ph"><h2 data-i="ind_h"></h2><span class="mono" id="lvl"></span></div>
+      <div id="ind"></div>
+      <p class="note" data-i="ind_note"></p>
+    </section>
+  </div>
+
+  <div class="grid g2">
+    <section class="panel">
+      <div class="ph"><h2 data-i="map_h"></h2></div>
+      <div id="map"></div>
+    </section>
+    <section class="panel">
+      <div class="ph"><h2 data-i="feed_h"></h2><span class="faint mono" id="feedn"></span></div>
+      <input class="search" id="q" type="search">
+      <div class="tools" id="chips"></div>
+      <ul class="feed" id="feed"></ul>
+    </section>
+  </div>
+
+  <div class="grid g2">
+    <section class="panel"><div class="ph"><h2 data-i="news_h"></h2></div><ul class="news" id="news"></ul></section>
+    <section class="panel"><div class="ph"><h2 data-i="types_h"></h2></div><div class="bars" id="types"></div></section>
+  </div>
+
+  <details><summary data-i="method_h"></summary><div id="method"></div></details>
+</main>
+<footer><div class="wrap" id="foot"></div></footer>
+<noscript><p class="wrap">JavaScript is required to render this dashboard. Raw data: <a href="data/active_zones.json">data/active_zones.json</a></p></noscript>
+
+<script>
+const D = __DATA__;
+const T = {
+ en:{tagline:"Iran situational awareness",live:"Live",stale:"Delayed",off:"No live feed",updated:"Data compiled",ago:"ago",
+  k_reports:"Reports",k_reports_s:"field reports, last {h}h",k_kin:"Kinetic reports",k_kin_s:"6-day mean {b}/day ({r}x)",
+  k_evac:"Evacuation notices",k_notam:"Airspace notices",k_24:"last 24h",
+  odds_h:"Probability of renewed hostilities",odds_src:"Market-implied",pair:"Pair",d7:"7 days",d30:"30 days",by:"by",
+  odds_note:"Derived from Polymarket ceasefire contracts: probability = 1 - price of Yes, using the contract closest to each horizon with at least $5,000 volume. Market-implied estimate, not a forecast. Select a value to open its contract.",
+  odds_na:"Unavailable this cycle.",
+  ind_h:"Ground activity indicator",ind_note:"Rule-based score comparing the last 24 hours of reports with the prior 6-day mean, plus headline tone. Descriptive, not predictive.",
+  i_kin:"Kinetic reports (24h)",i_base:"6-day daily mean",i_ratio:"Ratio to baseline",i_evac:"Evacuation notices",i_notam:"Airspace notices",i_tone:"Headline tone",i_tone_v:"{e} escalatory / {d} de-escalatory of {n}",
+  map_h:"Geolocated reports",map_open:"Open full map",map_dl:"Download offline map (HTML)",map_na:"Map unavailable for this cycle.",
+  feed_h:"Report feed",search:"Filter by place or text",all:"All",verified:"verified",feed_none:"No reports match.",
+  news_h:"Key reporting (24h)",esc:"escalatory",news_none:"No Iran-related reporting in the window.",
+  types_h:"Reports by type (24h)",
+  method_h:"Methodology and sources",
+  method:"<p>Reports are pulled hourly from the public field reports API. Most are citizen and field reports and are not independently verified; items marked verified are verified by the source.</p><p>The ground activity indicator counts attack, strike, field and maritime reports in the last 24 hours against the mean of the previous six days, adds evacuation and airspace notices, and adjusts for the tone of Iran-related headlines from Al Jazeera, BBC, BBC Persian, Reuters, AP, news outlet and DW. Levels: Low, Elevated, High, Severe.</p><p>Probabilities of renewed hostilities are read from Polymarket's public ceasefire contracts (US–Iran and Israel–Iran). They reflect traders' pricing and can move quickly; they are not an assessment by this project.</p>",
+  foot:"Source data: <a href='' target='_blank' rel='noopener'>field reports</a>, news wires, Polymarket. Updates: <a href='{tg}' target='_blank' rel='noopener'>Telegram {ch}</a>. Raw data: <a href='data/active_zones.json'>reports</a>, <a href='data/brief.json'>brief</a>.",
+  lv:{Low:"LOW",Elevated:"ELEVATED",High:"HIGH",Severe:"SEVERE"},min:"min",h:"h",d:"d",now:"just now"},
+ fa:{tagline:"پایش وضعیت ایران",live:"زنده",stale:"با تأخیر",off:"بدون داده زنده",updated:"به‌روزرسانی داده",ago:"پیش",
+  k_reports:"گزارش‌ها",k_reports_s:"گزارش‌های میدانی، {h} ساعت گذشته",k_kin:"گزارش‌های درگیری",k_kin_s:"میانگین ۶ روز: {b} در روز ({r} برابر)",
+  k_evac:"هشدارهای تخلیه",k_notam:"اطلاعیه‌های حریم هوایی",k_24:"۲۴ ساعت گذشته",
+  odds_h:"احتمال ازسرگیری درگیری",odds_src:"برآورد بازار",pair:"طرفین",d7:"۷ روز",d30:"۳۰ روز",by:"تا",
+  odds_note:"برگرفته از قراردادهای آتش‌بس در پلی‌مارکت: احتمال = ۱ منهای قیمت «بله»، بر اساس نزدیک‌ترین قرارداد به هر بازه با حداقل ۵٬۰۰۰ دلار حجم. برآورد بازار است، نه پیش‌بینی. برای دیدن قرارداد روی عدد بزنید.",
+  odds_na:"در این دوره در دسترس نیست.",
+  ind_h:"شاخص فعالیت میدانی",ind_note:"امتیاز قاعده‌محور: مقایسه گزارش‌های ۲۴ ساعت گذشته با میانگین ۶ روز قبل، به‌علاوه لحن سرخط‌ها. توصیفی است، نه پیش‌بینی.",
+  i_kin:"گزارش‌های درگیری (۲۴ ساعت)",i_base:"میانگین روزانه ۶ روز",i_ratio:"نسبت به میانگین",i_evac:"هشدارهای تخلیه",i_notam:"اطلاعیه‌های حریم هوایی",i_tone:"لحن سرخط‌ها",i_tone_v:"{e} تنش‌زا / {d} کاهش تنش از {n}",
+  map_h:"گزارش‌های مکان‌یابی‌شده",map_open:"باز کردن نقشه کامل",map_dl:"دانلود نقشه آفلاین (HTML)",map_na:"نقشه در این دوره در دسترس نیست.",
+  feed_h:"فهرست گزارش‌ها",search:"جستجو بر اساس مکان یا متن",all:"همه",verified:"تأییدشده",feed_none:"گزارشی یافت نشد.",
+  news_h:"اخبار کلیدی (۲۴ ساعت)",esc:"تنش‌زا",news_none:"خبری درباره ایران در این بازه نیست.",
+  types_h:"گزارش‌ها بر اساس نوع (۲۴ ساعت)",
+  method_h:"روش‌شناسی و منابع",
+  method:"<p>گزارش‌ها هر ساعت از API عمومی گزارش‌های میدانی دریافت می‌شوند. بیشتر آن‌ها گزارش‌های شهروندی و میدانی‌اند و به‌طور مستقل تأیید نشده‌اند؛ موارد «تأییدشده» توسط خود منبع تأیید شده‌اند.</p><p>شاخص فعالیت میدانی تعداد گزارش‌های حمله، اصابت، میدانی و دریایی در ۲۴ ساعت گذشته را با میانگین شش روز قبل مقایسه می‌کند، هشدارهای تخلیه و اطلاعیه‌های حریم هوایی را می‌افزاید و لحن سرخط‌های مرتبط با ایران را در نظر می‌گیرد. سطوح: پایین، افزایش‌یافته، بالا، بحرانی.</p><p>احتمال ازسرگیری درگیری از قراردادهای عمومی آتش‌بس در پلی‌مارکت (آمریکا–ایران و اسرائیل–ایران) خوانده می‌شود. این ارقام قیمت‌گذاری معامله‌گران است و ارزیابی این پروژه نیست.</p>",
+  foot:"منابع: <a href='' target='_blank' rel='noopener'>گزارش‌های میدانی</a>، خبرگزاری‌ها، پلی‌مارکت. کانال تلگرام: <a href='{tg}' target='_blank' rel='noopener'>{ch}</a>. داده خام: <a href='data/active_zones.json'>گزارش‌ها</a>، <a href='data/brief.json'>خلاصه</a>.",
+  lv:{Low:"پایین",Elevated:"افزایش‌یافته",High:"بالا",Severe:"بحرانی"},min:"دقیقه",h:"ساعت",d:"روز",now:"لحظاتی"}
+};
+const PAIR_FA={"US–Iran":"آمریکا–ایران","Israel–Iran":"اسرائیل–ایران"};
+let L = localStorage.getItem("utm_lang") || ((navigator.language||"").startsWith("fa") ? "fa" : "en");
+let FILTER = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const t = (k, v={}) => (T[L][k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? "");
+const num = n => new Intl.NumberFormat(L === "fa" ? "fa-IR" : "en-US").format(n);
+const fmtTime = (iso, opt) => iso ? new Intl.DateTimeFormat(L === "fa" ? "fa-IR-u-ca-persian" : "en-GB", {timeZone:"Asia/Tehran", ...opt}).format(new Date(iso)) : "";
+function ago(iso){ const m=Math.round((Date.now()-new Date(iso))/60000); if(isNaN(m))return "";
+  if(m<1)return t("now"); if(m<60)return num(m)+" "+t("min")+" "+t("ago"); const h=Math.round(m/60);
+  if(h<48)return num(h)+" "+t("h")+" "+t("ago"); return num(Math.round(h/24))+" "+t("d")+" "+t("ago"); }
+const pct = p => L==="fa" ? num(p)+"٪" : p+"%";
+const pcol = p => p >= 50 ? "var(--red)" : p >= 25 ? "var(--amber)" : "var(--accent)";
+
+function clocks(){ const n=new Date();
+  $("ct").textContent=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Tehran",hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(n);
+  $("cu").textContent=new Intl.DateTimeFormat("en-GB",{timeZone:"UTC",hour:"2-digit",minute:"2-digit"}).format(n);
+  $("dg").textContent=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Tehran",weekday:"short",day:"2-digit",month:"short",year:"numeric"}).format(n);
+  $("dj").textContent=new Intl.DateTimeFormat("fa-IR-u-ca-persian",{timeZone:"Asia/Tehran",day:"numeric",month:"long",year:"numeric"}).format(n); }
+
+function render(){
+  document.documentElement.lang=L; document.documentElement.dir=L==="fa"?"rtl":"ltr";
+  if(!$("map").dataset.done){ $("map").dataset.done=1;
+    $("map").innerHTML=D.has_map?`<div class="mapbox"><iframe src="map.html" title="Map" loading="lazy"></iframe></div><div class="links"><a href="map.html" target="_blank" data-i="map_open"></a><a href="map.html" download="quiet_lantern_map.html" data-i="map_dl"></a></div>`:`<div class="empty" data-i="map_na"></div>`; }
+  document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
+  document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.l===L));
+  $("q").placeholder=t("search");
+
+  status();
+
+  // KPIs
+  const I=D.ind||{};
+  const k=(l,v,s)=>`<div class="panel kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  $("kpis").innerHTML=k(t("k_reports"),num(D.count),t("k_reports_s",{h:num(D.window_h)}))
+    +k(t("k_kin"),I.kinetic24!=null?num(I.kinetic24):"–",I.kinetic24!=null?t("k_kin_s",{b:num(Math.round(I.kinetic_base)),r:num(I.ratio)}):"")
+    +k(t("k_evac"),I.evac24!=null?num(I.evac24):"–",t("k_24"))
+    +k(t("k_notam"),I.notam24!=null?num(I.notam24):"–",t("k_24"));
+
+  // odds
+  const pairs={}; D.odds.forEach(r=>(pairs[r.pair]=pairs[r.pair]||{})[r.horizon]=r);
+  const cell=r=>r?`<a class="meter" href="${esc(r.url)}" target="_blank" rel="noopener"><span class="n" style="color:${pcol(r.pct)}">${pct(r.pct)}</span><span class="track"><span class="fill" style="width:${r.pct}%;background:${pcol(r.pct)}"></span></span></a><div class="d">${t("by")} ${r.deadline_iso?fmtTime(r.deadline_iso,{day:"numeric",month:"short",year:"numeric"}):esc(r.deadline)}</div>`:"–";
+  $("odds").innerHTML=Object.keys(pairs).length?`<table class="otable"><tr><th>${t("pair")}</th><th>${t("d7")}</th><th>${t("d30")}</th></tr>`+
+    Object.entries(pairs).map(([p,h])=>`<tr><td>${L==="fa"?(PAIR_FA[p]||p):p}</td><td class="p">${cell(h.week)}</td><td class="p">${cell(h.month)}</td></tr>`).join("")+"</table>"
+    :`<div class="empty">${t("odds_na")}</div>`;
+
+  // indicator
+  $("lvl").textContent=D.level?(T[L].lv[D.level]||D.level):"–";
+  $("lvl").style.color={Low:"var(--green)",Elevated:"var(--amber)",High:"var(--red)",Severe:"var(--red)"}[D.level]||"var(--dim)";
+  const ir=(a,b)=>`<div class="r" style="display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line)"><span class="dim">${a}</span><span class="mono">${b}</span></div>`;
+  $("ind").innerHTML=D.ind?ir(t("i_kin"),num(I.kinetic24))+ir(t("i_base"),num(I.kinetic_base))+ir(t("i_ratio"),num(I.ratio)+"x")
+    +ir(t("i_evac"),num(I.evac24))+ir(t("i_notam"),num(I.notam24))+ir(t("i_tone"),t("i_tone_v",{e:num(I.esc),d:num(I.deesc),n:num(I.headlines)})):`<div class="empty">–</div>`;
+
+  // chips + feed
+  $("chips").innerHTML=`<button class="chip" data-f="" aria-pressed="${!FILTER}">${t("all")} ${num(D.alerts.length)}</button>`+
+    D.by_layer.map(b=>{const c=(D.alerts.find(a=>a.type===b.en)||{}).color||"#8a8f98";
+      return `<button class="chip" data-f="${esc(b.en)}" aria-pressed="${FILTER===b.en}"><i style="background:${esc(c)}"></i>${esc(L==="fa"?b.fa:b.en)} ${num(b.n)}</button>`}).join("");
+  document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{FILTER=c.dataset.f||null;render();});
+  feed();
+
+  // news
+  $("news").innerHTML=D.news.length?D.news.map(n=>`<li><span class="mono faint">${fmtTime(n.t,{hour:"2-digit",minute:"2-digit"})}</span><div><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a><div class="src">${esc(n.source)}${n.esc?`<span class="tag">${t("esc")}</span>`:""} · ${ago(n.t)}</div></div></li>`).join("")
+    :`<li class="empty">${t("news_none")}</li>`;
+
+  // types
+  const max=Math.max(1,...D.by_layer.map(b=>b.n));
+  $("types").innerHTML=D.by_layer.map(b=>`<div class="r"><div>${esc(L==="fa"?b.fa:b.en)}<div class="t"><span style="width:${b.n/max*100}%"></span></div></div><span class="mono dim" style="text-align:end">${num(b.n)}</span></div>`).join("")||`<div class="empty">–</div>`;
+
+  $("method").innerHTML=T[L].method;
+  $("foot").innerHTML=t("foot",{tg:D.telegram,ch:D.channel});
+}
+
+function status(){
+  const mins=(Date.now()-new Date(D.generated))/60000, pill=$("pill");
+  pill.className="pill"+(!D.live?" off":mins>120?" stale":"");
+  $("pillt").textContent=!D.live?t("off"):mins>120?t("stale"):t("live");
+  $("upd").textContent=t("updated")+": "+fmtTime(D.generated,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+" IRST · "+ago(D.generated);
+}
+
+function feed(){
+  const q=$("q").value.trim().toLowerCase();
+  const rows=D.alerts.filter(a=>(!FILTER||a.type===FILTER)&&(!q||(a.place+" "+a.en+" "+a.fa).toLowerCase().includes(q)));
+  $("feedn").textContent=num(rows.length);
+  $("feed").innerHTML=rows.length?rows.map(a=>`<li><div class="row1"><span class="tp"><i style="background:${esc(a.color)}"></i>${esc(L==="fa"&&a.type_fa?a.type_fa:a.type)}${a.verified?`<span class="ver">${t("verified")}</span>`:""}</span><span class="mono faint" title="${esc(a.t)}">${fmtTime(a.t,{hour:"2-digit",minute:"2-digit"})} · ${ago(a.t)}</span></div><div class="place">${esc(a.place)}</div><div class="desc" ${L==="fa"&&a.fa?'dir="rtl"':''}>${esc(L==="fa"&&a.fa?a.fa:a.en)}</div></li>`).join("")
+    :`<li class="empty">${t("feed_none")}</li>`;
+}
+
+document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{L=b.dataset.l;localStorage.setItem("utm_lang",L);render();});
+$("q").addEventListener("input",feed);
+clocks(); setInterval(clocks,1000); render(); setInterval(status,60000);
+</script>
+</body></html>"""
 
 
 if __name__ == "__main__":
