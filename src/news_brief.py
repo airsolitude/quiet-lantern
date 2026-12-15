@@ -25,6 +25,7 @@ import requests
 from fmt import TEHRAN as _T, fa_num, parse_ts
 from report_text import (LEVEL_FA, ODDS_NOTE, ODDS_NOTE_FA, e, footer, header,
                          indicators_fa, odds_inline, odds_inline_fa, odds_table)
+from ai_digest import digest
 from statements import fetch_statements, pick as pick_statements
 from war_odds import get_odds
 
@@ -180,7 +181,7 @@ def week_max(odds):
     return max([r["pct"] for r in odds.get("rows", []) if r["horizon"] == "week"] or [0])
 
 
-def build_message(level, ind, news, now, odds, trigger=None, max_news=8, statements=None, max_st=8):
+def build_message(level, ind, news, now, odds, trigger=None, max_news=8, statements=None, max_st=8, ai=None):
     title = "QUIET LANTERN | THRESHOLD ALERT" if trigger else "QUIET LANTERN | DAILY SITUATION BRIEF"
     lines = header(title, now) + ["Reporting window: previous 24 hours", ""]
     if trigger:
@@ -194,6 +195,15 @@ def build_message(level, ind, news, now, odds, trigger=None, max_news=8, stateme
     if lead:
         summary += f" Market-implied probability of renewed hostilities: {lead}."
     lines += ["<b>SUMMARY</b>", e(summary), ""]
+
+    # AI-assisted key developments (optional; every point cites its source items)
+    pts = (ai or {}).get("points") or []
+    if pts:
+        lines.append("<b>KEY DEVELOPMENTS</b>")
+        for i, p in enumerate(pts, 1):
+            refs = " ".join(f'<a href="{e(x["link"] or "")}">[{e(x["source"].split(" (")[0])}]</a>' for x in p["sources"][:3])
+            lines.append(f"{i}. {e(p['en'])} {refs}")
+        lines += ["<i>AI-assisted synthesis of the cited items only; claims remain those of their sources.</i>", ""]
 
     # Probabilities
     lines.append("<b>MARKET-IMPLIED PROBABILITY OF RENEWED HOSTILITIES</b>")
@@ -244,6 +254,10 @@ def build_message(level, ind, news, now, odds, trigger=None, max_news=8, stateme
     # Persian summary
     lines.append("<b>خلاصه</b>")
     lines.append(e(indicators_fa(level, ind)))
+    fa_pts = [p["fa"] for p in pts if p.get("fa")]
+    if fa_pts:
+        lines.append("<b>تحولات کلیدی</b>")
+        lines += [e(f"{fa_num(i)}. {x}") for i, x in enumerate(fa_pts, 1)]
     fa_odds = odds_inline_fa(odds)
     if fa_odds:
         lines.append(e(f"احتمال ازسرگیری درگیری بر اساس بازار: {fa_odds}."))
@@ -264,11 +278,11 @@ def build_message(level, ind, news, now, odds, trigger=None, max_news=8, stateme
     # Telegram counts the 4096-character limit after HTML entities are parsed
     if len(html.unescape(re.sub(r"<[^>]+>", "", msg))) > 4096:  # Telegram limit: trim headlines to 4, then statements, then headlines again
         if max_news > 4:
-            return build_message(level, ind, news, now, odds, trigger, max_news - 1, statements, max_st)
+            return build_message(level, ind, news, now, odds, trigger, max_news - 1, statements, max_st, ai)
         if max_st > 3:
-            return build_message(level, ind, news, now, odds, trigger, max_news, statements, max_st - 1)
+            return build_message(level, ind, news, now, odds, trigger, max_news, statements, max_st - 1, ai)
         if max_news > 0:
-            return build_message(level, ind, news, now, odds, trigger, max_news - 1, statements, max_st)
+            return build_message(level, ind, news, now, odds, trigger, max_news - 1, statements, max_st, ai)
     return msg
 
 
@@ -317,16 +331,18 @@ def main():
     except Exception as ex:
         print(f"Statements unavailable: {type(ex).__name__}")
         statements, st_status = [], {}
-    msg = build_message(level, ind, news, now, odds, statements=statements)
+    ai = digest(news, statements)
+    msg = build_message(level, ind, news, now, odds, statements=statements, ai=ai, max_st=5 if ai.get("points") else 8)
 
     with open(OUT_JSON, "w", encoding="utf-8") as f:
         json.dump({"level": level, "points": pts, "why": why, "indicators": ind, "reports_last24": last24,
                    "reports_prior6d": prior, "news": news, "statements": statements,
-                   "statement_sources": st_status, "odds": odds, "generated_utc": now.isoformat()}, f,
+                   "statement_sources": st_status, "ai": ai, "odds": odds, "generated_utc": now.isoformat()}, f,
                   indent=2, ensure_ascii=False)
     with open(OUT_TXT, "w", encoding="utf-8") as f:
         f.write(msg)
     print(f"Level {level} ({pts} pts), {len(news)} headlines, {len(statements)} statements/OSINT posts")
+    print(f"  AI digest: {len(ai['points'])} points via {ai['model']}" if ai.get("points") else f"  AI digest: off ({ai.get('error')})")
     for k, v in st_status.items():
         print(f"  Source {k}: {v}")
     for r in odds.get("rows", []):
@@ -360,7 +376,8 @@ def main():
             trig = (f"Market-implied 7-day probability of renewed hostilities at {wk}% "
                     f"(+{wk - last_wk} points since last post)") if odds_jump else \
                    f"Ground activity level rose from {last_level.upper()} to {level.upper()}"
-            msg = build_message(level, ind, news, now, odds, trigger=trig, statements=statements)
+            msg = build_message(level, ind, news, now, odds, trigger=trig, statements=statements, ai=ai,
+                                max_st=5 if ai.get("points") else 8)
         post(msg)
         print("Posted to Telegram")
 

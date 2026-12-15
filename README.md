@@ -18,6 +18,8 @@ Open-source situational awareness for Iran. The project aggregates geolocated ci
 
 Statements and OSINT posts are collected by `src/statements.py` with no account and no API key. A post is kept when it names Iran or a regional actor together with a conflict term, or a conflict-specific term on its own (IRGC, Hormuz, Natanz, Hezbollah, ...). The key point is the post's own lead text with links, hashtags and emoji removed; nothing is summarised by AI or rewritten. Window: 24 hours, 72 hours for official channels. Claims are the source's own and unverified; party media is labelled as such. X has no free API, so its public embed timeline is tried and skipped when rate-limited. Accounts with a record of state-aligned propaganda are excluded.
 
+Optional AI-assisted key developments (`src/ai_digest.py`): when the repository secret `OPENROUTER_API_KEY` is set, the collected items are sent as a numbered list to a model on OpenRouter, which returns 3 to 6 key developments in English and Persian. Every point must cite item numbers; uncited points are discarded, and each point links to its cited sources. The prompt forbids added facts, predictions and probabilities, and requires attribution of party and official claims. Model chain: `z-ai/glm-5.3:free`, `google/gemma-4-31b-it:free`, then `deepseek/deepseek-v4.1-flash` (paid, about $0.05 / $0.48 per million input / output tokens). Override with `OPENROUTER_MODELS`. The :47 page refresh skips the call to stay within the free tier (50 requests per day without purchased credits). Without a key, or if every model fails, the brief uses the rule-based key points only.
+
 Most field reports reports are unverified citizen and field submissions. Items flagged as verified are verified by the source, not by this project. If the API is unavailable, the cycle is marked `live=false` and nothing is published; no data is synthesised.
 
 ## Outputs
@@ -63,6 +65,7 @@ All inputs are published with every brief and in `data/brief.json`.
 - Repository secret: `TELEGRAM_BOT_TOKEN`. The bot must be an admin of the channel with permission to post.
 - The channel ID (`@urbantransitmesh`) is set as `TELEGRAM_CHAT_ID` in both workflow files.
 - Pages: Settings > Pages > Source: GitHub Actions.
+- Optional: secret `OPENROUTER_API_KEY` (Settings > Secrets and variables > Actions) to enable AI-assisted key developments.
 
 ## Manual runs
 Actions > Hourly Map Update > Run workflow:

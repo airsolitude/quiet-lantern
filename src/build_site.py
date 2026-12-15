@@ -91,6 +91,8 @@ def main():
         "alerts": alerts,
         "news": headlines,
         "statements": statements,
+        "ai": (brief.get("ai") or {}).get("points") or [],
+        "ai_model": (brief.get("ai") or {}).get("model"),
         "has_map": has_map,
         "telegram": TELEGRAM,
         "channel": CHANNEL,
@@ -167,6 +169,8 @@ html[lang=fa] .ph h2{text-transform:none;letter-spacing:0;font-size:13px}
 /* headlines */
 .news{list-style:none;margin:0;padding:0}.news li{display:grid;grid-template-columns:74px 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
 .news li:first-child{border-top:0}.news a{text-decoration:none}.news a:hover{text-decoration:underline}.news .src{font-size:12px;color:var(--faint)}
+.aip{margin:0;padding-inline-start:20px}.aip li{padding:8px 0;border-top:1px solid var(--line)}.aip li:first-child{border-top:0}
+.aip .refs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.aip .refs a{font-size:11px;color:var(--accent);text-decoration:none;border:1px solid var(--line2);border-radius:4px;padding:0 6px}
 .st{max-height:520px;overflow:auto}.st .pt{display:block}.st .k{font-size:10px;color:var(--dim);border:1px solid var(--line2);border-radius:4px;padding:0 5px;margin-inline-end:6px;text-transform:uppercase;letter-spacing:.04em}
 html[lang=fa] .st .k{text-transform:none;letter-spacing:0}.st .k.official{color:var(--accent)}.st .k.state_media{color:var(--amber)}
 .tag{font-size:10px;color:var(--amber);border:1px solid rgba(217,164,65,.4);border-radius:4px;padding:0 5px;margin-inline-start:6px}
@@ -224,6 +228,12 @@ footer{border-top:1px solid var(--line);margin-top:24px;padding:18px 0 40px;font
     </section>
   </div>
 
+  <section class="panel" id="aibox" style="margin:14px 0;display:none">
+    <div class="ph"><h2 data-i="ai_h"></h2><span class="faint" style="font-size:12px" data-i="ai_src"></span></div>
+    <ol class="aip" id="ai"></ol>
+    <p class="note" id="ainote"></p>
+  </section>
+
   <section class="panel" style="margin:14px 0">
     <div class="ph"><h2 data-i="st_h"></h2><span class="faint mono" id="stn"></span></div>
     <div class="tools" id="stchips"></div>
@@ -254,6 +264,7 @@ const T = {
   i_kin:"Kinetic reports (24h)",i_base:"6-day daily mean",i_ratio:"Ratio to baseline",i_evac:"Evacuation notices",i_notam:"Airspace notices",i_tone:"Headline tone",i_tone_v:"{e} escalatory / {d} de-escalatory of {n}",
   map_h:"Geolocated reports",map_open:"Open full map",map_dl:"Download offline map (HTML)",map_na:"Map unavailable for this cycle.",
   feed_h:"Report feed",search:"Filter by place or text",all:"All",verified:"verified",feed_none:"No reports match.",
+  ai_h:"Key developments",ai_src:"AI-assisted, sources cited",ai_note:"Synthesised by a language model ({m}) from the cited items only. Claims remain those of their sources; verify against the linked originals.",
   st_h:"Statements and OSINT",st_none:"No conflict-relevant statements or OSINT posts in the window.",
   st_note:"Key points are the lead text of each post, unedited, filtered for relevance to the conflict. Window: 24 hours, 72 hours for official channels. Claims are the source's own and unverified. Party media (Iranian state, IRGC-affiliated, IDF) reflects that party's position.",
   kind:{official:"Official",osint:"OSINT",state_media:"Party media"},topic:{military:"military",diplomacy:"diplomacy",nuclear:"nuclear",economic:"economic"},
@@ -273,6 +284,7 @@ const T = {
   i_kin:"گزارش‌های درگیری (۲۴ ساعت)",i_base:"میانگین روزانه ۶ روز",i_ratio:"نسبت به میانگین",i_evac:"هشدارهای تخلیه",i_notam:"اطلاعیه‌های حریم هوایی",i_tone:"لحن سرخط‌ها",i_tone_v:"{e} تنش‌زا / {d} کاهش تنش از {n}",
   map_h:"گزارش‌های مکان‌یابی‌شده",map_open:"باز کردن نقشه کامل",map_dl:"دانلود نقشه آفلاین (HTML)",map_na:"نقشه در این دوره در دسترس نیست.",
   feed_h:"فهرست گزارش‌ها",search:"جستجو بر اساس مکان یا متن",all:"همه",verified:"تأییدشده",feed_none:"گزارشی یافت نشد.",
+  ai_h:"تحولات کلیدی",ai_src:"با کمک هوش مصنوعی، با ذکر منبع",ai_note:"جمع‌بندی توسط مدل زبانی ({m}) و فقط بر اساس موارد ذکرشده. ادعاها متعلق به منابع‌اند؛ با متن اصلی مقایسه کنید.",
   st_h:"بیانیه‌ها و اوسینت",st_none:"بیانیه یا پست اوسینت مرتبطی در این بازه نیست.",
   st_note:"نکات کلیدی، متن آغازین هر پست بدون ویرایش است که بر اساس ارتباط با درگیری گزینش شده. بازه: ۲۴ ساعت، و ۷۲ ساعت برای کانال‌های رسمی. ادعاها متعلق به منبع و تأییدنشده‌اند. رسانه‌های وابسته (رسانه دولتی ایران، وابسته به سپاه، ارتش اسرائیل) موضع همان طرف را بازتاب می‌دهند.",
   kind:{official:"رسمی",osint:"اوسینت",state_media:"رسانه وابسته"},topic:{military:"نظامی",diplomacy:"دیپلماسی",nuclear:"هسته‌ای",economic:"اقتصادی"},
@@ -341,6 +353,12 @@ function render(){
       return `<button class="chip" data-f="${esc(b.en)}" aria-pressed="${FILTER===b.en}"><i style="background:${esc(c)}"></i>${esc(L==="fa"?b.fa:b.en)} ${num(b.n)}</button>`}).join("");
   document.querySelectorAll("#chips .chip").forEach(c=>c.onclick=()=>{FILTER=c.dataset.f||null;render();});
   feed();
+
+  // AI key developments
+  const AI=D.ai||[];
+  $("aibox").style.display=AI.length?"":"none";
+  $("ai").innerHTML=AI.map(p=>`<li>${esc(L==="fa"&&p.fa?p.fa:p.en)}<div class="refs">${p.sources.map(x=>`<a href="${esc(x.link)}" target="_blank" rel="noopener" dir="ltr">${esc(x.source.split(" (")[0])}</a>`).join("")}</div></li>`).join("");
+  $("ainote").textContent=t("ai_note",{m:D.ai_model||""});
 
   // statements + OSINT
   const SS=D.statements||[], kinds=["official","osint","state_media"].filter(k=>SS.some(x=>x.kind===k));
