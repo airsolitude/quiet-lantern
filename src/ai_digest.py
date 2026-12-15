@@ -21,12 +21,14 @@ Env:
 import json
 import os
 import re
+import time
 
 import requests
 
 DEFAULT_MODELS = [
     "z-ai/glm-5.3:free",              # free
     "google/gemma-4-31b-it:free",     # free, strong multilingual
+    "nvidia/nemotron-3-ultra-550b-a55b:free",  # free
     "deepseek/deepseek-v4.1-flash",   # paid fallback: ~$0.05 / $0.48 per 1M tokens
 ]
 API = "https://openrouter.ai/api/v1/chat/completions"
@@ -48,7 +50,9 @@ Rules:
   are unverified: write "OSINT accounts report ...". Wire reports may be stated plainly.
 - No predictions, no probabilities, no recommendations, no adjectives of alarm, no emoji.
 - Neutral, technical register. One sentence per point, at most 35 words.
-- Provide a faithful Persian translation of each point (formal Persian).
+- Provide a faithful Persian translation of each point in formal news Persian (BBC Persian style).
+  Standard renderings: Reuters = رویترز, AP = آسوشیتدپرس, naval blockade = محاصره دریایی,
+  militias = شبه‌نظامیان, regardless of = صرف‌نظر از, SNSC = شورای عالی امنیت ملی, IRGC = سپاه پاسداران.
 
 Return only JSON:
 {"points": [{"en": "...", "fa": "...", "cites": [1, 4], "topic": "military|diplomacy|nuclear|economic|other"}]}"""
@@ -82,6 +86,15 @@ def _parse(content):
     return json.loads(m.group(0))
 
 
+def _dedupe(srcs):
+    seen, out = set(), []
+    for x in srcs:
+        if x["source"] not in seen:
+            seen.add(x["source"])
+            out.append(x)
+    return out
+
+
 def _validate(data, items):
     out = []
     for p in (data.get("points") or [])[:6]:
@@ -90,11 +103,13 @@ def _validate(data, items):
         fa = EMOJI_RE.sub("", str(p.get("fa") or "")).strip()
         en = re.sub(r"\s*(\[\d+\])+\s*", " ", en).strip()  # citations are rendered from `cites`
         fa = re.sub(r"\s*(\[\d+\])+\s*", " ", fa).strip()
+        en = re.sub(r"\s+([.,;:])", r"\1", en)
+        fa = re.sub(r"\s+([.,;:،؛])", r"\1", fa)
         if not cites or len(en) < 15:
             continue  # uncited points are dropped
         out.append({"en": en, "fa": fa, "topic": p.get("topic") or "other",
-                    "sources": [{"n": c, "source": items[c - 1]["source"], "kind": items[c - 1]["kind"],
-                                 "link": items[c - 1]["link"]} for c in cites]})
+                    "sources": _dedupe([{"n": c, "source": items[c - 1]["source"], "kind": items[c - 1]["kind"],
+                                 "link": items[c - 1]["link"]} for c in cites])})
     return out
 
 
@@ -111,26 +126,39 @@ def digest(news, statements):
     models = [m.strip() for m in os.getenv("OPENROUTER_MODELS", "").split(",") if m.strip()] or DEFAULT_MODELS
     errors = []
     for model in models:
-        try:
-            r = requests.post(API, timeout=90, headers={
-                "Authorization": f"Bearer {key}",
-                "HTTP-Referer": "https://airsolitude.github.io/quiet-lantern/",
-                "X-Title": "Quiet Lantern",
-            }, json={
-                "model": model,
-                "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": _prompt(items)}],
-                "temperature": 0.1,
-                "max_tokens": 1800,
-                "reasoning": {"effort": "low", "exclude": True},
-            })
-            if r.status_code != 200:
-                errors.append(f"{model}: HTTP {r.status_code}")
-                continue
-            content = r.json()["choices"][0]["message"].get("content") or ""
-            points = _validate(_parse(content), items)
-            if len(points) >= 2:
-                return {"points": points, "model": model}
-            errors.append(f"{model}: {len(points)} valid points")
-        except Exception as e:
-            errors.append(f"{model}: {type(e).__name__}")
+        for attempt in range(2):
+            try:
+                r = requests.post(API, timeout=120, headers={
+                    "Authorization": f"Bearer {key}",
+                    "HTTP-Referer": "https://airsolitude.github.io/quiet-lantern/",
+                    "X-Title": "Quiet Lantern",
+                }, json={
+                    "model": model,
+                    "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": _prompt(items)}],
+                    "temperature": 0.1,
+                    "max_tokens": 4000,
+                    "response_format": {"type": "json_object"},
+                    "reasoning": {"effort": "low", "exclude": True},
+                })
+                if r.status_code == 429 and attempt == 0:
+                    time.sleep(8)
+                    continue
+                if r.status_code != 200:
+                    msg = (r.json().get("error") or {}).get("message", "") if r.headers.get("content-type", "").startswith("application/json") else ""
+                    errors.append(f"{model}: HTTP {r.status_code} {msg[:120]}")
+                    break
+                body = r.json()
+                ch = (body.get("choices") or [{}])[0]
+                content = (ch.get("message") or {}).get("content") or ""
+                if not content.strip():
+                    errors.append(f"{model}: empty content (finish={ch.get('finish_reason')})")
+                    break
+                points = _validate(_parse(content), items)
+                if len(points) >= 2:
+                    return {"points": points, "model": model}
+                errors.append(f"{model}: {len(points)} valid points")
+                break
+            except Exception as e:
+                errors.append(f"{model}: {type(e).__name__} {str(e)[:80]}")
+                break
     return {"error": "; ".join(errors)}
