@@ -109,9 +109,9 @@ def broadcast_to_telegram():
     
     bilingual_doc_caption = "\n".join([
         "<b>Offline interactive map (HTML)</b>",
-        "Open in any browser. Alert layers and details are embedded; base map tiles load when a connection is available.",
+        "Works offline: the base map, borders, cities and reports are built into the file. A street map layer can be switched on when connected.",
         "",
-        "نقشه تعاملی آفلاین (HTML). در هر مرورگری باز کنید. لایه‌های هشدار در فایل ذخیره شده‌اند؛ نقشه پایه در صورت اتصال به اینترنت بارگذاری می‌شود.",
+        "نقشه تعاملی آفلاین (HTML). بدون اینترنت کار می‌کند: نقشه پایه، مرزها، شهرها و گزارش‌ها درون فایل هستند. در صورت اتصال، لایه نقشه خیابان‌ها قابل فعال‌سازی است.",
         "",
     ] + footer())
 

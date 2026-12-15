@@ -142,6 +142,19 @@ html[data-theme=dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) bri
 .leaflet-popup-content{margin:12px 14px!important}
 .leaflet-control-attribution{background:var(--glass)!important;color:var(--dim)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:8px 0 0 0;font-size:10px!important}
 .leaflet-control-attribution a{color:var(--dim)!important}
+.hctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 10px}
+.hctl .seg button{height:30px}
+.hreset{all:unset;cursor:pointer;font-size:13px;color:var(--accent);padding:4px 8px;margin-inline-start:auto}
+.hreset[hidden]{display:none}
+.hleg{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;font-size:13px;color:var(--dim);min-height:22px;margin-bottom:6px}
+.hleg .dt{color:var(--text);font-weight:500;font-variant-numeric:tabular-nums}
+.hleg button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--text)}
+.hleg button i{width:14px;height:3px;border-radius:2px;display:inline-block}
+.hleg button.off{opacity:.4}
+.hleg b{font-weight:600;font-variant-numeric:tabular-nums;min-width:3.2em}
+.hchart{position:relative;height:clamp(240px,38svh,380px);touch-action:pan-y}
+.hchart .u-select{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.hchart .u-over{cursor:crosshair}
 .maphint{position:absolute;z-index:700;left:50%;bottom:34px;transform:translateX(-50%);padding:6px 14px;border-radius:999px;font-size:13px;pointer-events:none;white-space:nowrap;transition:opacity .3s}
 .maphint.off{opacity:0}
 .pop b{display:block;font-weight:600}.pop .m{color:var(--faint);font-size:12px;margin-top:4px}
@@ -272,6 +285,18 @@ footer a{color:var(--dim)}
     </section>
   </div>
 
+  <section class="panel" id="histp" style="margin:14px 0">
+    <div class="ph"><h2 data-i="hist_h"></h2><span class="sub" data-i="odds_src"></span></div>
+    <div class="hctl">
+      <div class="seg glass" role="group" aria-label="Horizon" id="hz"><button data-hz="week" data-i="d7"></button><button data-hz="month" data-i="d30"></button></div>
+      <div class="seg glass" role="group" aria-label="Range" id="hr"><button data-r="30" data-i="r30"></button><button data-r="90" data-i="r90"></button><button data-r="180" data-i="r180"></button><button data-r="0" data-i="rall"></button></div>
+      <button class="hreset" id="hreset" hidden data-i="reset"></button>
+    </div>
+    <div class="hleg" id="hleg" aria-live="polite"></div>
+    <div class="hchart" id="hchart" dir="ltr"><div class="mapmsg" data-i="loading"></div></div>
+    <p class="note" data-i="hist_note"></p>
+  </section>
+
   <div class="grid g2">
     <section class="panel mapp">
       <div class="ph"><h2 data-i="map_h"></h2><span class="sub" id="mapn"></span></div>
@@ -322,6 +347,8 @@ const T = {
  en:{tagline:"Iran situational awareness",irst:"IRST",more:"Show more ({n})",hint_touch:"Tap the map to pan and zoom",hint_mouse:"Click the map to zoom with the scroll wheel",live:"Live",stale:"Delayed",off:"No live feed",updated:"Data compiled",ago:"ago",
   k_reports:"Reports",k_reports_s:"field reports, last {h} h",k_kin:"Kinetic reports",k_kin_s:"6-day mean {b}/day ({r}x)",
   k_evac:"Evacuation notices",k_notam:"Airspace notices",k_24:"Last 24 h",
+  hist_h:"Market-implied odds over time",r30:"1M",r90:"3M",r180:"6M",rall:"1Y",reset:"Reset zoom",loading:"Loading…",nodata:"No comparable contract",hist_none:"History unavailable.",
+  hist_note:"Daily reading at 12:00 UTC, interpolated between Polymarket contract deadlines to exactly 7 or 30 days ahead, so it can differ slightly from the contract shown above. Gaps are days with no comparable open contract. Drag across the chart to zoom, double-click to reset. Market-implied, not a forecast.",
   odds_h:"Probability of renewed hostilities",odds_src:"Market-implied",pair:"Pair",d7:"7 days",d30:"30 days",by:"by",
   odds_note:"Derived from Polymarket ceasefire contracts: probability = 1 − price of Yes, using the contract closest to each horizon with at least $5,000 volume. Market-implied estimate, not a forecast. Select a value to open its contract.",
   odds_na:"Unavailable this cycle.",
@@ -339,12 +366,14 @@ const T = {
   method:"<p>Reports are pulled hourly from the public field reports API. Most are citizen and field reports and are not independently verified; items marked Verified are verified by the source.</p><p>The ground activity indicator counts attack, strike, field and maritime reports in the last 24 hours against the mean of the previous six days, adds evacuation and airspace notices, and adjusts for the tone of Iran-related headlines from Al Jazeera, BBC, BBC Persian, Reuters, AP, news outlet and DW. Levels: Low, Elevated, High, Severe.</p><p>Probabilities of renewed hostilities are read from Polymarket's public ceasefire contracts (US–Iran and Israel–Iran). They reflect traders' pricing and can move quickly; they are not an assessment by this project.</p><p>Statements and OSINT: official channels (White House, Truth Social via the trumpstruth.org archive, US Department of War, Kremlin, UK Government, UN, IAEA), party media (IRNA, Press TV, Fars, IDF) and open-source monitoring accounts on Telegram and Bluesky (CTP-ISW, ISW, Bellingcat, GeoConfirmed, OSINTdefender and others). Posts are kept when they mention Iran or a regional actor together with a conflict term; the key point is the post's own lead text.</p><p>Key developments, when shown, are synthesised by a language model through OpenRouter from the collected items only. Every point must cite its source items; uncited points are discarded.</p>",
   privacy:"<p>This page sets no cookies, runs no analytics or tracking scripts, and has no accounts, forms or comments. The project does not collect, store or sell personal data.</p><p>Your language and theme choices are kept only in your browser's local storage and never leave your device.</p><p>The page is hosted on GitHub Pages. GitHub may log your IP address and request details under the <a href='https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement' target='_blank' rel='noopener'>GitHub Privacy Statement</a>.</p><p>Map tiles are requested from the OpenStreetMap Foundation's servers only when the map is displayed. This shares your IP address and the map area viewed with the OSMF under its <a href='https://osmfoundation.org/wiki/Privacy_Policy' target='_blank' rel='noopener'>privacy policy</a>.</p><p>Links to sources open the original sites, which apply their own policies. The Telegram channel is subject to Telegram's terms; the project's bot only publishes and does not read messages.</p><p>If you are in Iran, access to foreign websites may be monitored. Use a trusted circumvention tool and avoid sharing the page from accounts linked to your identity.</p>",
   disc:"<p>Information is aggregated automatically from public sources and is largely unverified. It is provided as is, without warranty of accuracy, completeness or timeliness.</p><p>This page is not an emergency service and does not replace official civil defence instructions. Do not rely on it alone for decisions affecting personal safety.</p><p>Market-implied probabilities and the activity indicator are descriptive measures, not predictions or advice. Statements by governments and party media are reproduced as claims of their authors. Inclusion of a source does not imply endorsement.</p>",
-  lic:"<p>The source code is released under the <a href='"+REPO+"/blob/main/LICENSE' target='_blank' rel='noopener'>MIT License</a>.</p><p>Data and text remain the property of their respective sources: field reports reports, news organisations, official channels and OSINT accounts (quoted under their own terms), Polymarket market data, and map data © <a href='https://www.openstreetmap.org/copyright' target='_blank' rel='noopener'>OpenStreetMap contributors</a> (ODbL). Map rendering by Leaflet (BSD-2-Clause).</p>",
+  lic:"<p>The source code is released under the <a href='"+REPO+"/blob/main/LICENSE' target='_blank' rel='noopener'>MIT License</a>.</p><p>Data and text remain the property of their respective sources: field reports reports, news organisations, official channels and OSINT accounts (quoted under their own terms), Polymarket market data, and map data © <a href='https://www.openstreetmap.org/copyright' target='_blank' rel='noopener'>OpenStreetMap contributors</a> (ODbL). Map rendering by Leaflet (BSD-2-Clause), charts by uPlot (MIT). The offline map uses Natural Earth (public domain) and geoBoundaries province outlines from OpenStreetMap (ODbL). Fonts: Inter and Vazirmatn (SIL OFL).</p>",
   foot:"Quiet Lantern · Updates on <a href='{tg}' target='_blank' rel='noopener'>Telegram {ch}</a> · <a href='"+REPO+"' target='_blank' rel='noopener'>Source code</a> · Raw data: <a href='data/active_zones.json'>reports</a>, <a href='data/brief.json'>brief</a> · <a href='#privacy' data-open='privacy'>Privacy</a>",
   lv:{Low:"Low",Elevated:"Elevated",High:"High",Severe:"Severe"},min:"min",h:"h",d:"d",now:"just now"},
  fa:{tagline:"پایش وضعیت ایران",irst:"به وقت تهران",more:"نمایش بیشتر ({n})",hint_touch:"برای جابه‌جایی و بزرگ‌نمایی، روی نقشه بزنید",hint_mouse:"برای بزرگ‌نمایی با چرخ ماوس، روی نقشه کلیک کنید",live:"زنده",stale:"با تأخیر",off:"بدون داده زنده",updated:"به‌روزرسانی داده",ago:"پیش",
   k_reports:"گزارش‌ها",k_reports_s:"گزارش‌های میدانی، {h} ساعت گذشته",k_kin:"گزارش‌های درگیری",k_kin_s:"میانگین ۶ روز: {b} در روز ({r} برابر)",
   k_evac:"هشدارهای تخلیه",k_notam:"اطلاعیه‌های حریم هوایی",k_24:"۲۴ ساعت گذشته",
+  hist_h:"روند احتمال بر پایه بازار",r30:"۱ ماه",r90:"۳ ماه",r180:"۶ ماه",rall:"۱ سال",reset:"بازنشانی بزرگ‌نمایی",loading:"در حال بارگذاری…",nodata:"قرارداد قابل‌مقایسه‌ای نیست",hist_none:"تاریخچه در دسترس نیست.",
+  hist_note:"خوانش روزانه ساعت ۱۲:۰۰ به وقت جهانی، با درون‌یابی میان سررسید قراردادهای پلی‌مارکت برای دقیقاً ۷ یا ۳۰ روز آینده؛ از این رو ممکن است اندکی با قرارداد بالا تفاوت داشته باشد. فاصله‌های خالی روزهایی هستند که قرارداد قابل‌مقایسه‌ای باز نبوده است. برای بزرگ‌نمایی روی نمودار بکشید و برای بازنشانی دوبار کلیک کنید. برآورد بازار است، نه پیش‌بینی.",
   odds_h:"احتمال ازسرگیری درگیری",odds_src:"برآورد بازار",pair:"طرفین",d7:"۷ روز",d30:"۳۰ روز",by:"تا",
   odds_note:"برگرفته از قراردادهای آتش‌بس در پلی‌مارکت: احتمال = ۱ منهای قیمت «بله»، بر اساس نزدیک‌ترین قرارداد به هر بازه با حداقل ۵٬۰۰۰ دلار حجم. برآورد بازار است، نه پیش‌بینی. برای دیدن قرارداد روی عدد بزنید.",
   odds_na:"در این دوره در دسترس نیست.",
@@ -362,7 +391,7 @@ const T = {
   method:"<p>گزارش‌ها هر ساعت از API عمومی گزارش‌های میدانی دریافت می‌شوند. بیشتر آن‌ها گزارش‌های شهروندی و میدانی‌اند و به‌طور مستقل تأیید نشده‌اند؛ موارد «تأییدشده» توسط خود منبع تأیید شده‌اند.</p><p>شاخص فعالیت میدانی تعداد گزارش‌های حمله، اصابت، میدانی و دریایی در ۲۴ ساعت گذشته را با میانگین شش روز قبل مقایسه می‌کند، هشدارهای تخلیه و اطلاعیه‌های حریم هوایی را می‌افزاید و لحن سرخط‌های مرتبط با ایران را در نظر می‌گیرد. سطوح: پایین، افزایش‌یافته، بالا، بحرانی.</p><p>احتمال ازسرگیری درگیری از قراردادهای عمومی آتش‌بس در پلی‌مارکت (آمریکا–ایران و اسرائیل–ایران) خوانده می‌شود. این ارقام قیمت‌گذاری معامله‌گران است و ارزیابی این پروژه نیست.</p><p>بیانیه‌ها و اوسینت: کانال‌های رسمی (کاخ سفید، تروث سوشال از طریق آرشیو trumpstruth.org، وزارت جنگ آمریکا، کرملین، دولت بریتانیا، سازمان ملل، آژانس بین‌المللی انرژی اتمی)، رسانه‌های وابسته به طرفین (ایرنا، پرس‌تی‌وی، فارس، ارتش اسرائیل) و حساب‌های پایش منابع باز در تلگرام و بلواسکای. نکته کلیدی متن آغازین خود پست است.</p><p>«تحولات کلیدی» در صورت نمایش، توسط یک مدل زبانی از طریق OpenRouter و فقط بر اساس موارد گردآوری‌شده تهیه می‌شود. هر نکته باید به منابع خود ارجاع دهد؛ نکات بدون ارجاع حذف می‌شوند.</p>",
   privacy:"<p>این صفحه هیچ کوکی‌ای ذخیره نمی‌کند، هیچ ابزار آمار یا ردیابی ندارد و فاقد حساب کاربری، فرم یا بخش نظرات است. این پروژه هیچ داده شخصی‌ای جمع‌آوری، ذخیره یا فروش نمی‌کند.</p><p>انتخاب زبان و پوسته فقط در حافظه محلی مرورگر شما نگه داشته می‌شود و از دستگاه شما خارج نمی‌شود.</p><p>این صفحه روی GitHub Pages میزبانی می‌شود. گیت‌هاب ممکن است نشانی IP و جزئیات درخواست شما را طبق <a href='https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement' target='_blank' rel='noopener'>بیانیه حریم خصوصی گیت‌هاب</a> ثبت کند.</p><p>کاشی‌های نقشه فقط هنگام نمایش نقشه از سرورهای بنیاد اوپن‌استریت‌مپ دریافت می‌شوند. در این حالت نشانی IP شما و محدوده نقشه دیده‌شده طبق <a href='https://osmfoundation.org/wiki/Privacy_Policy' target='_blank' rel='noopener'>سیاست حریم خصوصی</a> این بنیاد در اختیار آن قرار می‌گیرد.</p><p>پیوندهای منابع، سایت اصلی را باز می‌کنند که سیاست‌های خود را دارد. کانال تلگرام تابع قوانین تلگرام است؛ ربات پروژه فقط منتشر می‌کند و پیامی نمی‌خواند.</p><p>اگر در ایران هستید، دسترسی به سایت‌های خارجی ممکن است پایش شود. از ابزار عبور از فیلتر مطمئن استفاده کنید و صفحه را از حساب‌های مرتبط با هویت خود به اشتراک نگذارید.</p>",
   disc:"<p>اطلاعات به‌صورت خودکار از منابع عمومی گردآوری می‌شود و بیشتر آن تأییدنشده است. این اطلاعات «همان‌گونه که هست» و بدون هیچ تضمینی درباره درستی، کامل بودن یا به‌روز بودن ارائه می‌شود.</p><p>این صفحه خدمات اضطراری نیست و جایگزین دستورالعمل‌های رسمی پدافند غیرعامل نیست. برای تصمیم‌های مربوط به ایمنی شخصی فقط به آن تکیه نکنید.</p><p>احتمال‌های برآمده از بازار و شاخص فعالیت، سنجه‌هایی توصیفی‌اند، نه پیش‌بینی یا توصیه. بیانیه‌های دولت‌ها و رسانه‌های وابسته به‌عنوان ادعای گویندگان آن‌ها بازنشر می‌شوند. ذکر یک منبع به معنای تأیید آن نیست.</p>",
-  lic:"<p>کد منبع با <a href='"+REPO+"/blob/main/LICENSE' target='_blank' rel='noopener'>مجوز MIT</a> منتشر شده است.</p><p>داده‌ها و متن‌ها متعلق به منابع خود هستند: گزارش‌های گزارش‌های میدانی، رسانه‌ها، کانال‌های رسمی و حساب‌های اوسینت (نقل‌شده طبق شرایط خودشان)، داده‌های بازار پلی‌مارکت، و داده نقشه © <a href='https://www.openstreetmap.org/copyright' target='_blank' rel='noopener'>مشارکت‌کنندگان اوپن‌استریت‌مپ</a> (ODbL). نمایش نقشه با Leaflet (BSD-2-Clause).</p>",
+  lic:"<p>کد منبع با <a href='"+REPO+"/blob/main/LICENSE' target='_blank' rel='noopener'>مجوز MIT</a> منتشر شده است.</p><p>داده‌ها و متن‌ها متعلق به منابع خود هستند: گزارش‌های گزارش‌های میدانی، رسانه‌ها، کانال‌های رسمی و حساب‌های اوسینت (نقل‌شده طبق شرایط خودشان)، داده‌های بازار پلی‌مارکت، و داده نقشه © <a href='https://www.openstreetmap.org/copyright' target='_blank' rel='noopener'>مشارکت‌کنندگان اوپن‌استریت‌مپ</a> (ODbL). نمایش نقشه با Leaflet (BSD-2-Clause) و نمودارها با uPlot (MIT). نقشه آفلاین از Natural Earth (مالکیت عمومی) و مرز استان‌های geoBoundaries برگرفته از اوپن‌استریت‌مپ (ODbL) استفاده می‌کند. قلم‌ها: Inter و Vazirmatn (SIL OFL).</p>",
   foot:"Quiet Lantern · کانال تلگرام <a href='{tg}' target='_blank' rel='noopener'>{ch}</a> · <a href='"+REPO+"' target='_blank' rel='noopener'>کد منبع</a> · داده خام: <a href='data/active_zones.json'>گزارش‌ها</a>، <a href='data/brief.json'>خلاصه</a> · <a href='#privacy' data-open='privacy'>حریم خصوصی</a>",
   lv:{Low:"پایین",Elevated:"افزایش‌یافته",High:"بالا",Severe:"بحرانی"},min:"دقیقه",h:"ساعت",d:"روز",now:"لحظاتی پیش"}
 };
@@ -397,7 +426,7 @@ const mq=matchMedia("(prefers-color-scheme: dark)");
 const ICON={light:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
   dark:'<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
   auto:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>'};
-function setTheme(p){root.dataset.pref=p;const tb=$("themebtn");tb.innerHTML=ICON[p];tb.setAttribute("aria-label","Theme: "+p);root.dataset.theme=p==="auto"?(mq.matches?"dark":"light"):p;
+function setTheme(p){setTimeout(()=>{if(HC.u)drawHist();},0);root.dataset.pref=p;const tb=$("themebtn");tb.innerHTML=ICON[p];tb.setAttribute("aria-label","Theme: "+p);root.dataset.theme=p==="auto"?(mq.matches?"dark":"light"):p;
   localStorage.setItem("utm_theme",p);document.querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===p));}
 mq.addEventListener?.("change",()=>{if(root.dataset.pref==="auto")setTheme("auto");});
 
@@ -453,6 +482,7 @@ function render(){
   $("types").innerHTML=D.by_layer.map(b=>`<div class="r"><div>${esc(LANG==="fa"?b.fa:b.en)}<div class="t"><span style="width:${b.n/max*100}%"></span></div></div><span class="dim" style="text-align:end">${num(b.n)}</span></div>`).join("")||`<div class="empty">–</div>`;
   $("foot").innerHTML=t("foot",{tg:D.telegram,ch:D.channel});
   if(MAP)MAP.lang();
+  if(typeof HC!=="undefined"&&HC.u)drawHist();
 }
 
 function status(){
@@ -511,6 +541,94 @@ function initMap(){
     show(k){const x=byK[k];if(!x)return;arm(true);el.scrollIntoView({behavior:"smooth",block:"center"});m.flyTo([x.a.lat,x.a.lon],Math.max(m.getZoom(),8),{duration:.6});setTimeout(()=>x.mk.openPopup(),650);}};
   MAP.filter(rows());
 }
+
+/* Odds history chart: uPlot (self-hosted), data from data/odds_history.json, loaded near the viewport */
+const HC={data:null,h:localStorage.getItem("utm_hz")||"week",range:0,off:{},u:null,events:[]};
+function loadHist(){
+  const css=document.createElement("link");css.rel="stylesheet";css.href="vendor/uplot.css";document.head.appendChild(css);
+  const s=document.createElement("script");s.src="vendor/uplot.js";s.async=true;
+  const data=fetch("data/odds_history.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null);
+  s.onload=()=>data.then(d=>{if(!d||!d.days){$("hchart").innerHTML=`<div class="mapmsg">${t("hist_none")}</div>`;return;}HC.data=d;drawHist();});
+  document.head.appendChild(s);
+}
+const hx=d=>Date.parse(d.length===10?d+"T12:00:00Z":d)/1000;
+const cssv=n=>getComputedStyle(root).getPropertyValue(n).trim();
+const HPAIRS=[["US–Iran","--amber"],["Israel–Iran","--accent"]];
+function hfmt(ts,opt){return dtf(loc(),{timeZone:"Asia/Tehran",...opt}).format(new Date(ts*1000));}
+function drawHist(){
+  const d=HC.data,el=$("hchart");if(!d||!window.uPlot)return;
+  if(HC.u){HC.u.destroy();HC.u=null;}
+  el.innerHTML="";
+  const xs=d.days.map(hx),cols=HPAIRS.map(([,v])=>cssv(v)),grid=cssv("--line"),muted=cssv("--dim"),text=cssv("--text");
+  const ys=HPAIRS.map(([p])=>(d.series[p]||{})[HC.h]||xs.map(()=>null));
+  const font=`12px ${cssv("--sans")||"system-ui"}`;
+  const pc=v=>v==null?"–":num(Math.round(v))+(LANG==="fa"?"٪":"%");
+  const axis={stroke:muted,font,grid:{stroke:grid,width:1},ticks:{stroke:grid,width:1,size:4}};
+  const opts={
+    width:el.clientWidth,height:el.clientHeight,
+    padding:[14,10,0,0],
+    cursor:{drag:{x:true,y:false,setScale:true},points:{size:7,width:2},focus:{prox:30}},
+    legend:{show:false},
+    focus:{alpha:.35},
+    scales:{x:{time:true},y:{range:[0,100]}},
+    series:[{},...HPAIRS.map(([p],i)=>({label:p,stroke:cols[i],width:2,spanGaps:false,show:!HC.off[p],
+      points:{show:false}}))],
+    axes:[
+      {...axis,space:70,values:(u,v)=>v.map(ts=>{const span=u.scales.x.max-u.scales.x.min;
+        return span>200*86400?hfmt(ts,{month:"short",year:"2-digit"}):hfmt(ts,{day:"numeric",month:"short"});})},
+      {...axis,size:44,splits:()=>[0,25,50,75,100],values:(u,v)=>v.map(pc)}
+    ],
+    hooks:{
+      setCursor:[u=>hleg(u,pc)],
+      setScale:[(u,k)=>{if(k==="x")$("hreset").hidden=!HC.zoomed;}],
+      setSelect:[u=>{if(u.select.width>0)HC.zoomed=true;}],
+      draw:[u=>{const c=u.ctx;c.save();c.font=font;c.fillStyle=muted;c.strokeStyle=muted;c.setLineDash([3,4]);c.lineWidth=1;
+        const pr=devicePixelRatio||1,lf=`${11*pr}px ${cssv("--sans")||"system-ui"}`;
+        (d.events||[]).forEach((e,k)=>{const x=Math.round(u.valToPos(hx(e.date),"x",true));
+          if(x<u.bbox.left||x>u.bbox.left+u.bbox.width)return;
+          c.beginPath();c.moveTo(x+.5,u.bbox.top);c.lineTo(x+.5,u.bbox.top+u.bbox.height);c.stroke();
+          if(u.bbox.width/pr<560)return;
+          const lab=LANG==="fa"?e.fa:e.en;
+          c.save();c.setLineDash([]);c.fillStyle=text;c.globalAlpha=.75;c.font=lf;c.direction=LANG==="fa"?"rtl":"ltr";
+          c.textAlign="left";const w=c.measureText(lab).width,right=x+6*pr+w<=u.bbox.left+u.bbox.width;
+          c.textAlign=right?"left":"right";c.direction="ltr";
+          c.fillText(lab,right?x+6*pr:x-6*pr,u.bbox.top+(14+k*16)*pr);c.restore();});
+        c.restore();}]
+    }
+  };
+  HC.u=new uPlot(opts,[xs,...ys],el);
+  /* Touch: horizontal drag moves the readout; vertical swipes still scroll the page */
+  const ov=HC.u.over,tc=e=>{const r=ov.getBoundingClientRect(),x=e.touches[0].clientX-r.left;
+    if(x>=0&&x<=r.width)HC.u.setCursor({left:x,top:r.height/2});};
+  ov.addEventListener("touchstart",tc,{passive:true});ov.addEventListener("touchmove",tc,{passive:true});
+  setRange(HC.range,true);
+  hleg(HC.u,pc);
+  document.querySelectorAll("[data-hz]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.hz===HC.h));
+}
+function hleg(u,pc){
+  const d=HC.data;if(!d)return;
+  let i=u.cursor.idx;if(i==null)i=d.days.length-1;
+  const ts=u.data[0][i];
+  const any=HPAIRS.some((_,k)=>u.data[k+1][i]!=null);
+  $("hleg").innerHTML=`<span class="dt">${hfmt(ts,{day:"numeric",month:"short",year:"numeric"})}</span>`+
+    HPAIRS.map(([p,v],k)=>`<button data-sp="${p}" class="${HC.off[p]?"off":""}" aria-pressed="${!HC.off[p]}"><i style="background:${cssv(v)}"></i>${LANG==="fa"?(p==="US–Iran"?"آمریکا–ایران":"اسرائیل–ایران"):p} <b>${pc(u.data[k+1][i])}</b></button>`).join("")+
+    (any?"":`<span>${t("nodata")}</span>`)+
+    (d.events||[]).filter(e=>Math.abs(hx(e.date)-ts)<=2.5*86400).map(e=>`<span>${esc(LANG==="fa"?e.fa:e.en)}</span>`).join("");
+}
+function setRange(days,keep){
+  HC.range=days;HC.zoomed=false;const u=HC.u;
+  document.querySelectorAll("[data-r]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.r===days));
+  if(!u)return;const xs=u.data[0],max=xs[xs.length-1];
+  u.setScale("x",{min:days?max-days*86400:xs[0],max});
+  $("hreset").hidden=true;
+}
+$("hz").onclick=e=>{const b=e.target.closest("[data-hz]");if(!b)return;HC.h=b.dataset.hz;localStorage.setItem("utm_hz",HC.h);drawHist();};
+$("hr").onclick=e=>{const b=e.target.closest("[data-r]");if(b)setRange(+b.dataset.r);};
+$("hreset").onclick=()=>setRange(HC.range);
+$("hleg").onclick=e=>{const b=e.target.closest("[data-sp]");if(!b||!HC.u)return;const p=b.dataset.sp;HC.off[p]=!HC.off[p];
+  HC.u.setSeries(HPAIRS.findIndex(x=>x[0]===p)+1,{show:!HC.off[p]});hleg(HC.u,v=>v==null?"–":num(Math.round(v))+(LANG==="fa"?"٪":"%"));};
+if(window.ResizeObserver)new ResizeObserver(()=>{if(HC.u){const el=$("hchart");HC.u.setSize({width:el.clientWidth,height:el.clientHeight});}}).observe($("hchart"));
+if("IntersectionObserver" in window){const io2=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io2.disconnect();loadHist();}},{rootMargin:"400px"});io2.observe($("histp"));}else loadHist();
 
 /* Events */
 document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{LANG=b.dataset.l;localStorage.setItem("utm_lang",LANG);render();});

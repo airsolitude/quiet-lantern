@@ -28,7 +28,7 @@ Most field reports reports are unverified citizen and field submissions. Items f
 1. `src/fetch_reports.py`: reports from the last 24 hours to `data/active_zones.json` and `data/scrape_meta.json`. Tunable with `MESH_LOOKBACK_HOURS` and `MESH_MAX_ITEMS`.
 2. `src/fetch_traffic.py`: optional air and maritime traffic layer from the feed's own feeds. Hidden by default and unclassified. Never blocks the run.
 3. `src/build_base_map.py`: Folium map on OpenStreetMap tiles, one toggleable layer per report type, bilingual popups, source-provided danger radii.
-4. `src/compile_offline.py`: inlines assets into a single `mesh_map_offline.html`.
+4. `src/build_offline_map.py`: builds `mesh_map_offline.html`, a single self-contained file with Leaflet, a vector base map (Natural Earth borders and cities, geoBoundaries provinces) and the reports. It renders with no network, including in Telegram's file viewer.
 5. `src/generate_snapshot.py`: PNG snapshot with a Gregorian / Solar Hijri timestamp.
 6. `src/news_brief.py` (page mode): refreshes indicators and probabilities for the dashboard. Posts nothing.
 7. `src/build_site.py`: builds the dashboard from `site/template.html`, deployed with `actions/deploy-pages`.
@@ -67,7 +67,8 @@ All inputs are published with every brief and in `data/brief.json`.
 - Light, dark and system themes, chosen before first paint. Declares `color-scheme` and `darkreader-lock`, so Dark Reader defers to the native dark theme.
 - Navigation and controls use a translucent glass material (backdrop blur, saturation and specular edge light) in plain CSS, with a solid fallback where backdrop filters or transparency are unavailable or reduced.
 - Fonts: SF Pro and SF Arabic on Apple devices; elsewhere self-hosted Inter and Vazirmatn (SIL OFL), downloaded only when the system has no SF fonts.
-- Interactive map: self-hosted Leaflet with a canvas renderer, loaded only when the map approaches the viewport. Report filters apply to the map; selecting a report flies to it. The offline Folium map remains available as a download.
+- Interactive map: self-hosted Leaflet with a canvas renderer, loaded only when the map approaches the viewport. Report filters apply to the map; selecting a report flies to it. The self-contained offline map remains available as a download.
+- Odds over time: daily market-implied chance of hostilities within 7 and 30 days for US–Iran and Israel–Iran since December 2025 (`src/odds_history.py`, self-hosted uPlot). Range buttons, drag to zoom, double-click to reset, touch readout on phones. Each day's value is interpolated between Polymarket contract deadlines (log survival) to exactly 7 or 30 days ahead; days with no comparable open contract are gaps.
 - Privacy, disclaimer and license sections on the page. No cookies, analytics or tracking; language and theme are kept in local storage only.
 
 ## Setup
@@ -83,7 +84,8 @@ Actions > Hourly Map Update > Run workflow:
 
 ## Limitations
 - Report locations and content come from the source and are largely unverified.
-- In the offline HTML map, base tiles need a network connection. Report layers are embedded.
+- The offline map's built-in base map is simplified (borders, provinces, major cities). Street detail needs a connection.
+- The odds history stitches many short contracts; contract wording changed over the year (strike, ceasefire continues, ceasefire broken), so the series is comparable in kind, not identical in definition.
 - Map marker sizes are drawn in screen pixels; danger radii, where the source gives one, are drawn in metres.
 - Statement and OSINT key points are extracted by rule, not read by an analyst; relevance filtering can miss items or keep marginal ones. X content is available only when its public embed is not rate-limited.
 
