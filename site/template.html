@@ -146,7 +146,7 @@ html[data-theme=dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) bri
 .hctl .seg button{height:30px}
 .hreset{all:unset;cursor:pointer;font-size:13px;color:var(--accent);padding:4px 8px;margin-inline-start:auto}
 .hreset[hidden]{display:none}
-.hleg{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;font-size:13px;color:var(--muted);min-height:22px;margin-bottom:6px}
+.hleg{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;font-size:13px;color:var(--dim);min-height:22px;margin-bottom:6px}
 .hleg .dt{color:var(--text);font-weight:500;font-variant-numeric:tabular-nums}
 .hleg button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--text)}
 .hleg button i{width:14px;height:3px;border-radius:2px;display:inline-block}
@@ -559,7 +559,7 @@ function drawHist(){
   const d=HC.data,el=$("hchart");if(!d||!window.uPlot)return;
   if(HC.u){HC.u.destroy();HC.u=null;}
   el.innerHTML="";
-  const xs=d.days.map(hx),cols=HPAIRS.map(([,v])=>cssv(v)),grid=cssv("--line"),muted=cssv("--muted"),text=cssv("--text");
+  const xs=d.days.map(hx),cols=HPAIRS.map(([,v])=>cssv(v)),grid=cssv("--line"),muted=cssv("--dim"),text=cssv("--text");
   const ys=HPAIRS.map(([p])=>(d.series[p]||{})[HC.h]||xs.map(()=>null));
   const font=`12px ${cssv("--sans")||"system-ui"}`;
   const pc=v=>v==null?"–":num(Math.round(v))+(LANG==="fa"?"٪":"%");
