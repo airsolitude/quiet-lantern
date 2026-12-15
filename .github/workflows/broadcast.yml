@@ -34,7 +34,7 @@ jobs:
       - name: Check Telegram setup (no posting)
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_CHAT_ID: "@urbantransitmesh"
         run: |
           pip install -q requests
           python src/telegram_check.py
@@ -138,7 +138,7 @@ jobs:
         if: ${{ !inputs.dry_run && github.event.schedule != '47 * * * *' && steps.scrape.outputs.live == 'true' }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_CHAT_ID: "@urbantransitmesh"
         run: python src/broadcast_telegram.py
 
   # Separate job so branch dry runs never touch the github-pages environment

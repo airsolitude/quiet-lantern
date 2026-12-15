@@ -28,7 +28,7 @@ Crowd odds from Polymarket's public "US x Iran" and "Israel x Iran" "ceasefire c
 The full run (Telegram + page) is scheduled at :17 each hour and a page-only refresh at :47. GitHub still delays or drops some scheduled runs, so the page shows how old its data is and warns after 2 hours.
 
 ## Setup
-- Repo secrets: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
+- Repo secret: `TELEGRAM_BOT_TOKEN`. The channel (`@urbantransitmesh`) is set in the workflow files as `TELEGRAM_CHAT_ID`; the bot must be an admin of it.
 - Settings → Pages → Source: **GitHub Actions**.
 
 ## Manual runs
