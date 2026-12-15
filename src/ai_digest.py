@@ -21,12 +21,14 @@ Env:
 import json
 import os
 import re
+import time
 
 import requests
 
 DEFAULT_MODELS = [
     "z-ai/glm-5.3:free",              # free
     "google/gemma-4-31b-it:free",     # free, strong multilingual
+    "nvidia/nemotron-3-ultra-550b-a55b:free",  # free
     "deepseek/deepseek-v4.1-flash",   # paid fallback: ~$0.05 / $0.48 per 1M tokens
 ]
 API = "https://openrouter.ai/api/v1/chat/completions"
@@ -111,26 +113,39 @@ def digest(news, statements):
     models = [m.strip() for m in os.getenv("OPENROUTER_MODELS", "").split(",") if m.strip()] or DEFAULT_MODELS
     errors = []
     for model in models:
-        try:
-            r = requests.post(API, timeout=90, headers={
-                "Authorization": f"Bearer {key}",
-                "HTTP-Referer": "https://airsolitude.github.io/quiet-lantern/",
-                "X-Title": "Quiet Lantern",
-            }, json={
-                "model": model,
-                "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": _prompt(items)}],
-                "temperature": 0.1,
-                "max_tokens": 1800,
-                "reasoning": {"effort": "low", "exclude": True},
-            })
-            if r.status_code != 200:
-                errors.append(f"{model}: HTTP {r.status_code}")
-                continue
-            content = r.json()["choices"][0]["message"].get("content") or ""
-            points = _validate(_parse(content), items)
-            if len(points) >= 2:
-                return {"points": points, "model": model}
-            errors.append(f"{model}: {len(points)} valid points")
-        except Exception as e:
-            errors.append(f"{model}: {type(e).__name__}")
+        for attempt in range(2):
+            try:
+                r = requests.post(API, timeout=120, headers={
+                    "Authorization": f"Bearer {key}",
+                    "HTTP-Referer": "https://airsolitude.github.io/quiet-lantern/",
+                    "X-Title": "Quiet Lantern",
+                }, json={
+                    "model": model,
+                    "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": _prompt(items)}],
+                    "temperature": 0.1,
+                    "max_tokens": 4000,
+                    "response_format": {"type": "json_object"},
+                    "reasoning": {"effort": "low", "exclude": True},
+                })
+                if r.status_code == 429 and attempt == 0:
+                    time.sleep(8)
+                    continue
+                if r.status_code != 200:
+                    msg = (r.json().get("error") or {}).get("message", "") if r.headers.get("content-type", "").startswith("application/json") else ""
+                    errors.append(f"{model}: HTTP {r.status_code} {msg[:120]}")
+                    break
+                body = r.json()
+                ch = (body.get("choices") or [{}])[0]
+                content = (ch.get("message") or {}).get("content") or ""
+                if not content.strip():
+                    errors.append(f"{model}: empty content (finish={ch.get('finish_reason')})")
+                    break
+                points = _validate(_parse(content), items)
+                if len(points) >= 2:
+                    return {"points": points, "model": model}
+                errors.append(f"{model}: {len(points)} valid points")
+                break
+            except Exception as e:
+                errors.append(f"{model}: {type(e).__name__} {str(e)[:80]}")
+                break
     return {"error": "; ".join(errors)}
