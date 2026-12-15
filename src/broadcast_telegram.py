@@ -27,12 +27,12 @@ def map_caption(base_dir):
     total = meta.get("count", len(zones))
     hrs = meta.get("lookback_hours", 24)
 
-    lines = header("QUIET LANTERN | HOURLY MAP UPDATE") + [""]
+    lines = header("Quiet Lantern | Hourly map update") + [""]
     lines.append(f"<b>Reports ({hrs}h):</b> {total}" + (
         " | " + ", ".join(f"{e(k)} {v}" for k, v in by_layer[:5]) if by_layer else ""))
     ind, level = brief.get("indicators"), brief.get("level")
     if ind and level:
-        lines.append(f"<b>Ground activity:</b> {level.upper()} (kinetic reports {ind['kinetic24']}, "
+        lines.append(f"<b>Ground activity:</b> {level} (kinetic reports {ind['kinetic24']}, "
                      f"{ind['ratio']:.1f}x 6-day mean)")
     odds = brief.get("odds") or {}
     if odds_inline(odds):

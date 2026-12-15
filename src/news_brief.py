@@ -182,31 +182,31 @@ def week_max(odds):
 
 
 def build_message(level, ind, news, now, odds, trigger=None, max_news=8, statements=None, max_st=8, ai=None):
-    title = "QUIET LANTERN | THRESHOLD ALERT" if trigger else "QUIET LANTERN | DAILY SITUATION BRIEF"
+    title = "Quiet Lantern | Threshold alert" if trigger else "Quiet Lantern | Daily situation brief"
     lines = header(title, now) + ["Reporting window: previous 24 hours", ""]
     if trigger:
         lines += [f"<b>Trigger:</b> {e(trigger)}", ""]
 
     # Summary
-    summary = (f"Ground activity {level.upper()}: {ind['kinetic24']} kinetic reports "
+    summary = (f"Ground activity {level}: {ind['kinetic24']} kinetic reports "
                f"({ind['ratio']:.1f}x the 6-day mean), {ind['evac24']} evacuation notices, "
                f"{ind['notam24']} airspace notices.")
     lead = odds_inline(odds)
     if lead:
         summary += f" Market-implied probability of renewed hostilities: {lead}."
-    lines += ["<b>SUMMARY</b>", e(summary), ""]
+    lines += ["<b>Summary</b>", e(summary), ""]
 
     # AI-assisted key developments (optional; every point cites its source items)
     pts = (ai or {}).get("points") or []
     if pts:
-        lines.append("<b>KEY DEVELOPMENTS</b>")
+        lines.append("<b>Key developments</b>")
         for i, p in enumerate(pts, 1):
             refs = " ".join(f'<a href="{e(x["link"] or "")}">[{e(x["source"].split(" (")[0])}]</a>' for x in p["sources"][:3])
             lines.append(f"{i}. {e(p['en'])} {refs}")
         lines += ["<i>AI-assisted synthesis of the cited items only; claims remain those of their sources.</i>", ""]
 
     # Probabilities
-    lines.append("<b>MARKET-IMPLIED PROBABILITY OF RENEWED HOSTILITIES</b>")
+    lines.append("<b>Market-implied probability of renewed hostilities</b>")
     table = odds_table(odds)
     if table:
         lines += [table, f"<i>{e(ODDS_NOTE)} Date shown is contract resolution.</i>", ""]
@@ -215,17 +215,17 @@ def build_message(level, ind, news, now, odds, trigger=None, max_news=8, stateme
 
     # Indicators
     rows = [
-        f"{'Activity level':<20}{level.upper()}",
+        f"{'Activity level':<20}{level}",
         f"{'Kinetic reports':<20}{ind['kinetic24']}  (6-day mean {ind['kinetic_base']:.0f}/day, {ind['ratio']:.1f}x)",
         f"{'Evacuation notices':<20}{ind['evac24']}",
         f"{'Airspace notices':<20}{ind['notam24']}",
         f"{'Headline tone':<20}{ind['esc']} escalatory, {ind['deesc']} de-escalatory (of {ind['headlines']})",
     ]
-    lines += ["<b>GROUND INDICATORS</b>", "<pre>" + e("\n".join(rows)) + "</pre>", ""]
+    lines += ["<b>Ground indicators</b>", "<pre>" + e("\n".join(rows)) + "</pre>", ""]
 
     # Reporting
     picks = [n for n in news if n["escalation"]][:6] + [n for n in news if not n["escalation"]][:2]
-    lines.append("<b>KEY REPORTING</b>")
+    lines.append("<b>Key reporting</b>")
     if picks:
         for i, n in enumerate(picks[:max_news], 1):
             t = parse_ts(n.get("published_utc"))
@@ -237,9 +237,9 @@ def build_message(level, ind, news, now, odds, trigger=None, max_news=8, stateme
 
     # Statements and OSINT
     st = pick_statements(statements or [], max_st)
-    lines.append("<b>STATEMENTS AND OSINT</b>")
+    lines.append("<b>Statements and OSINT</b>")
     if st:
-        tags = {"official": "OFFICIAL", "osint": "OSINT", "state_media": "PARTY MEDIA"}
+        tags = {"official": "Official", "osint": "OSINT", "state_media": "Party media"}
         for n in st:
             t = parse_ts(n.get("published_utc"))
             when = t.astimezone(_T).strftime("%H:%M" if now - t < timedelta(hours=24) else "%d %b %H:%M") if t else ""
@@ -371,11 +371,16 @@ def main():
         print(f"Check mode: no alert (level {level}, last posted {last_level})")
     elif DRY_RUN:
         print("Dry run: not posting")
+        if ai.get("points"):
+            print("---- AI KEY DEVELOPMENTS (dry-run preview) ----")
+            for i, p in enumerate(ai["points"], 1):
+                print(f"{i}. {p['en']}  <- " + ", ".join(x["source"] for x in p["sources"]))
+                print(f"   FA: {p['fa']}")
     else:
         if MODE == "check":
             trig = (f"Market-implied 7-day probability of renewed hostilities at {wk}% "
                     f"(+{wk - last_wk} points since last post)") if odds_jump else \
-                   f"Ground activity level rose from {last_level.upper()} to {level.upper()}"
+                   f"Ground activity level rose from {last_level} to {level}"
             msg = build_message(level, ind, news, now, odds, trigger=trig, statements=statements, ai=ai,
                                 max_st=5 if ai.get("points") else 8)
         post(msg)

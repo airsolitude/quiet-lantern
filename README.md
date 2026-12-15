@@ -31,7 +31,7 @@ Most field reports reports are unverified citizen and field submissions. Items f
 4. `src/compile_offline.py`: inlines assets into a single `mesh_map_offline.html`.
 5. `src/generate_snapshot.py`: PNG snapshot with a Gregorian / Solar Hijri timestamp.
 6. `src/news_brief.py` (page mode): refreshes indicators and probabilities for the dashboard. Posts nothing.
-7. `src/build_site.py`: builds the dashboard, deployed with `actions/deploy-pages`.
+7. `src/build_site.py`: builds the dashboard from `site/template.html`, deployed with `actions/deploy-pages`.
 8. `src/broadcast_telegram.py`: posts the snapshot and the offline map. The caption carries the date in both calendars, the Tehran and UTC time, report counts by type, the activity level and the probabilities.
 
 Schedule: full cycle at minute 17 of every hour. A dashboard-only refresh runs at minute 47 and posts nothing. GitHub may delay scheduled runs, so the dashboard shows the age of its data and flags it as delayed after 2 hours.
@@ -61,6 +61,15 @@ All inputs are published with every brief and in `data/brief.json`.
 - Contracts under $5,000 volume are excluded.
 - Figures are market-implied estimates from traders' pricing, not an assessment by this project. Each figure links to its contract.
 
+## Dashboard
+- Single static page (`site/template.html`), data embedded at build time; no framework, no web fonts, no third-party scripts.
+- English and Persian (RTL, Persian digits, Solar Hijri date); the date and clock follow the selected language.
+- Light, dark and system themes, chosen before first paint. Declares `color-scheme` and `darkreader-lock`, so Dark Reader defers to the native dark theme.
+- Navigation and controls use a translucent glass material (backdrop blur, saturation and specular edge light) in plain CSS, with a solid fallback where backdrop filters or transparency are unavailable or reduced.
+- Fonts: SF Pro and SF Arabic on Apple devices; elsewhere self-hosted Inter and Vazirmatn (SIL OFL), downloaded only when the system has no SF fonts.
+- Interactive map: self-hosted Leaflet with a canvas renderer, loaded only when the map approaches the viewport. Report filters apply to the map; selecting a report flies to it. The offline Folium map remains available as a download.
+- Privacy, disclaimer and license sections on the page. No cookies, analytics or tracking; language and theme are kept in local storage only.
+
 ## Setup
 - Repository secret: `TELEGRAM_BOT_TOKEN`. The bot must be an admin of the channel with permission to post.
 - The channel ID (`@urbantransitmesh`) is set as `TELEGRAM_CHAT_ID` in both workflow files.
@@ -75,5 +84,8 @@ Actions > Hourly Map Update > Run workflow:
 ## Limitations
 - Report locations and content come from the source and are largely unverified.
 - In the offline HTML map, base tiles need a network connection. Report layers are embedded.
-- Map circle sizes are drawn in screen pixels, not ground distance.
+- Map marker sizes are drawn in screen pixels; danger radii, where the source gives one, are drawn in metres.
 - Statement and OSINT key points are extracted by rule, not read by an analyst; relevance filtering can miss items or keep marginal ones. X content is available only when its public embed is not rate-limited.
+
+## License
+Source code: [MIT](LICENSE). Data, text and map content remain the property of their sources and are subject to their terms. Map data © OpenStreetMap contributors (ODbL). Leaflet is BSD-2-Clause (`site/vendor/LEAFLET-LICENSE`).

@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="dark"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Quiet Lantern | Iran situational awareness</title>
+<meta name="description" content="Open-source situational awareness for Iran: geolocated field reports reports, ground activity indicators, statements and OSINT, and market-implied probabilities of renewed hostilities. Updated hourly.">
+<link rel="preconnect" href="https://tile.openstreetmap.org">
+<script>
+/* Set theme and language before first paint (no flash) */
+(function(){var d=document.documentElement,s=localStorage;
+var t=s.getItem("utm_theme")||"auto",m=matchMedia("(prefers-color-scheme: dark)").matches;
+d.dataset.theme=t==="auto"?(m?"dark":"light"):t;d.dataset.pref=t;
+var l=s.getItem("utm_lang")||((navigator.language||"").indexOf("fa")===0?"fa":"en");d.lang=l;d.dir=l==="fa"?"rtl":"ltr";})();
+</script>
+<style>
+/* Apple devices use the system SF Pro / SF Arabic. Elsewhere the closest open fonts are used:
+   Inter for Latin, Vazirmatn for Persian (self-hosted, OFL). They download only where needed. */
+@font-face{font-family:"UTM Sans";src:url(vendor/inter.woff2) format("woff2");font-weight:100 900;font-display:swap;
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"UTM Fa";src:url(vendor/vazirmatn.woff2) format("woff2");font-weight:100 900;font-display:swap;
+  unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF,U+066B-066C}
+:root{
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro","SF Arabic","UTM Sans","UTM Fa","Segoe UI",Roboto,Tahoma,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  --r:18px;--r-s:12px;
+}
+html[lang=fa]{--sans:-apple-system,BlinkMacSystemFont,"SF Arabic","SF Pro Text","UTM Fa","UTM Sans",Tahoma,sans-serif}
+html[lang=fa] body{line-height:1.7}
+/* Light: Apple system palette */
+html[data-theme=light]{color-scheme:light;
+  --bg:#f5f5f7;--panel:#ffffff;--panel2:#fbfbfd;--line:rgba(0,0,0,.08);--line2:rgba(0,0,0,.14);
+  --text:#1d1d1f;--dim:#6e6e73;--faint:#86868b;
+  --accent:#0066cc;--amber:#b25000;--red:#d70015;--green:#248a3d;
+  --glass:rgba(255,255,255,.58);--glass-edge:rgba(255,255,255,.75);--glass-hi:rgba(255,255,255,.9);--glass-lo:rgba(0,0,0,.04);
+  --glass-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.08);--shadow:0 1px 2px rgba(0,0,0,.04);
+  --glass-sel:rgba(255,255,255,.95);}
+/* Dark */
+html[data-theme=dark]{color-scheme:dark;
+  --bg:#000000;--panel:#1c1c1e;--panel2:#161618;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);
+  --text:#f5f5f7;--dim:#a1a1a6;--faint:#6e6e73;
+  --accent:#2997ff;--amber:#ff9f0a;--red:#ff453a;--green:#30d158;
+  --glass:rgba(40,40,44,.52);--glass-edge:rgba(255,255,255,.12);--glass-hi:rgba(255,255,255,.16);--glass-lo:rgba(0,0,0,.25);
+  --glass-shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.45);--shadow:none;
+  --glass-sel:rgba(255,255,255,.16);}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased;
+  font-variant-numeric:tabular-nums;transition:background-color .25s,color .25s}
+a{color:inherit}
+.dim{color:var(--dim)}.faint{color:var(--faint)}
+.wrap{max-width:1280px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+
+/* Glass: translucent material with backdrop blur, saturation and specular edge light.
+   Used for the navigation layer and controls only, as on iOS; content sits on solid panels. */
+.glass{position:relative;background:var(--glass);
+  -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+  border:.5px solid var(--glass-edge);
+  box-shadow:inset 0 1px 0 var(--glass-hi),inset 0 -1px 0 var(--glass-lo),var(--glass-shadow)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,0) 42%);mix-blend-mode:soft-light}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:var(--panel)}}
+@media (prefers-reduced-transparency:reduce){.glass{background:var(--panel);backdrop-filter:none;-webkit-backdrop-filter:none}}
+
+/* Top bar: floating capsule */
+.top{position:sticky;top:0;z-index:1000;padding-top:max(10px,env(safe-area-inset-top))}
+.bar{display:flex;align-items:center;gap:14px;min-height:56px;padding:8px 10px 8px 18px;border-radius:22px}
+html[dir=rtl] .bar{padding:8px 18px 8px 10px}
+.brand{font-weight:600;font-size:15px;letter-spacing:-.01em;white-space:nowrap;line-height:1.2}
+.brand small{display:block;font-weight:400;font-size:12px;color:var(--dim);letter-spacing:0}
+.clock{display:flex;align-items:baseline;gap:14px;margin-inline-start:auto;font-size:13px;white-space:nowrap}
+.clock>span{unicode-bidi:isolate;display:inline-flex;align-items:baseline;gap:5px}.clock b{font-weight:500}.clock .z{color:var(--faint);font-size:11px}
+.ctrls{display:flex;gap:8px;align-items:center}
+.seg{display:inline-flex;padding:3px;border-radius:999px;gap:2px}
+.seg button{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:34px;height:30px;padding:0 10px;border-radius:999px;font-size:13px;color:var(--dim);transition:background-color .2s,color .2s;box-sizing:border-box}
+.seg button[aria-pressed=true]{background:var(--glass-sel);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12),inset 0 .5px 0 var(--glass-hi)}
+.seg svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6}
+.seg.icons button{padding:0 8px}
+
+/* Status */
+.status{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:18px 2px 4px;font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:5px 12px;font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.pill.live .dot{animation:p 2.4s infinite}
+.pill.stale .dot{background:var(--amber)}.pill.off .dot{background:var(--red)}
+@keyframes p{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--green) 55%,transparent)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
+
+/* Layout */
+.grid{display:grid;gap:14px;margin:14px 0}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.g2{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
+@media (max-width:1000px){.g2{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:.5px solid var(--line);border-radius:var(--r);padding:18px 20px;min-width:0;box-shadow:var(--shadow)}
+.ph{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.ph h2{margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em}
+.ph .sub{font-size:12px;color:var(--faint)}
+.kpi .l{font-size:13px;color:var(--dim)}.kpi .v{font-size:32px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin:4px 0 2px}.kpi .s{font-size:12px;color:var(--faint)}
+
+/* Odds */
+.otable{width:100%;border-collapse:collapse}
+.otable th{font-size:12px;font-weight:500;color:var(--faint);text-align:start;padding:0 0 8px}
+.otable td{padding:12px 0;border-top:.5px solid var(--line);vertical-align:middle}
+.otable td.p{width:36%;padding-inline-end:14px}
+.meter{display:flex;align-items:center;gap:10px;text-decoration:none}
+.meter .n{font-size:20px;font-weight:600;min-width:3em}
+.meter .track{display:block;flex:1;min-width:40px;height:5px;background:var(--line2);border-radius:3px;overflow:hidden}
+.meter .fill{display:block;height:100%;border-radius:3px}
+.meter:hover .n{text-decoration:underline}
+.od{font-size:12px;color:var(--faint);white-space:nowrap;margin-top:2px}
+@media (max-width:560px){
+  .otable,.otable tbody{display:block;width:100%}
+  .otable tr:first-child{display:none}
+  .otable tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;padding:12px 0;border-top:.5px solid var(--line)}
+  .otable td{display:block;border:0;padding:0}.otable td:first-child{grid-column:1/-1}.otable td.p{width:auto;padding:0}
+  .meter .n{font-size:18px;min-width:2.6em}
+  .otable td.p::before{content:attr(data-lab);display:block;font-size:12px;color:var(--faint)}
+  .otable td:first-child{font-weight:600}
+}
+.note{font-size:12px;color:var(--faint);margin:12px 0 0;line-height:1.55}
+.irow{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:.5px solid var(--line);font-size:14px}
+.irow:first-child{border-top:0}
+
+/* Map */
+.mapp{display:flex;flex-direction:column}
+.mapc{position:relative;flex:1 1 auto;height:clamp(300px,56svh,620px);border-radius:var(--r-s);overflow:hidden;background:var(--panel2);border:.5px solid var(--line);contain:strict}
+.mapc.full{position:fixed;inset:0;z-index:2000;height:auto;border-radius:0}
+.mapmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:13px}
+.mapbtn{position:absolute;z-index:800;top:10px;right:10px;cursor:pointer;width:34px;height:34px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0;margin:0}
+.mapbtn svg{width:16px;height:16px;stroke:var(--text);fill:none;stroke-width:1.7}
+html[data-theme=dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.6)}
+.leaflet-container{font:13px/1.45 var(--sans)!important;background:var(--panel2)!important}
+.leaflet-bar{border:0!important;border-radius:14px!important;overflow:hidden;background:var(--glass)!important;-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:inset 0 1px 0 var(--glass-hi),var(--glass-shadow)!important}
+.leaflet-bar a{background:transparent!important;color:var(--text)!important;border-bottom:.5px solid var(--line)!important;width:34px!important;height:34px!important;line-height:34px!important}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--panel)!important;color:var(--text)!important;box-shadow:var(--glass-shadow)!important}
+.leaflet-popup-content-wrapper{border-radius:14px!important}
+.leaflet-popup-content{margin:12px 14px!important}
+.leaflet-control-attribution{background:var(--glass)!important;color:var(--dim)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:8px 0 0 0;font-size:10px!important}
+.leaflet-control-attribution a{color:var(--dim)!important}
+.maphint{position:absolute;z-index:700;left:50%;bottom:34px;transform:translateX(-50%);padding:6px 14px;border-radius:999px;font-size:13px;pointer-events:none;white-space:nowrap;transition:opacity .3s}
+.maphint.off{opacity:0}
+.pop b{display:block;font-weight:600}.pop .m{color:var(--faint);font-size:12px;margin-top:4px}
+
+/* Chips, search, feed */
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{all:unset;cursor:pointer;font-size:13px;border-radius:999px;padding:5px 12px;color:var(--dim);display:inline-flex;gap:6px;align-items:center;border:.5px solid var(--line2);transition:background-color .2s,color .2s;box-sizing:border-box;min-height:30px}
+.chip i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.chip[aria-pressed=true]{color:var(--text);background:var(--glass-sel);border-color:transparent;box-shadow:0 1px 3px rgba(0,0,0,.12),inset 0 .5px 0 var(--glass-hi)}
+.search{all:unset;width:100%;font-size:14px;background:var(--panel2);border:.5px solid var(--line2);border-radius:12px;padding:8px 12px;margin-bottom:10px;box-sizing:border-box}
+.search::placeholder{color:var(--faint)}
+.feed{list-style:none;margin:0;padding:0}
+@media (min-width:1001px){.feed{max-height:600px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}}
+.more{all:unset;cursor:pointer;display:block;width:100%;box-sizing:border-box;text-align:center;margin-top:10px;padding:9px;border-radius:12px;font-size:14px;color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.more[hidden]{display:none}
+.feed li{padding:11px 0;border-top:.5px solid var(--line)}.feed li:first-child{border-top:0}
+.feed li[data-k]{cursor:pointer}.feed li[data-k]:hover .place{color:var(--accent)}
+.row1{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+.tp{display:inline-flex;gap:6px;align-items:center;color:var(--dim)}.tp i{width:7px;height:7px;border-radius:50%}
+.place{font-weight:500;margin-top:2px}.desc{color:var(--dim);font-size:14px}
+.ver{font-size:11px;border-radius:6px;padding:0 6px;color:var(--green);background:color-mix(in srgb,var(--green) 12%,transparent);margin-inline-start:6px}
+.links{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;font-size:13px}.links a{color:var(--accent);text-decoration:none}
+
+/* Lists */
+.news{list-style:none;margin:0;padding:0}
+.news li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;padding:11px 0;border-top:.5px solid var(--line)}
+.news li:first-child{border-top:0}.news li.empty{display:block}.news a{text-decoration:none}.news a:hover{text-decoration:underline}
+.news .src{font-size:12px;color:var(--faint);margin-top:2px}
+.news .tm{font-size:12px;color:var(--faint);padding-top:2px}
+@media (max-width:560px){.news li{grid-template-columns:minmax(0,1fr);gap:2px}}
+.aip{margin:0;padding-inline-start:22px}.aip li{padding:9px 0;border-top:.5px solid var(--line)}.aip li:first-child{border-top:0}
+.refs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.refs a{font-size:12px;color:var(--accent);text-decoration:none;background:color-mix(in srgb,var(--accent) 10%,transparent);border-radius:6px;padding:1px 8px}
+.st{}.st .pt{display:block}
+.k{font-size:11px;font-weight:500;border-radius:6px;padding:0 6px;margin-inline-end:6px;color:var(--dim);background:var(--line)}
+.k.official{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.k.state_media{color:var(--amber);background:color-mix(in srgb,var(--amber) 12%,transparent)}
+.k.osint{color:var(--green);background:color-mix(in srgb,var(--green) 12%,transparent)}
+.tag{font-size:11px;color:var(--amber);background:color-mix(in srgb,var(--amber) 12%,transparent);border-radius:6px;padding:0 6px;margin-inline-start:6px}
+.bars{display:grid;gap:10px}.bars .r{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:10px;align-items:center;font-size:14px}
+.bars .t{height:4px;background:var(--line2);border-radius:2px;margin-top:5px}.bars .t span{display:block;height:100%;background:var(--accent);border-radius:2px}
+
+/* Info sections */
+.info{margin:22px 0 0}
+details{background:var(--panel);border:.5px solid var(--line);border-radius:var(--r);margin:10px 0;box-shadow:var(--shadow)}
+summary{cursor:pointer;list-style:none;padding:15px 20px;font-weight:600;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:8px;height:8px;border-inline-end:1.5px solid var(--faint);border-bottom:1.5px solid var(--faint);transform:rotate(45deg);transition:transform .2s;margin-inline-start:12px}
+details[open] summary::after{transform:rotate(-135deg)}
+details .body{padding:0 20px 16px;color:var(--dim);font-size:14px;max-width:920px}
+details .body p{margin:0 0 10px}details .body a{color:var(--accent)}
+footer{margin-top:22px;padding:18px 0 max(36px,env(safe-area-inset-bottom));font-size:13px;color:var(--faint)}
+footer a{color:var(--dim)}
+.empty{color:var(--faint);font-size:14px;padding:8px 0}
+
+/* Small screens */
+.themebtn{display:none}
+.short{display:none}
+@media (min-width:1500px){.wrap{max-width:1400px}.g2{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr)}}
+@media (max-width:1000px) and (min-width:641px){.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.kpi .v{font-size:28px}}
+@media (max-width:820px){
+  .bar{flex-wrap:wrap;row-gap:4px;padding-block:8px 6px}
+  .clock{order:3;width:100%;margin:0;justify-content:space-between;font-size:12px;padding:4px 2px 0;border-top:.5px solid var(--line)}
+  .ctrls{margin-inline-start:auto}
+}
+@media (max-width:640px){
+  body{font-size:15px}
+  .top{padding-top:max(6px,env(safe-area-inset-top))}
+  .bar{border-radius:20px;min-height:0}
+  .brand small{display:none}
+  .seg.icons{display:none}
+  .themebtn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:999px;cursor:pointer;padding:0;border:.5px solid var(--glass-edge)}
+  .themebtn svg{width:17px;height:17px;stroke:var(--text);fill:none;stroke-width:1.6}
+  .long{display:none}.short{display:inline}
+  .seg button{min-width:36px;height:32px;padding:0 10px}
+  .status{padding-top:12px}
+  .grid{gap:10px;margin:10px 0}
+  .panel{padding:16px;border-radius:16px}
+  .ph h2{font-size:16px}
+  .kpi .v{font-size:26px}
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .search{font-size:16px}
+  details summary{padding:14px 16px}details .body{padding:0 16px 14px}
+  .leaflet-popup-content{max-width:240px}
+}
+@media (max-width:360px){.clock span:last-child{display:none}.g4{grid-template-columns:minmax(0,1fr)}}
+@media (pointer:coarse){.chip{min-height:34px;padding:6px 13px}.feed li{padding:13px 0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.top,.ctrls,.mapbtn{display:none}body{background:#fff;color:#000}}
+</style></head>
+<body>
+<header class="top"><div class="wrap"><div class="bar glass">
+  <div class="brand">Quiet Lantern<small data-i="tagline"></small></div>
+  <div class="clock">
+    <span id="date" class="dim"></span>
+    <span><span class="z" data-i="irst"></span><b id="ct"></b></span>
+    <span><span class="z">UTC</span><b id="cu"></b></span>
+  </div>
+  <div class="ctrls">
+    <div class="seg glass" role="group" aria-label="Language"><button data-l="en" lang="en"><span class="long">English</span><span class="short">En</span></button><button data-l="fa" lang="fa"><span class="long">فارسی</span><span class="short">فا</span></button></div>
+    <button class="themebtn glass" id="themebtn" aria-label="Theme"></button>
+    <div class="seg glass icons" role="group" aria-label="Theme">
+      <button data-t="light" aria-label="Light theme" title="Light"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <button data-t="dark" aria-label="Dark theme" title="Dark"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+      <button data-t="auto" aria-label="Match system" title="Auto"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</div></div></header>
+
+<main class="wrap">
+  <div class="status">
+    <span class="pill glass" id="pill"><span class="dot"></span><span id="pillt"></span></span>
+    <span class="dim" id="upd"></span>
+  </div>
+
+  <div class="grid g4" id="kpis"></div>
+
+  <div class="grid g2">
+    <section class="panel">
+      <div class="ph"><h2 data-i="odds_h"></h2><span class="sub" data-i="odds_src"></span></div>
+      <div id="odds"></div>
+      <p class="note" data-i="odds_note"></p>
+    </section>
+    <section class="panel">
+      <div class="ph"><h2 data-i="ind_h"></h2><span id="lvl" style="font-weight:600"></span></div>
+      <div id="ind"></div>
+      <p class="note" data-i="ind_note"></p>
+    </section>
+  </div>
+
+  <div class="grid g2">
+    <section class="panel mapp">
+      <div class="ph"><h2 data-i="map_h"></h2><span class="sub" id="mapn"></span></div>
+      <div class="mapc" id="mapc"><div class="mapmsg" data-i="map_loading"></div>
+        <button class="mapbtn glass" id="mapfull" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+      <div class="links" id="maplinks"></div>
+    </section>
+    <section class="panel">
+      <div class="ph"><h2 data-i="feed_h"></h2><span class="sub" id="feedn"></span></div>
+      <input class="search" id="q" type="search" autocomplete="off">
+      <div class="tools" id="chips"></div>
+      <ul class="feed" id="feed"></ul><button class="more" id="feedmore" hidden></button>
+    </section>
+  </div>
+
+  <section class="panel" id="aibox" style="margin:14px 0" hidden>
+    <div class="ph"><h2 data-i="ai_h"></h2><span class="sub" data-i="ai_src"></span></div>
+    <ol class="aip" id="ai"></ol>
+    <p class="note" id="ainote"></p>
+  </section>
+
+  <section class="panel" style="margin:14px 0">
+    <div class="ph"><h2 data-i="st_h"></h2><span class="sub" id="stn"></span></div>
+    <div class="tools" id="stchips"></div>
+    <ul class="news st" id="st"></ul><button class="more" id="stmore" hidden></button>
+    <p class="note" data-i="st_note"></p>
+  </section>
+
+  <div class="grid g2" style="align-items:start">
+    <section class="panel"><div class="ph"><h2 data-i="news_h"></h2></div><ul class="news" id="news"></ul></section>
+    <section class="panel"><div class="ph"><h2 data-i="types_h"></h2></div><div class="bars" id="types"></div></section>
+  </div>
+
+  <div class="info">
+    <details id="method"><summary data-i="method_h"></summary><div class="body" data-h="method"></div></details>
+    <details id="privacy"><summary data-i="privacy_h"></summary><div class="body" data-h="privacy"></div></details>
+    <details id="disclaimer"><summary data-i="disc_h"></summary><div class="body" data-h="disc"></div></details>
+    <details id="license"><summary data-i="lic_h"></summary><div class="body" data-h="lic"></div></details>
+  </div>
+</main>
+<footer><div class="wrap" id="foot"></div></footer>
+<noscript><p class="wrap">JavaScript is required to render this dashboard. Raw data: <a href="data/active_zones.json">data/active_zones.json</a></p></noscript>
+
+<script>
+const D = __DATA__;
+const REPO = "https://github.com/airsolitude/quiet-lantern";
+const T = {
+ en:{tagline:"Iran situational awareness",irst:"IRST",more:"Show more ({n})",hint_touch:"Tap the map to pan and zoom",hint_mouse:"Click the map to zoom with the scroll wheel",live:"Live",stale:"Delayed",off:"No live feed",updated:"Data compiled",ago:"ago",
+  k_reports:"Reports",k_reports_s:"field reports, last {h} h",k_kin:"Kinetic reports",k_kin_s:"6-day mean {b}/day ({r}x)",
+  k_evac:"Evacuation notices",k_notam:"Airspace notices",k_24:"Last 24 h",
+  odds_h:"Probability of renewed hostilities",odds_src:"Market-implied",pair:"Pair",d7:"7 days",d30:"30 days",by:"by",
+  odds_note:"Derived from Polymarket ceasefire contracts: probability = 1 − price of Yes, using the contract closest to each horizon with at least $5,000 volume. Market-implied estimate, not a forecast. Select a value to open its contract.",
+  odds_na:"Unavailable this cycle.",
+  ind_h:"Ground activity indicator",ind_note:"Rule-based score comparing the last 24 hours of reports with the prior 6-day mean, plus headline tone. Descriptive, not predictive.",
+  i_kin:"Kinetic reports (24 h)",i_base:"6-day daily mean",i_ratio:"Ratio to baseline",i_evac:"Evacuation notices",i_notam:"Airspace notices",i_tone:"Headline tone",i_tone_v:"{e} escalatory, {d} de-escalatory of {n}",
+  map_h:"Geolocated reports",map_loading:"Loading map",map_dl:"Download offline map (HTML)",map_na:"Map unavailable for this cycle.",map_n:"{n} on map",
+  feed_h:"Report feed",search:"Filter by place or text",all:"All",verified:"Verified",feed_none:"No reports match.",
+  ai_h:"Key developments",ai_src:"AI-assisted, sources cited",ai_note:"Synthesised by a language model ({m}) from the cited items only. Claims remain those of their sources; verify against the linked originals.",
+  st_h:"Statements and OSINT",st_none:"No conflict-relevant statements or OSINT posts in the window.",
+  st_note:"Key points are the lead text of each post, unedited, filtered for relevance to the conflict. Window: 24 hours, 72 hours for official channels. Claims are the source's own and unverified. Party media (Iranian state, IRGC-affiliated, IDF) reflects that party's position.",
+  kind:{official:"Official",osint:"OSINT",state_media:"Party media"},topic:{military:"military",diplomacy:"diplomacy",nuclear:"nuclear",economic:"economic"},
+  news_h:"Key reporting (24 h)",esc:"Escalatory",news_none:"No Iran-related reporting in the window.",
+  types_h:"Reports by type (24 h)",
+  method_h:"Methodology and sources",privacy_h:"Privacy",disc_h:"Disclaimer",lic_h:"License and attribution",
+  method:"<p>Reports are pulled hourly from the public field reports API. Most are citizen and field reports and are not independently verified; items marked Verified are verified by the source.</p><p>The ground activity indicator counts attack, strike, field and maritime reports in the last 24 hours against the mean of the previous six days, adds evacuation and airspace notices, and adjusts for the tone of Iran-related headlines from Al Jazeera, BBC, BBC Persian, Reuters, AP, news outlet and DW. Levels: Low, Elevated, High, Severe.</p><p>Probabilities of renewed hostilities are read from Polymarket's public ceasefire contracts (US–Iran and Israel–Iran). They reflect traders' pricing and can move quickly; they are not an assessment by this project.</p><p>Statements and OSINT: official channels (White House, Truth Social via the trumpstruth.org archive, US Department of War, Kremlin, UK Government, UN, IAEA), party media (IRNA, Press TV, Fars, IDF) and open-source monitoring accounts on Telegram and Bluesky (CTP-ISW, ISW, Bellingcat, GeoConfirmed, OSINTdefender and others). Posts are kept when they mention Iran or a regional actor together with a conflict term; the key point is the post's own lead text.</p><p>Key developments, when shown, are synthesised by a language model through OpenRouter from the collected items only. Every point must cite its source items; uncited points are discarded.</p>",
+  privacy:"<p>This page sets no cookies, runs no analytics or tracking scripts, and has no accounts, forms or comments. The project does not collect, store or sell personal data.</p><p>Your language and theme choices are kept only in your browser's local storage and never leave your device.</p><p>The page is hosted on GitHub Pages. GitHub may log your IP address and request details under the <a href='https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement' target='_blank' rel='noopener'>GitHub Privacy Statement</a>.</p><p>Map tiles are requested from the OpenStreetMap Foundation's servers only when the map is displayed. This shares your IP address and the map area viewed with the OSMF under its <a href='https://osmfoundation.org/wiki/Privacy_Policy' target='_blank' rel='noopener'>privacy policy</a>.</p><p>Links to sources open the original sites, which apply their own policies. The Telegram channel is subject to Telegram's terms; the project's bot only publishes and does not read messages.</p><p>If you are in Iran, access to foreign websites may be monitored. Use a trusted circumvention tool and avoid sharing the page from accounts linked to your identity.</p>",
+  disc:"<p>Information is aggregated automatically from public sources and is largely unverified. It is provided as is, without warranty of accuracy, completeness or timeliness.</p><p>This page is not an emergency service and does not replace official civil defence instructions. Do not rely on it alone for decisions affecting personal safety.</p><p>Market-implied probabilities and the activity indicator are descriptive measures, not predictions or advice. Statements by governments and party media are reproduced as claims of their authors. Inclusion of a source does not imply endorsement.</p>",
+  lic:"<p>The source code is released under the <a href='"+REPO+"/blob/main/LICENSE' target='_blank' rel='noopener'>MIT License</a>.</p><p>Data and text remain the property of their respective sources: field reports reports, news organisations, official channels and OSINT accounts (quoted under their own terms), Polymarket market data, and map data © <a href='https://www.openstreetmap.org/copyright' target='_blank' rel='noopener'>OpenStreetMap contributors</a> (ODbL). Map rendering by Leaflet (BSD-2-Clause).</p>",
+  foot:"Quiet Lantern · Updates on <a href='{tg}' target='_blank' rel='noopener'>Telegram {ch}</a> · <a href='"+REPO+"' target='_blank' rel='noopener'>Source code</a> · Raw data: <a href='data/active_zones.json'>reports</a>, <a href='data/brief.json'>brief</a> · <a href='#privacy' data-open='privacy'>Privacy</a>",
+  lv:{Low:"Low",Elevated:"Elevated",High:"High",Severe:"Severe"},min:"min",h:"h",d:"d",now:"just now"},
+ fa:{tagline:"پایش وضعیت ایران",irst:"به وقت تهران",more:"نمایش بیشتر ({n})",hint_touch:"برای جابه‌جایی و بزرگ‌نمایی، روی نقشه بزنید",hint_mouse:"برای بزرگ‌نمایی با چرخ ماوس، روی نقشه کلیک کنید",live:"زنده",stale:"با تأخیر",off:"بدون داده زنده",updated:"به‌روزرسانی داده",ago:"پیش",
+  k_reports:"گزارش‌ها",k_reports_s:"گزارش‌های میدانی، {h} ساعت گذشته",k_kin:"گزارش‌های درگیری",k_kin_s:"میانگین ۶ روز: {b} در روز ({r} برابر)",
+  k_evac:"هشدارهای تخلیه",k_notam:"اطلاعیه‌های حریم هوایی",k_24:"۲۴ ساعت گذشته",
+  odds_h:"احتمال ازسرگیری درگیری",odds_src:"برآورد بازار",pair:"طرفین",d7:"۷ روز",d30:"۳۰ روز",by:"تا",
+  odds_note:"برگرفته از قراردادهای آتش‌بس در پلی‌مارکت: احتمال = ۱ منهای قیمت «بله»، بر اساس نزدیک‌ترین قرارداد به هر بازه با حداقل ۵٬۰۰۰ دلار حجم. برآورد بازار است، نه پیش‌بینی. برای دیدن قرارداد روی عدد بزنید.",
+  odds_na:"در این دوره در دسترس نیست.",
+  ind_h:"شاخص فعالیت میدانی",ind_note:"امتیاز قاعده‌محور: مقایسه گزارش‌های ۲۴ ساعت گذشته با میانگین ۶ روز قبل، به‌علاوه لحن سرخط‌ها. توصیفی است، نه پیش‌بینی.",
+  i_kin:"گزارش‌های درگیری (۲۴ ساعت)",i_base:"میانگین روزانه ۶ روز",i_ratio:"نسبت به میانگین",i_evac:"هشدارهای تخلیه",i_notam:"اطلاعیه‌های حریم هوایی",i_tone:"لحن سرخط‌ها",i_tone_v:"{e} تنش‌زا، {d} کاهش تنش از {n}",
+  map_h:"گزارش‌های مکان‌یابی‌شده",map_loading:"در حال بارگذاری نقشه",map_dl:"دانلود نقشه آفلاین (HTML)",map_na:"نقشه در این دوره در دسترس نیست.",map_n:"{n} مورد روی نقشه",
+  feed_h:"فهرست گزارش‌ها",search:"جستجو بر اساس مکان یا متن",all:"همه",verified:"تأییدشده",feed_none:"گزارشی یافت نشد.",
+  ai_h:"تحولات کلیدی",ai_src:"با کمک هوش مصنوعی، با ذکر منبع",ai_note:"جمع‌بندی توسط مدل زبانی ({m}) و فقط بر اساس موارد ذکرشده. ادعاها متعلق به منابع‌اند؛ با متن اصلی مقایسه کنید.",
+  st_h:"بیانیه‌ها و اوسینت",st_none:"بیانیه یا پست اوسینت مرتبطی در این بازه نیست.",
+  st_note:"نکات کلیدی، متن آغازین هر پست بدون ویرایش است که بر اساس ارتباط با درگیری گزینش شده. بازه: ۲۴ ساعت، و ۷۲ ساعت برای کانال‌های رسمی. ادعاها متعلق به منبع و تأییدنشده‌اند. رسانه‌های وابسته (رسانه دولتی ایران، وابسته به سپاه، ارتش اسرائیل) موضع همان طرف را بازتاب می‌دهند.",
+  kind:{official:"رسمی",osint:"اوسینت",state_media:"رسانه وابسته"},topic:{military:"نظامی",diplomacy:"دیپلماسی",nuclear:"هسته‌ای",economic:"اقتصادی"},
+  news_h:"اخبار کلیدی (۲۴ ساعت)",esc:"تنش‌زا",news_none:"خبری درباره ایران در این بازه نیست.",
+  types_h:"گزارش‌ها بر اساس نوع (۲۴ ساعت)",
+  method_h:"روش‌شناسی و منابع",privacy_h:"حریم خصوصی",disc_h:"سلب مسئولیت",lic_h:"مجوز و منابع",
+  method:"<p>گزارش‌ها هر ساعت از API عمومی گزارش‌های میدانی دریافت می‌شوند. بیشتر آن‌ها گزارش‌های شهروندی و میدانی‌اند و به‌طور مستقل تأیید نشده‌اند؛ موارد «تأییدشده» توسط خود منبع تأیید شده‌اند.</p><p>شاخص فعالیت میدانی تعداد گزارش‌های حمله، اصابت، میدانی و دریایی در ۲۴ ساعت گذشته را با میانگین شش روز قبل مقایسه می‌کند، هشدارهای تخلیه و اطلاعیه‌های حریم هوایی را می‌افزاید و لحن سرخط‌های مرتبط با ایران را در نظر می‌گیرد. سطوح: پایین، افزایش‌یافته، بالا، بحرانی.</p><p>احتمال ازسرگیری درگیری از قراردادهای عمومی آتش‌بس در پلی‌مارکت (آمریکا–ایران و اسرائیل–ایران) خوانده می‌شود. این ارقام قیمت‌گذاری معامله‌گران است و ارزیابی این پروژه نیست.</p><p>بیانیه‌ها و اوسینت: کانال‌های رسمی (کاخ سفید، تروث سوشال از طریق آرشیو trumpstruth.org، وزارت جنگ آمریکا، کرملین، دولت بریتانیا، سازمان ملل، آژانس بین‌المللی انرژی اتمی)، رسانه‌های وابسته به طرفین (ایرنا، پرس‌تی‌وی، فارس، ارتش اسرائیل) و حساب‌های پایش منابع باز در تلگرام و بلواسکای. نکته کلیدی متن آغازین خود پست است.</p><p>«تحولات کلیدی» در صورت نمایش، توسط یک مدل زبانی از طریق OpenRouter و فقط بر اساس موارد گردآوری‌شده تهیه می‌شود. هر نکته باید به منابع خود ارجاع دهد؛ نکات بدون ارجاع حذف می‌شوند.</p>",
+  privacy:"<p>این صفحه هیچ کوکی‌ای ذخیره نمی‌کند، هیچ ابزار آمار یا ردیابی ندارد و فاقد حساب کاربری، فرم یا بخش نظرات است. این پروژه هیچ داده شخصی‌ای جمع‌آوری، ذخیره یا فروش نمی‌کند.</p><p>انتخاب زبان و پوسته فقط در حافظه محلی مرورگر شما نگه داشته می‌شود و از دستگاه شما خارج نمی‌شود.</p><p>این صفحه روی GitHub Pages میزبانی می‌شود. گیت‌هاب ممکن است نشانی IP و جزئیات درخواست شما را طبق <a href='https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement' target='_blank' rel='noopener'>بیانیه حریم خصوصی گیت‌هاب</a> ثبت کند.</p><p>کاشی‌های نقشه فقط هنگام نمایش نقشه از سرورهای بنیاد اوپن‌استریت‌مپ دریافت می‌شوند. در این حالت نشانی IP شما و محدوده نقشه دیده‌شده طبق <a href='https://osmfoundation.org/wiki/Privacy_Policy' target='_blank' rel='noopener'>سیاست حریم خصوصی</a> این بنیاد در اختیار آن قرار می‌گیرد.</p><p>پیوندهای منابع، سایت اصلی را باز می‌کنند که سیاست‌های خود را دارد. کانال تلگرام تابع قوانین تلگرام است؛ ربات پروژه فقط منتشر می‌کند و پیامی نمی‌خواند.</p><p>اگر در ایران هستید، دسترسی به سایت‌های خارجی ممکن است پایش شود. از ابزار عبور از فیلتر مطمئن استفاده کنید و صفحه را از حساب‌های مرتبط با هویت خود به اشتراک نگذارید.</p>",
+  disc:"<p>اطلاعات به‌صورت خودکار از منابع عمومی گردآوری می‌شود و بیشتر آن تأییدنشده است. این اطلاعات «همان‌گونه که هست» و بدون هیچ تضمینی درباره درستی، کامل بودن یا به‌روز بودن ارائه می‌شود.</p><p>این صفحه خدمات اضطراری نیست و جایگزین دستورالعمل‌های رسمی پدافند غیرعامل نیست. برای تصمیم‌های مربوط به ایمنی شخصی فقط به آن تکیه نکنید.</p><p>احتمال‌های برآمده از بازار و شاخص فعالیت، سنجه‌هایی توصیفی‌اند، نه پیش‌بینی یا توصیه. بیانیه‌های دولت‌ها و رسانه‌های وابسته به‌عنوان ادعای گویندگان آن‌ها بازنشر می‌شوند. ذکر یک منبع به معنای تأیید آن نیست.</p>",
+  lic:"<p>کد منبع با <a href='"+REPO+"/blob/main/LICENSE' target='_blank' rel='noopener'>مجوز MIT</a> منتشر شده است.</p><p>داده‌ها و متن‌ها متعلق به منابع خود هستند: گزارش‌های گزارش‌های میدانی، رسانه‌ها، کانال‌های رسمی و حساب‌های اوسینت (نقل‌شده طبق شرایط خودشان)، داده‌های بازار پلی‌مارکت، و داده نقشه © <a href='https://www.openstreetmap.org/copyright' target='_blank' rel='noopener'>مشارکت‌کنندگان اوپن‌استریت‌مپ</a> (ODbL). نمایش نقشه با Leaflet (BSD-2-Clause).</p>",
+  foot:"Quiet Lantern · کانال تلگرام <a href='{tg}' target='_blank' rel='noopener'>{ch}</a> · <a href='"+REPO+"' target='_blank' rel='noopener'>کد منبع</a> · داده خام: <a href='data/active_zones.json'>گزارش‌ها</a>، <a href='data/brief.json'>خلاصه</a> · <a href='#privacy' data-open='privacy'>حریم خصوصی</a>",
+  lv:{Low:"پایین",Elevated:"افزایش‌یافته",High:"بالا",Severe:"بحرانی"},min:"دقیقه",h:"ساعت",d:"روز",now:"لحظاتی پیش"}
+};
+const PAIR_FA={"US–Iran":"آمریکا–ایران","Israel–Iran":"اسرائیل–ایران"};
+const root=document.documentElement;
+let LANG=root.lang==="fa"?"fa":"en", FILTER=null, SFILTER=null, FEEDN=15, STN=10;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const t=(k,v={})=>(T[LANG][k]??k).replace(/\{(\w+)\}/g,(_,x)=>v[x]??"");
+const NF={en:new Intl.NumberFormat("en-US"),fa:new Intl.NumberFormat("fa-IR")};
+const num=n=>NF[LANG].format(n);
+const DTF={};
+const dtf=(loc,opt)=>{const k=loc+JSON.stringify(opt);return DTF[k]||(DTF[k]=new Intl.DateTimeFormat(loc,opt));};
+const loc=()=>LANG==="fa"?"fa-IR-u-ca-persian":"en-GB";
+const fmtTime=(iso,opt)=>iso?dtf(loc(),{timeZone:"Asia/Tehran",...opt}).format(new Date(iso)):"";
+function ago(iso){const m=Math.round((Date.now()-new Date(iso))/60000);if(isNaN(m))return "";
+  if(m<1)return t("now");if(m<60)return num(m)+" "+t("min")+" "+t("ago");const h=Math.round(m/60);
+  if(h<48)return num(h)+" "+t("h")+" "+t("ago");return num(Math.round(h/24))+" "+t("d")+" "+t("ago");}
+const pct=p=>LANG==="fa"?num(p)+"٪":p+"%";
+const pcol=p=>p>=50?"var(--red)":p>=25?"var(--amber)":"var(--accent)";
+
+/* Clock: one calendar, following the language */
+function clocks(){const n=new Date();
+  $("date").textContent=LANG==="fa"
+    ?dtf("fa-IR-u-ca-persian",{timeZone:"Asia/Tehran",weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(n).replace(/,/g,"،")
+    :dtf("en-GB",{timeZone:"Asia/Tehran",weekday:"short",day:"numeric",month:"short",year:"numeric"}).format(n);
+  $("ct").textContent=dtf(LANG==="fa"?"fa-IR":"en-GB",{timeZone:"Asia/Tehran",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(n);
+  $("cu").textContent=dtf(LANG==="fa"?"fa-IR":"en-GB",{timeZone:"UTC",hour:"2-digit",minute:"2-digit",hour12:false}).format(n);}
+
+/* Theme */
+const mq=matchMedia("(prefers-color-scheme: dark)");
+const ICON={light:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  dark:'<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
+  auto:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>'};
+function setTheme(p){root.dataset.pref=p;const tb=$("themebtn");tb.innerHTML=ICON[p];tb.setAttribute("aria-label","Theme: "+p);root.dataset.theme=p==="auto"?(mq.matches?"dark":"light"):p;
+  localStorage.setItem("utm_theme",p);document.querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===p));}
+mq.addEventListener?.("change",()=>{if(root.dataset.pref==="auto")setTheme("auto");});
+
+function render(){
+  root.lang=LANG;root.dir=LANG==="fa"?"rtl":"ltr";
+  document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
+  document.querySelectorAll("[data-h]").forEach(e=>e.innerHTML=T[LANG][e.dataset.h]);
+  document.querySelectorAll("[data-l]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===LANG));
+  $("q").placeholder=t("search");clocks();status();
+
+  const I=D.ind||{};
+  const k=(l,v,s)=>`<div class="panel kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  $("kpis").innerHTML=k(t("k_reports"),num(D.count),t("k_reports_s",{h:num(D.window_h)}))
+    +k(t("k_kin"),I.kinetic24!=null?num(I.kinetic24):"–",I.kinetic24!=null?t("k_kin_s",{b:num(Math.round(I.kinetic_base)),r:num(I.ratio)}):"")
+    +k(t("k_evac"),I.evac24!=null?num(I.evac24):"–",t("k_24"))
+    +k(t("k_notam"),I.notam24!=null?num(I.notam24):"–",t("k_24"));
+
+  const pairs={};D.odds.forEach(r=>(pairs[r.pair]=pairs[r.pair]||{})[r.horizon]=r);
+  const cell=r=>r?`<a class="meter" href="${esc(r.url)}" target="_blank" rel="noopener"><span class="n" style="color:${pcol(r.pct)}">${pct(r.pct)}</span><span class="track"><span class="fill" style="width:${r.pct}%;background:${pcol(r.pct)}"></span></span></a><div class="od">${t("by")} ${r.deadline_iso?fmtTime(r.deadline_iso,{day:"numeric",month:"short",year:"numeric"}):esc(r.deadline)}</div>`:"–";
+  $("odds").innerHTML=Object.keys(pairs).length?`<table class="otable"><tr><th>${t("pair")}</th><th>${t("d7")}</th><th>${t("d30")}</th></tr>`+
+    Object.entries(pairs).map(([p,h])=>`<tr><td>${LANG==="fa"?(PAIR_FA[p]||p):p}</td><td class="p" data-lab="${t("d7")}">${cell(h.week)}</td><td class="p" data-lab="${t("d30")}">${cell(h.month)}</td></tr>`).join("")+"</table>"
+    :`<div class="empty">${t("odds_na")}</div>`;
+
+  $("lvl").textContent=D.level?(T[LANG].lv[D.level]||D.level):"–";
+  $("lvl").style.color={Low:"var(--green)",Elevated:"var(--amber)",High:"var(--red)",Severe:"var(--red)"}[D.level]||"var(--dim)";
+  const ir=(a,b)=>`<div class="irow"><span class="dim">${a}</span><span>${b}</span></div>`;
+  $("ind").innerHTML=D.ind?ir(t("i_kin"),num(I.kinetic24))+ir(t("i_base"),num(I.kinetic_base))+ir(t("i_ratio"),num(I.ratio)+"×")
+    +ir(t("i_evac"),num(I.evac24))+ir(t("i_notam"),num(I.notam24))+ir(t("i_tone"),t("i_tone_v",{e:num(I.esc),d:num(I.deesc),n:num(I.headlines)})):`<div class="empty">–</div>`;
+
+  $("chips").innerHTML=`<button class="chip" data-f="" aria-pressed="${!FILTER}">${t("all")} ${num(D.alerts.length)}</button>`+
+    D.by_layer.map(b=>{const c=(D.alerts.find(a=>a.type===b.en)||{}).color||"#8a8f98";
+      return `<button class="chip" data-f="${esc(b.en)}" aria-pressed="${FILTER===b.en}"><i style="background:${esc(c)}"></i>${esc(LANG==="fa"?b.fa:b.en)} ${num(b.n)}</button>`}).join("");
+  feed();
+  $("maplinks").innerHTML=D.has_map?`<a href="map.html" download="quiet_lantern_map.html">${t("map_dl")}</a>`:"";
+
+  const AI=D.ai||[];$("aibox").hidden=!AI.length;
+  $("ai").innerHTML=AI.map(p=>`<li>${esc(LANG==="fa"&&p.fa?p.fa:p.en)}<div class="refs">${p.sources.map(x=>`<a href="${esc(x.link)}" target="_blank" rel="noopener" dir="ltr">${esc(x.source.split(" (")[0])}</a>`).join("")}</div></li>`).join("");
+  $("ainote").textContent=t("ai_note",{m:D.ai_model||""});
+
+  const SS=D.statements||[],kinds=["official","osint","state_media"].filter(k=>SS.some(x=>x.kind===k));
+  $("stchips").innerHTML=SS.length?`<button class="chip" data-f="" aria-pressed="${!SFILTER}">${t("all")} ${num(SS.length)}</button>`+
+    kinds.map(k=>`<button class="chip" data-f="${k}" aria-pressed="${SFILTER===k}">${T[LANG].kind[k]} ${num(SS.filter(x=>x.kind===k).length)}</button>`).join(""):"";
+  const sall=SS.filter(x=>!SFILTER||x.kind===SFILTER),srows=sall.slice(0,STN);$("stn").textContent=num(sall.length);
+  $("stmore").hidden=sall.length<=STN;$("stmore").textContent=t("more",{n:num(sall.length-STN)});
+  const rtl=s=>/[\u0600-\u06FF]/.test(s||"");
+  $("st").innerHTML=srows.length?srows.map(n=>`<li><span class="tm">${(Date.now()-new Date(n.t))>864e5?fmtTime(n.t,{day:"numeric",month:"short"})+" ":""}${fmtTime(n.t,{hour:"2-digit",minute:"2-digit",hour12:false})}</span><div><a class="pt" href="${esc(n.link)}" target="_blank" rel="noopener" dir="${rtl(n.point)?"rtl":"ltr"}">${esc(n.point)}</a><div class="src"><span class="k ${esc(n.kind)}">${T[LANG].kind[n.kind]||esc(n.kind)}</span>${esc(n.source)} · ${esc(n.affil)}${(n.topics||[]).length?" · "+n.topics.map(x=>T[LANG].topic[x]||x).join(LANG==="fa"?"، ":", "):""} · ${ago(n.t)}</div></div></li>`).join("")
+    :`<li class="empty">${t("st_none")}</li>`;
+
+  $("news").innerHTML=D.news.length?D.news.map(n=>`<li><span class="tm">${fmtTime(n.t,{hour:"2-digit",minute:"2-digit",hour12:false})}</span><div><a href="${esc(n.link)}" target="_blank" rel="noopener" dir="${rtl(n.title)?"rtl":"ltr"}">${esc(n.title)}</a><div class="src">${esc(n.source)}${n.esc?`<span class="tag">${t("esc")}</span>`:""} · ${ago(n.t)}</div></div></li>`).join("")
+    :`<li class="empty">${t("news_none")}</li>`;
+
+  const max=Math.max(1,...D.by_layer.map(b=>b.n));
+  $("types").innerHTML=D.by_layer.map(b=>`<div class="r"><div>${esc(LANG==="fa"?b.fa:b.en)}<div class="t"><span style="width:${b.n/max*100}%"></span></div></div><span class="dim" style="text-align:end">${num(b.n)}</span></div>`).join("")||`<div class="empty">–</div>`;
+  $("foot").innerHTML=t("foot",{tg:D.telegram,ch:D.channel});
+  if(MAP)MAP.lang();
+}
+
+function status(){
+  const mins=(Date.now()-new Date(D.generated))/60000,pill=$("pill");
+  pill.className="pill glass"+(!D.live?" off":mins>120?" stale":" live");
+  $("pillt").textContent=!D.live?t("off"):mins>120?t("stale"):t("live");
+  $("upd").textContent=t("updated")+": "+fmtTime(D.generated,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hour12:false})+" "+t("irst")+" · "+ago(D.generated);
+}
+
+function rows(){const q=$("q").value.trim().toLowerCase();
+  return D.alerts.filter(a=>(!FILTER||a.type===FILTER)&&(!q||(a.place+" "+a.en+" "+a.fa+" "+a.type_fa).toLowerCase().includes(q)));}
+function feed(){
+  const r=rows(),shown=r.slice(0,FEEDN);$("feedn").textContent=num(r.length);
+  $("feedmore").hidden=r.length<=FEEDN;$("feedmore").textContent=t("more",{n:num(r.length-FEEDN)});
+  $("feed").innerHTML=r.length?shown.map(a=>`<li ${a.lat!=null?`data-k="${a.k}" tabindex="0"`:""}><div class="row1"><span class="tp"><i style="background:${esc(a.color)}"></i>${esc(LANG==="fa"&&a.type_fa?a.type_fa:a.type)}${a.verified?`<span class="ver">${t("verified")}</span>`:""}</span><span class="faint" title="${esc(a.t)}">${fmtTime(a.t,{hour:"2-digit",minute:"2-digit",hour12:false})} · ${ago(a.t)}</span></div><div class="place">${esc(a.place)}</div><div class="desc" dir="${LANG==="fa"&&a.fa?"rtl":"auto"}">${esc(LANG==="fa"&&a.fa?a.fa:a.en)}</div></li>`).join("")
+    :`<li class="empty">${t("feed_none")}</li>`;
+  if(MAP)MAP.filter(r);
+}
+
+/* Map: Leaflet (self-hosted), canvas renderer, loaded only when the map nears the viewport */
+let MAP=null;
+function loadMap(){
+  if(!D.has_map&&!D.alerts.some(a=>a.lat!=null)){$("mapc").querySelector(".mapmsg").textContent=t("map_na");return;}
+  const css=document.createElement("link");css.rel="stylesheet";css.href="vendor/leaflet.css";document.head.appendChild(css);
+  const s=document.createElement("script");s.src="vendor/leaflet.js";s.async=true;s.onload=initMap;document.head.appendChild(s);
+}
+function initMap(){
+  const L_=window.L,el=$("mapc"),ren=L_.canvas({padding:.4,tolerance:6});
+  const m=L_.map(el,{preferCanvas:true,renderer:ren,zoomSnap:1,zoomDelta:1,attributionControl:true,fadeAnimation:true,markerZoomAnimation:false})
+    .setView([32.4,53.7],5);
+  m.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+  L_.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,minZoom:3,keepBuffer:3,updateWhenZooming:false,detectRetina:false,
+    attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(m);
+  const layer=L_.layerGroup().addTo(m),byK={};
+  const pop=a=>`<div class="pop" dir="${LANG==="fa"?"rtl":"ltr"}"><b>${esc(LANG==="fa"&&a.type_fa?a.type_fa:a.type)}</b>${esc(a.place)}<div>${esc(LANG==="fa"&&a.fa?a.fa:a.en)}</div><div class="m">${fmtTime(a.t,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hour12:false})} ${t("irst")}${a.verified?" · "+t("verified"):""}</div></div>`;
+  D.alerts.forEach(a=>{if(a.lat==null)return;
+    const g=[];
+    if(a.r)g.push(L_.circle([a.lat,a.lon],{radius:a.r,color:a.color,weight:1,fillOpacity:.12,interactive:false,renderer:ren}));
+    const mk=L_.circleMarker([a.lat,a.lon],{radius:a.danger?7:5.5,color:"#fff",weight:1,opacity:.9,fillColor:a.color,fillOpacity:.9,renderer:ren});
+    mk.bindPopup(()=>pop(a),{maxWidth:300,autoPanPadding:[24,24]});g.push(mk);byK[a.k]={a,g,mk};});
+  const pts=Object.values(byK).map(x=>[x.a.lat,x.a.lon]);
+  if(pts.length>1)m.fitBounds(pts,{padding:[30,30],maxZoom:7});
+  el.querySelector(".mapmsg")?.remove();
+  /* Gesture guard: the page scrolls past the map until the reader engages with it */
+  const touch=matchMedia("(pointer:coarse)").matches,hint=document.createElement("div");
+  hint.className="maphint glass";el.appendChild(hint);
+  const setHint=()=>hint.textContent=t(touch?"hint_touch":"hint_mouse");setHint();
+  const arm=on=>{if(touch){on?m.dragging.enable():m.dragging.disable();}on?m.scrollWheelZoom.enable():m.scrollWheelZoom.disable();hint.classList.toggle("off",on);};
+  arm(false);
+  m.on("click focus",()=>arm(true));
+  el.addEventListener("mouseleave",()=>{if(!el.classList.contains("full"))arm(false);});
+  new IntersectionObserver(es=>{if(!es[0].isIntersecting&&!el.classList.contains("full"))arm(false);}).observe(el);
+  setTimeout(()=>{if(!touch)hint.classList.add("off");},3500);
+  MAP={m,filter(r){layer.clearLayers();let n=0;r.forEach(a=>{const x=byK[a.k];if(x){x.g.forEach(l=>layer.addLayer(l));n++;}});$("mapn").textContent=t("map_n",{n:num(n)});},
+    lang(){m.closePopup();setHint();this.filter(rows());},arm,
+    show(k){const x=byK[k];if(!x)return;arm(true);el.scrollIntoView({behavior:"smooth",block:"center"});m.flyTo([x.a.lat,x.a.lon],Math.max(m.getZoom(),8),{duration:.6});setTimeout(()=>x.mk.openPopup(),650);}};
+  MAP.filter(rows());
+}
+
+/* Events */
+document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{LANG=b.dataset.l;localStorage.setItem("utm_lang",LANG);render();});
+document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>setTheme(b.dataset.t));
+$("themebtn").onclick=()=>setTheme({auto:"light",light:"dark",dark:"auto"}[root.dataset.pref||"auto"]);
+$("feedmore").onclick=()=>{FEEDN+=30;feed();};
+$("stmore").onclick=()=>{STN+=20;render();};
+$("chips").onclick=e=>{const c=e.target.closest(".chip");if(c){FILTER=c.dataset.f||null;FEEDN=15;render();}};
+$("stchips").onclick=e=>{const c=e.target.closest(".chip");if(c){SFILTER=c.dataset.f||null;STN=10;render();}};
+$("feed").onclick=e=>{const li=e.target.closest("li[data-k]");if(li&&MAP)MAP.show(+li.dataset.k);};
+$("feed").onkeydown=e=>{if(e.key==="Enter"){const li=e.target.closest("li[data-k]");if(li&&MAP)MAP.show(+li.dataset.k);}};
+let qt;$("q").addEventListener("input",()=>{clearTimeout(qt);qt=setTimeout(()=>{FEEDN=15;feed();},120);});
+$("mapfull").onclick=()=>{const el=$("mapc"),f=el.classList.toggle("full");document.body.style.overflow=f?"hidden":"";if(MAP){MAP.arm(f);setTimeout(()=>MAP.m.invalidateSize(),60);}};
+addEventListener("keydown",e=>{if(e.key==="Escape"&&$("mapc").classList.contains("full"))$("mapfull").click();});
+document.addEventListener("click",e=>{const a=e.target.closest("[data-open]");if(a){const d=$(a.dataset.open);if(d)d.open=true;}});
+if(location.hash){const d=document.querySelector(location.hash+"[id]");if(d&&d.tagName==="DETAILS")d.open=true;}
+
+setTheme(root.dataset.pref||"auto");render();
+setInterval(clocks,1000);setInterval(status,60000);
+if("IntersectionObserver" in window){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();loadMap();}},{rootMargin:"300px"});io.observe($("mapc"));}
+else loadMap();
+/* Refresh data every 15 min while the tab is visible */
+setInterval(()=>{if(document.visibilityState==="visible"&&!$("mapc").classList.contains("full"))location.reload();},900000);
+</script>
+</body></html>
