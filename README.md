@@ -11,7 +11,12 @@ Open-source situational awareness for Iran. The project aggregates geolocated ci
 |---|---|---|
 | field reports | Geolocated reports: evacuation notices, attacks, strikes, field and citizen reports, checkpoints, force gatherings, protests, maritime events, airspace notices, earthquakes | Public API (``) |
 | News outlets | Iran-related headlines from Al Jazeera, BBC News, BBC Persian, Reuters, AP, news outlet, DW | RSS (Reuters and AP via Google News) |
+| Official channels | Statements by governments, leaders and international bodies: White House, Donald J. Trump on Truth Social (via the trumpstruth.org archive), US Department of War, Kremlin, UK Government, UN Press, UN News, IAEA | RSS / Atom |
+| Party media | Positions of parties to the conflict: IRNA, Press TV, Fars News (IRGC-affiliated), Israel Defense Forces | RSS, Telegram public preview |
+| OSINT and analysis | CTP-ISW Iran Update, ISW, Bellingcat, Eliot Higgins, Christiaan Triebert, Aric Toler, GeoConfirmed, Amwaj.media, OSINTdefender; on X (best-effort): OSINTdefender, Aurora Intel, Faytuks News, GeoConfirmed | Bluesky public API, Telegram public preview, X public embed timeline |
 | Polymarket | US–Iran and Israel–Iran "ceasefire continues through <date>?" contracts | Public Gamma API, no key |
+
+Statements and OSINT posts are collected by `src/statements.py` with no account and no API key. A post is kept when it names Iran or a regional actor together with a conflict term, or a conflict-specific term on its own (IRGC, Hormuz, Natanz, Hezbollah, ...). The key point is the post's own lead text with links, hashtags and emoji removed; nothing is summarised by AI or rewritten. Window: 24 hours, 72 hours for official channels. Claims are the source's own and unverified; party media is labelled as such. X has no free API, so its public embed timeline is tried and skipped when rate-limited. Accounts with a record of state-aligned propaganda are excluded.
 
 Most field reports reports are unverified citizen and field submissions. Items flagged as verified are verified by the source, not by this project. If the API is unavailable, the cycle is marked `live=false` and nothing is published; no data is synthesised.
 
@@ -30,7 +35,7 @@ Most field reports reports are unverified citizen and field submissions. Items f
 Schedule: full cycle at minute 17 of every hour. A dashboard-only refresh runs at minute 47 and posts nothing. GitHub may delay scheduled runs, so the dashboard shows the age of its data and flags it as delayed after 2 hours.
 
 ### Situation brief (`.github/workflows/news-brief.yml`)
-`src/news_brief.py` produces a structured brief: header with date (Gregorian and Solar Hijri) and time (IRST and UTC), summary, probability table, ground indicators, key reporting, and a Persian summary.
+`src/news_brief.py` produces a structured brief: header with date (Gregorian and Solar Hijri) and time (IRST and UTC), summary, probability table, ground indicators, key reporting, statements and OSINT (balanced across official, OSINT and party media), and a Persian summary.
 - Daily brief: 08:00 Tehran.
 - Threshold checks: hourly 18:30 to 03:30 Tehran, every 2 hours otherwise. A threshold alert is posted only when:
   - the activity level rises to High or Severe, or
@@ -68,3 +73,4 @@ Actions > Hourly Map Update > Run workflow:
 - Report locations and content come from the source and are largely unverified.
 - In the offline HTML map, base tiles need a network connection. Report layers are embedded.
 - Map circle sizes are drawn in screen pixels, not ground distance.
+- Statement and OSINT key points are extracted by rule, not read by an analyst; relevance filtering can miss items or keep marginal ones. X content is available only when its public embed is not rate-limited.

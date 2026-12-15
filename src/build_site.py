@@ -72,6 +72,11 @@ def main():
     headlines = [{"title": n.get("title"), "link": n.get("link"), "source": n.get("source"),
                   "t": iso(n.get("published_utc")), "esc": bool(n.get("escalation"))} for n in picks]
 
+    statements = [{"source": n.get("source"), "kind": n.get("kind"), "affil": n.get("affil"),
+                   "platform": n.get("platform"), "point": n.get("point"), "link": n.get("link"),
+                   "topics": n.get("topics") or [], "t": iso(n.get("published_utc"))}
+                  for n in (brief.get("statements") or [])[:40]]
+
     payload = {
         "generated": datetime.now(timezone.utc).isoformat(),
         "live": bool(meta.get("live")),
@@ -85,6 +90,7 @@ def main():
         "odds_error": (brief.get("odds") or {}).get("error"),
         "alerts": alerts,
         "news": headlines,
+        "statements": statements,
         "has_map": has_map,
         "telegram": TELEGRAM,
         "channel": CHANNEL,
@@ -161,6 +167,8 @@ html[lang=fa] .ph h2{text-transform:none;letter-spacing:0;font-size:13px}
 /* headlines */
 .news{list-style:none;margin:0;padding:0}.news li{display:grid;grid-template-columns:74px 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
 .news li:first-child{border-top:0}.news a{text-decoration:none}.news a:hover{text-decoration:underline}.news .src{font-size:12px;color:var(--faint)}
+.st{max-height:520px;overflow:auto}.st .pt{display:block}.st .k{font-size:10px;color:var(--dim);border:1px solid var(--line2);border-radius:4px;padding:0 5px;margin-inline-end:6px;text-transform:uppercase;letter-spacing:.04em}
+html[lang=fa] .st .k{text-transform:none;letter-spacing:0}.st .k.official{color:var(--accent)}.st .k.state_media{color:var(--amber)}
 .tag{font-size:10px;color:var(--amber);border:1px solid rgba(217,164,65,.4);border-radius:4px;padding:0 5px;margin-inline-start:6px}
 /* breakdown */
 .bars{display:grid;gap:8px}.bars .r{display:grid;grid-template-columns:1fr 46px;gap:10px;align-items:center;font-size:13px}
@@ -216,6 +224,13 @@ footer{border-top:1px solid var(--line);margin-top:24px;padding:18px 0 40px;font
     </section>
   </div>
 
+  <section class="panel" style="margin:14px 0">
+    <div class="ph"><h2 data-i="st_h"></h2><span class="faint mono" id="stn"></span></div>
+    <div class="tools" id="stchips"></div>
+    <ul class="news st" id="st"></ul>
+    <p class="note" data-i="st_note"></p>
+  </section>
+
   <div class="grid g2">
     <section class="panel"><div class="ph"><h2 data-i="news_h"></h2></div><ul class="news" id="news"></ul></section>
     <section class="panel"><div class="ph"><h2 data-i="types_h"></h2></div><div class="bars" id="types"></div></section>
@@ -239,10 +254,13 @@ const T = {
   i_kin:"Kinetic reports (24h)",i_base:"6-day daily mean",i_ratio:"Ratio to baseline",i_evac:"Evacuation notices",i_notam:"Airspace notices",i_tone:"Headline tone",i_tone_v:"{e} escalatory / {d} de-escalatory of {n}",
   map_h:"Geolocated reports",map_open:"Open full map",map_dl:"Download offline map (HTML)",map_na:"Map unavailable for this cycle.",
   feed_h:"Report feed",search:"Filter by place or text",all:"All",verified:"verified",feed_none:"No reports match.",
+  st_h:"Statements and OSINT",st_none:"No conflict-relevant statements or OSINT posts in the window.",
+  st_note:"Key points are the lead text of each post, unedited, filtered for relevance to the conflict. Window: 24 hours, 72 hours for official channels. Claims are the source's own and unverified. Party media (Iranian state, IRGC-affiliated, IDF) reflects that party's position.",
+  kind:{official:"Official",osint:"OSINT",state_media:"Party media"},topic:{military:"military",diplomacy:"diplomacy",nuclear:"nuclear",economic:"economic"},
   news_h:"Key reporting (24h)",esc:"escalatory",news_none:"No Iran-related reporting in the window.",
   types_h:"Reports by type (24h)",
   method_h:"Methodology and sources",
-  method:"<p>Reports are pulled hourly from the public field reports API. Most are citizen and field reports and are not independently verified; items marked verified are verified by the source.</p><p>The ground activity indicator counts attack, strike, field and maritime reports in the last 24 hours against the mean of the previous six days, adds evacuation and airspace notices, and adjusts for the tone of Iran-related headlines from Al Jazeera, BBC, BBC Persian, Reuters, AP, news outlet and DW. Levels: Low, Elevated, High, Severe.</p><p>Probabilities of renewed hostilities are read from Polymarket's public ceasefire contracts (US–Iran and Israel–Iran). They reflect traders' pricing and can move quickly; they are not an assessment by this project.</p>",
+  method:"<p>Reports are pulled hourly from the public field reports API. Most are citizen and field reports and are not independently verified; items marked verified are verified by the source.</p><p>The ground activity indicator counts attack, strike, field and maritime reports in the last 24 hours against the mean of the previous six days, adds evacuation and airspace notices, and adjusts for the tone of Iran-related headlines from Al Jazeera, BBC, BBC Persian, Reuters, AP, news outlet and DW. Levels: Low, Elevated, High, Severe.</p><p>Probabilities of renewed hostilities are read from Polymarket's public ceasefire contracts (US–Iran and Israel–Iran). They reflect traders' pricing and can move quickly; they are not an assessment by this project.</p><p>Statements and OSINT: official channels (White House, Truth Social via the trumpstruth.org archive, US Department of War, Kremlin, UK Government, UN, IAEA), party media (IRNA, Press TV, Fars, IDF) and open-source monitoring accounts on Telegram, Bluesky and, when reachable, X's public embed (CTP-ISW, ISW, Bellingcat, GeoConfirmed, OSINTdefender, Aurora Intel, Faytuks and others). Posts are kept when they mention Iran or a regional actor together with a conflict term; the key point is the post's own lead text, with links, hashtags and emoji removed. No AI summarisation is applied.</p>",
   foot:"Source data: <a href='' target='_blank' rel='noopener'>field reports</a>, news wires, Polymarket. Updates: <a href='{tg}' target='_blank' rel='noopener'>Telegram {ch}</a>. Raw data: <a href='data/active_zones.json'>reports</a>, <a href='data/brief.json'>brief</a>.",
   lv:{Low:"LOW",Elevated:"ELEVATED",High:"HIGH",Severe:"SEVERE"},min:"min",h:"h",d:"d",now:"just now"},
  fa:{tagline:"پایش وضعیت ایران",live:"زنده",stale:"با تأخیر",off:"بدون داده زنده",updated:"به‌روزرسانی داده",ago:"پیش",
@@ -255,16 +273,19 @@ const T = {
   i_kin:"گزارش‌های درگیری (۲۴ ساعت)",i_base:"میانگین روزانه ۶ روز",i_ratio:"نسبت به میانگین",i_evac:"هشدارهای تخلیه",i_notam:"اطلاعیه‌های حریم هوایی",i_tone:"لحن سرخط‌ها",i_tone_v:"{e} تنش‌زا / {d} کاهش تنش از {n}",
   map_h:"گزارش‌های مکان‌یابی‌شده",map_open:"باز کردن نقشه کامل",map_dl:"دانلود نقشه آفلاین (HTML)",map_na:"نقشه در این دوره در دسترس نیست.",
   feed_h:"فهرست گزارش‌ها",search:"جستجو بر اساس مکان یا متن",all:"همه",verified:"تأییدشده",feed_none:"گزارشی یافت نشد.",
+  st_h:"بیانیه‌ها و اوسینت",st_none:"بیانیه یا پست اوسینت مرتبطی در این بازه نیست.",
+  st_note:"نکات کلیدی، متن آغازین هر پست بدون ویرایش است که بر اساس ارتباط با درگیری گزینش شده. بازه: ۲۴ ساعت، و ۷۲ ساعت برای کانال‌های رسمی. ادعاها متعلق به منبع و تأییدنشده‌اند. رسانه‌های وابسته (رسانه دولتی ایران، وابسته به سپاه، ارتش اسرائیل) موضع همان طرف را بازتاب می‌دهند.",
+  kind:{official:"رسمی",osint:"اوسینت",state_media:"رسانه وابسته"},topic:{military:"نظامی",diplomacy:"دیپلماسی",nuclear:"هسته‌ای",economic:"اقتصادی"},
   news_h:"اخبار کلیدی (۲۴ ساعت)",esc:"تنش‌زا",news_none:"خبری درباره ایران در این بازه نیست.",
   types_h:"گزارش‌ها بر اساس نوع (۲۴ ساعت)",
   method_h:"روش‌شناسی و منابع",
-  method:"<p>گزارش‌ها هر ساعت از API عمومی گزارش‌های میدانی دریافت می‌شوند. بیشتر آن‌ها گزارش‌های شهروندی و میدانی‌اند و به‌طور مستقل تأیید نشده‌اند؛ موارد «تأییدشده» توسط خود منبع تأیید شده‌اند.</p><p>شاخص فعالیت میدانی تعداد گزارش‌های حمله، اصابت، میدانی و دریایی در ۲۴ ساعت گذشته را با میانگین شش روز قبل مقایسه می‌کند، هشدارهای تخلیه و اطلاعیه‌های حریم هوایی را می‌افزاید و لحن سرخط‌های مرتبط با ایران را در نظر می‌گیرد. سطوح: پایین، افزایش‌یافته، بالا، بحرانی.</p><p>احتمال ازسرگیری درگیری از قراردادهای عمومی آتش‌بس در پلی‌مارکت (آمریکا–ایران و اسرائیل–ایران) خوانده می‌شود. این ارقام قیمت‌گذاری معامله‌گران است و ارزیابی این پروژه نیست.</p>",
+  method:"<p>گزارش‌ها هر ساعت از API عمومی گزارش‌های میدانی دریافت می‌شوند. بیشتر آن‌ها گزارش‌های شهروندی و میدانی‌اند و به‌طور مستقل تأیید نشده‌اند؛ موارد «تأییدشده» توسط خود منبع تأیید شده‌اند.</p><p>شاخص فعالیت میدانی تعداد گزارش‌های حمله، اصابت، میدانی و دریایی در ۲۴ ساعت گذشته را با میانگین شش روز قبل مقایسه می‌کند، هشدارهای تخلیه و اطلاعیه‌های حریم هوایی را می‌افزاید و لحن سرخط‌های مرتبط با ایران را در نظر می‌گیرد. سطوح: پایین، افزایش‌یافته، بالا، بحرانی.</p><p>احتمال ازسرگیری درگیری از قراردادهای عمومی آتش‌بس در پلی‌مارکت (آمریکا–ایران و اسرائیل–ایران) خوانده می‌شود. این ارقام قیمت‌گذاری معامله‌گران است و ارزیابی این پروژه نیست.</p><p>بیانیه‌ها و اوسینت: کانال‌های رسمی (کاخ سفید، تروث سوشال از طریق آرشیو trumpstruth.org، وزارت جنگ آمریکا، کرملین، دولت بریتانیا، سازمان ملل، آژانس بین‌المللی انرژی اتمی)، رسانه‌های وابسته به طرفین (ایرنا، پرس‌تی‌وی، فارس، ارتش اسرائیل) و حساب‌های پایش منابع باز در تلگرام، بلواسکای و در صورت دسترسی، نسخه عمومی ایکس. پست‌هایی نگه داشته می‌شوند که به ایران یا یک بازیگر منطقه‌ای همراه با یک واژه درگیری اشاره کنند؛ نکته کلیدی متن آغازین خود پست است و هیچ خلاصه‌سازی هوش مصنوعی انجام نمی‌شود.</p>",
   foot:"منابع: <a href='' target='_blank' rel='noopener'>گزارش‌های میدانی</a>، خبرگزاری‌ها، پلی‌مارکت. کانال تلگرام: <a href='{tg}' target='_blank' rel='noopener'>{ch}</a>. داده خام: <a href='data/active_zones.json'>گزارش‌ها</a>، <a href='data/brief.json'>خلاصه</a>.",
   lv:{Low:"پایین",Elevated:"افزایش‌یافته",High:"بالا",Severe:"بحرانی"},min:"دقیقه",h:"ساعت",d:"روز",now:"لحظاتی"}
 };
 const PAIR_FA={"US–Iran":"آمریکا–ایران","Israel–Iran":"اسرائیل–ایران"};
 let L = localStorage.getItem("utm_lang") || ((navigator.language||"").startsWith("fa") ? "fa" : "en");
-let FILTER = null;
+let FILTER = null, SFILTER = null;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const t = (k, v={}) => (T[L][k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? "");
@@ -318,8 +339,19 @@ function render(){
   $("chips").innerHTML=`<button class="chip" data-f="" aria-pressed="${!FILTER}">${t("all")} ${num(D.alerts.length)}</button>`+
     D.by_layer.map(b=>{const c=(D.alerts.find(a=>a.type===b.en)||{}).color||"#8a8f98";
       return `<button class="chip" data-f="${esc(b.en)}" aria-pressed="${FILTER===b.en}"><i style="background:${esc(c)}"></i>${esc(L==="fa"?b.fa:b.en)} ${num(b.n)}</button>`}).join("");
-  document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{FILTER=c.dataset.f||null;render();});
+  document.querySelectorAll("#chips .chip").forEach(c=>c.onclick=()=>{FILTER=c.dataset.f||null;render();});
   feed();
+
+  // statements + OSINT
+  const SS=D.statements||[], kinds=["official","osint","state_media"].filter(k=>SS.some(x=>x.kind===k));
+  $("stchips").innerHTML=SS.length?`<button class="chip" data-f="" aria-pressed="${!SFILTER}">${t("all")} ${num(SS.length)}</button>`+
+    kinds.map(k=>`<button class="chip" data-f="${k}" aria-pressed="${SFILTER===k}">${T[L].kind[k]} ${num(SS.filter(x=>x.kind===k).length)}</button>`).join(""):"";
+  document.querySelectorAll("#stchips .chip").forEach(c=>c.onclick=()=>{SFILTER=c.dataset.f||null;render();});
+  const srows=SS.filter(x=>!SFILTER||x.kind===SFILTER);
+  $("stn").textContent=num(srows.length);
+  const rtl=s=>/[\u0600-\u06FF]/.test(s||"");
+  $("st").innerHTML=srows.length?srows.map(n=>`<li><span class="mono faint">${(Date.now()-new Date(n.t))>864e5?fmtTime(n.t,{day:"numeric",month:"short"})+" ":""}${fmtTime(n.t,{hour:"2-digit",minute:"2-digit"})}</span><div><a class="pt" href="${esc(n.link)}" target="_blank" rel="noopener" ${rtl(n.point)?'dir="rtl"':'dir="ltr"'}>${esc(n.point)}</a><div class="src"><span class="k ${esc(n.kind)}">${T[L].kind[n.kind]||esc(n.kind)}</span>${esc(n.source)} · ${esc(n.affil)}${(n.topics||[]).length?" · "+n.topics.map(x=>T[L].topic[x]||x).join(", "):""} · ${ago(n.t)}</div></div></li>`).join("")
+    :`<li class="empty">${t("st_none")}</li>`;
 
   // news
   $("news").innerHTML=D.news.length?D.news.map(n=>`<li><span class="mono faint">${fmtTime(n.t,{hour:"2-digit",minute:"2-digit"})}</span><div><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a><div class="src">${esc(n.source)}${n.esc?`<span class="tag">${t("esc")}</span>`:""} · ${ago(n.t)}</div></div></li>`).join("")

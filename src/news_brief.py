@@ -25,6 +25,7 @@ import requests
 from fmt import TEHRAN as _T, fa_num, parse_ts
 from report_text import (LEVEL_FA, ODDS_NOTE, ODDS_NOTE_FA, e, footer, header,
                          indicators_fa, odds_inline, odds_inline_fa, odds_table)
+from statements import fetch_statements, pick as pick_statements
 from war_odds import get_odds
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -179,7 +180,7 @@ def week_max(odds):
     return max([r["pct"] for r in odds.get("rows", []) if r["horizon"] == "week"] or [0])
 
 
-def build_message(level, ind, news, now, odds, trigger=None, max_news=8):
+def build_message(level, ind, news, now, odds, trigger=None, max_news=8, statements=None, max_st=8):
     title = "QUIET LANTERN | THRESHOLD ALERT" if trigger else "QUIET LANTERN | DAILY SITUATION BRIEF"
     lines = header(title, now) + ["Reporting window: previous 24 hours", ""]
     if trigger:
@@ -224,6 +225,22 @@ def build_message(level, ind, news, now, odds, trigger=None, max_news=8):
         lines.append("No Iran-related reporting in the window.")
     lines.append("")
 
+    # Statements and OSINT
+    st = pick_statements(statements or [], max_st)
+    lines.append("<b>STATEMENTS AND OSINT</b>")
+    if st:
+        tags = {"official": "OFFICIAL", "osint": "OSINT", "state_media": "PARTY MEDIA"}
+        for n in st:
+            t = parse_ts(n.get("published_utc"))
+            when = t.astimezone(_T).strftime("%H:%M" if now - t < timedelta(hours=24) else "%d %b %H:%M") if t else ""
+            lines.append(f'[{tags[n["kind"]]}] <b>{e(n["source"])}</b> ({e(n["affil"])}), {when} IRST')
+            lines.append(f'<a href="{e(n["link"] or "")}">{e(n["point"])}</a>')
+        lines.append("<i>Key points are the lead text of each post, unedited. Claims are the source's own and "
+                     "unverified; party media reflects that party's position.</i>")
+    else:
+        lines.append("No conflict-relevant statements or OSINT posts in the window.")
+    lines.append("")
+
     # Persian summary
     lines.append("<b>خلاصه</b>")
     lines.append(e(indicators_fa(level, ind)))
@@ -231,14 +248,27 @@ def build_message(level, ind, news, now, odds, trigger=None, max_news=8):
     if fa_odds:
         lines.append(e(f"احتمال ازسرگیری درگیری بر اساس بازار: {fa_odds}."))
         lines.append(f"<i>{e(ODDS_NOTE_FA)}</i>")
+    if statements:
+        c = {k: sum(1 for x in statements if x["kind"] == k) for k in ("official", "osint", "state_media")}
+        lines.append(e(f"بیانیه‌ها و اوسینت: {fa_num(len(statements))} مورد مرتبط "
+                       f"({fa_num(c['official'])} رسمی، {fa_num(c['osint'])} اوسینت، "
+                       f"{fa_num(c['state_media'])} رسانه وابسته به طرفین). ادعاها تأییدنشده‌اند."))
     lines.append("")
 
     lines.append("<i>Sources: field reports (largely unverified field reports); Al Jazeera, BBC, Reuters, AP, "
-                 "news outlet, DW; Polymarket. The activity level is a rule-based indicator, not a prediction.</i>")
+                 "news outlet, DW; official channels (US, Russia, UK, UN, IAEA); Iranian and Israeli party "
+                 "media; OSINT accounts (CTP-ISW, ISW, Bellingcat, GeoConfirmed, OSINTdefender and others); "
+                 "Polymarket. The activity level is a rule-based indicator, not a prediction.</i>")
     lines += footer()
     msg = "\n".join(lines)
-    if len(msg) > 4096 and max_news > 0:  # Telegram limit: drop headlines from the bottom
-        return build_message(level, ind, news, now, odds, trigger, max_news - 1)
+    # Telegram counts the 4096-character limit after HTML entities are parsed
+    if len(html.unescape(re.sub(r"<[^>]+>", "", msg))) > 4096:  # Telegram limit: trim headlines to 4, then statements, then headlines again
+        if max_news > 4:
+            return build_message(level, ind, news, now, odds, trigger, max_news - 1, statements, max_st)
+        if max_st > 3:
+            return build_message(level, ind, news, now, odds, trigger, max_news, statements, max_st - 1)
+        if max_news > 0:
+            return build_message(level, ind, news, now, odds, trigger, max_news - 1, statements, max_st)
     return msg
 
 
@@ -282,15 +312,23 @@ def main():
     news = fetch_news(now)
     level, pts, why, ind = score(last24, prior, news)
     odds = get_odds(now)
-    msg = build_message(level, ind, news, now, odds)
+    try:
+        statements, st_status = fetch_statements(now)
+    except Exception as ex:
+        print(f"Statements unavailable: {type(ex).__name__}")
+        statements, st_status = [], {}
+    msg = build_message(level, ind, news, now, odds, statements=statements)
 
     with open(OUT_JSON, "w", encoding="utf-8") as f:
         json.dump({"level": level, "points": pts, "why": why, "indicators": ind, "reports_last24": last24,
-                   "reports_prior6d": prior, "news": news, "odds": odds, "generated_utc": now.isoformat()}, f,
+                   "reports_prior6d": prior, "news": news, "statements": statements,
+                   "statement_sources": st_status, "odds": odds, "generated_utc": now.isoformat()}, f,
                   indent=2, ensure_ascii=False)
     with open(OUT_TXT, "w", encoding="utf-8") as f:
         f.write(msg)
-    print(f"Level {level} ({pts} pts), {len(news)} headlines")
+    print(f"Level {level} ({pts} pts), {len(news)} headlines, {len(statements)} statements/OSINT posts")
+    for k, v in st_status.items():
+        print(f"  Source {k}: {v}")
     for r in odds.get("rows", []):
         print(f"  Odds {r['pair']} {r['horizon']}: {r['pct']}% (by {r['deadline']})")
     if odds.get("error"):
@@ -322,7 +360,7 @@ def main():
             trig = (f"Market-implied 7-day probability of renewed hostilities at {wk}% "
                     f"(+{wk - last_wk} points since last post)") if odds_jump else \
                    f"Ground activity level rose from {last_level.upper()} to {level.upper()}"
-            msg = build_message(level, ind, news, now, odds, trigger=trig)
+            msg = build_message(level, ind, news, now, odds, trigger=trig, statements=statements)
         post(msg)
         print("Posted to Telegram")
 
