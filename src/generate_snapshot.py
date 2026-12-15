@@ -2,6 +2,8 @@ import os
 import asyncio
 from datetime import datetime
 import pytz
+
+from fmt import stamp
 from playwright.async_api import async_playwright
 
 async def capture_map_snapshot():
@@ -15,7 +17,9 @@ async def capture_map_snapshot():
     current_time = datetime.now(tehran_tz).strftime('%Y-%m-%d %H:%M:%S')
     
     # Bilingual timestamp overlay
-    timestamp_text = f"NATIONAL MESH STATUS | وضعیت شبکه ملی<br>VALID AS OF: {current_time} IRST"
+    st = stamp()
+    timestamp_text = (f"QUIET LANTERN<br>{st['greg']} | {st['jalali_num']} | "
+                      f"{st['irst']} IRST / {st['utc']} UTC")
 
 
     print(f"Opening map: {map_path}")
@@ -33,23 +37,16 @@ async def capture_map_snapshot():
         # Give Folium an extra second to finish rendering polygons
         await page.wait_for_timeout(2000)
 
-        # Inject the massive timestamp directly into the DOM
+        # Timestamp overlay
         await page.evaluate(f"""
             const timestampDiv = document.createElement('div');
             timestampDiv.innerHTML = '{timestamp_text}';
-            timestampDiv.style.position = 'absolute';
-            timestampDiv.style.top = '20px';
-            timestampDiv.style.left = '50%';
-            timestampDiv.style.transform = 'translateX(-50%)';
-            timestampDiv.style.zIndex = '9999';
-            timestampDiv.style.backgroundColor = 'rgba(0, 0, 0, 0.8)';
-            timestampDiv.style.color = 'yellow';
-            timestampDiv.style.padding = '15px 30px';
-            timestampDiv.style.fontSize = '32px';
-            timestampDiv.style.fontWeight = 'bold';
-            timestampDiv.style.border = '3px solid red';
-            timestampDiv.style.borderRadius = '8px';
-            timestampDiv.style.fontFamily = 'monospace';
+            timestampDiv.style.cssText = [
+              'position:absolute', 'top:16px', 'left:16px', 'z-index:9999',
+              'background:rgba(17,20,24,0.88)', 'color:#e6e8eb',
+              'padding:10px 14px', 'border:1px solid #2a3038', 'border-radius:6px',
+              'font:500 15px/1.5 ui-monospace,Menlo,Consolas,monospace', 'letter-spacing:0.02em'
+            ].join(';');
             document.body.appendChild(timestampDiv);
         """)
 

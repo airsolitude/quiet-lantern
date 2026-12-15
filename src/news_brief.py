@@ -1,4 +1,4 @@
-"""Daily news brief + escalation level, posted to Telegram.
+"""Daily situation brief and threshold alerts, posted to Telegram.
 
 Escalation level is NOT a prediction. It is a transparent score comparing the
 last 24h of field reports reports with the previous 6-day average, plus how often
@@ -22,6 +22,9 @@ import feedparser
 import pytz
 import requests
 
+from fmt import TEHRAN as _T, fa_num, parse_ts
+from report_text import (LEVEL_FA, ODDS_NOTE, ODDS_NOTE_FA, e, footer, header,
+                         indicators_fa, odds_inline, odds_inline_fa, odds_table)
 from war_odds import get_odds
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -61,7 +64,6 @@ FEED_HEADERS = {"User-Agent": UA, "Origin": "", "Referer": ""}
 KINETIC = {"targets", "newTargets", "strikePoint", "FieldReport", "MaritimeEvents"}
 LEVELS = ["Low", "Elevated", "High", "Severe"]
 LEVELS_FA = {"Low": "پایین", "Elevated": "افزایش‌یافته", "High": "بالا", "Severe": "بحرانی"}
-LEVEL_ICON = {"Low": "🟢", "Elevated": "🟡", "High": "🟠", "Severe": "🔴"}
 
 
 def _ts(v):
@@ -152,10 +154,10 @@ def score(last24, prior, news):
         pts += 2
     elif ratio >= 1.5:
         pts += 1
-    why.append(f"Attack/strike/field reports: {kin24} in 24h vs {kin_base:.0f}/day average ({ratio:.1f}x)")
+    why.append(f"Kinetic reports (attack, strike, field): {kin24} in 24h; 6-day mean {kin_base:.0f}/day ({ratio:.1f}x)")
     if evac24:
         pts += 2
-    why.append(f"Evacuation warnings: {evac24}")
+    why.append(f"Evacuation notices: {evac24}")
     if notam24:
         pts += 1
     why.append(f"Airspace notices: {notam24}")
@@ -165,45 +167,79 @@ def score(last24, prior, news):
         pts += 1
     if deesc >= 5 and deesc > esc / 2:
         pts -= 1
-    why.append(f"Headlines on escalation: {esc} | on talks/ceasefire: {deesc} (of {len(news)})")
+    why.append(f"Headline tone: {esc} escalatory, {deesc} de-escalatory (of {len(news)})")
 
     level = LEVELS[0 if pts <= 1 else 1 if pts <= 3 else 2 if pts <= 5 else 3]
-    return level, max(pts, 0), why
-
-
-def odds_lines(odds):
-    if not odds.get("rows"):
-        return [f"<i>Market odds unavailable ({html.escape(odds.get('error', ''))})</i>"]
-    out = ["📊 <b>Chance fighting resumes</b> | احتمال ازسرگیری جنگ"]
-    for pair in dict.fromkeys(r["pair"] for r in odds["rows"]):
-        parts = [f"<b>{r['pct']}%</b> by {r['deadline'][:6]} (1 {r['horizon']})"
-                 for r in odds["rows"] if r["pair"] == pair]
-        out.append(f"• {pair}: " + " · ".join(parts))
-    out.append("<i>Polymarket crowd odds that the ceasefire breaks, not certainty.</i>")
-    return out
+    ind = {"kinetic24": kin24, "kinetic_base": round(kin_base, 1), "ratio": round(ratio, 2),
+           "evac24": evac24, "notam24": notam24, "esc": esc, "deesc": deesc, "headlines": len(news)}
+    return level, max(pts, 0), why, ind
 
 
 def week_max(odds):
     return max([r["pct"] for r in odds.get("rows", []) if r["horizon"] == "week"] or [0])
 
 
-def build_message(level, why, news, now, odds):
-    stamp = now.astimezone(TEHRAN).strftime("%Y-%m-%d %H:%M")
-    lines = odds_lines(odds) + [
-        f"<i>{stamp} Tehran</i>",
-        "",
-        f"{LEVEL_ICON[level]} <b>On-the-ground activity: {level}</b> | فعالیت میدانی: {LEVELS_FA[level]}",
-    ] + [f"• {html.escape(w)}" for w in why] + ["", "<b>Top headlines (24h)</b>"]
-    picks = [n for n in news if n["escalation"]][:6] + [n for n in news if not n["escalation"]][:2]
-    for n in picks[:8]:
-        lines.append(f'• <a href="{html.escape(n["link"] or "")}">{html.escape(n["title"])}</a> ({n["source"]})')
-    lines += [
-        "",
-        "<i>Not a prediction. Based on field reports reports and trusted outlets. | این پیش‌بینی نیست.</i>",
-        "🆔 @urbantransitmesh",
+def build_message(level, ind, news, now, odds, trigger=None, max_news=8):
+    title = "QUIET LANTERN | THRESHOLD ALERT" if trigger else "QUIET LANTERN | DAILY SITUATION BRIEF"
+    lines = header(title, now) + ["Reporting window: previous 24 hours", ""]
+    if trigger:
+        lines += [f"<b>Trigger:</b> {e(trigger)}", ""]
+
+    # Summary
+    summary = (f"Ground activity {level.upper()}: {ind['kinetic24']} kinetic reports "
+               f"({ind['ratio']:.1f}x the 6-day mean), {ind['evac24']} evacuation notices, "
+               f"{ind['notam24']} airspace notices.")
+    lead = odds_inline(odds)
+    if lead:
+        summary += f" Market-implied probability of renewed hostilities: {lead}."
+    lines += ["<b>SUMMARY</b>", e(summary), ""]
+
+    # Probabilities
+    lines.append("<b>MARKET-IMPLIED PROBABILITY OF RENEWED HOSTILITIES</b>")
+    table = odds_table(odds)
+    if table:
+        lines += [table, f"<i>{e(ODDS_NOTE)} Date shown is contract resolution.</i>", ""]
+    else:
+        lines += [f"Unavailable this cycle ({e(odds.get('error', 'no data'))}).", ""]
+
+    # Indicators
+    rows = [
+        f"{'Activity level':<20}{level.upper()}",
+        f"{'Kinetic reports':<20}{ind['kinetic24']}  (6-day mean {ind['kinetic_base']:.0f}/day, {ind['ratio']:.1f}x)",
+        f"{'Evacuation notices':<20}{ind['evac24']}",
+        f"{'Airspace notices':<20}{ind['notam24']}",
+        f"{'Headline tone':<20}{ind['esc']} escalatory, {ind['deesc']} de-escalatory (of {ind['headlines']})",
     ]
+    lines += ["<b>GROUND INDICATORS</b>", "<pre>" + e("\n".join(rows)) + "</pre>", ""]
+
+    # Reporting
+    picks = [n for n in news if n["escalation"]][:6] + [n for n in news if not n["escalation"]][:2]
+    lines.append("<b>KEY REPORTING</b>")
+    if picks:
+        for i, n in enumerate(picks[:max_news], 1):
+            t = parse_ts(n.get("published_utc"))
+            when = t.astimezone(_T).strftime("%H:%M") if t else ""
+            lines.append(f'{i}. <a href="{e(n["link"] or "")}">{e(n["title"])}</a>  ({e(n["source"])}, {when} IRST)')
+    else:
+        lines.append("No Iran-related reporting in the window.")
+    lines.append("")
+
+    # Persian summary
+    lines.append("<b>خلاصه</b>")
+    lines.append(e(indicators_fa(level, ind)))
+    fa_odds = odds_inline_fa(odds)
+    if fa_odds:
+        lines.append(e(f"احتمال ازسرگیری درگیری بر اساس بازار: {fa_odds}."))
+        lines.append(f"<i>{e(ODDS_NOTE_FA)}</i>")
+    lines.append("")
+
+    lines.append("<i>Sources: field reports (largely unverified field reports); Al Jazeera, BBC, Reuters, AP, "
+                 "news outlet, DW; Polymarket. The activity level is a rule-based indicator, not a prediction.</i>")
+    lines += footer()
     msg = "\n".join(lines)
-    return msg[:4000]
+    if len(msg) > 4096 and max_news > 0:  # Telegram limit: drop headlines from the bottom
+        return build_message(level, ind, news, now, odds, trigger, max_news - 1)
+    return msg
 
 
 def tg_reason(e):
@@ -244,12 +280,12 @@ def main():
         print(f"field reports unavailable: {type(e).__name__}")
         last24, prior = {}, {}
     news = fetch_news(now)
-    level, pts, why = score(last24, prior, news)
+    level, pts, why, ind = score(last24, prior, news)
     odds = get_odds(now)
-    msg = build_message(level, why, news, now, odds)
+    msg = build_message(level, ind, news, now, odds)
 
     with open(OUT_JSON, "w", encoding="utf-8") as f:
-        json.dump({"level": level, "points": pts, "why": why, "reports_last24": last24,
+        json.dump({"level": level, "points": pts, "why": why, "indicators": ind, "reports_last24": last24,
                    "reports_prior6d": prior, "news": news, "odds": odds, "generated_utc": now.isoformat()}, f,
                   indent=2, ensure_ascii=False)
     with open(OUT_TXT, "w", encoding="utf-8") as f:
@@ -282,6 +318,11 @@ def main():
     elif DRY_RUN:
         print("Dry run: not posting")
     else:
+        if MODE == "check":
+            trig = (f"Market-implied 7-day probability of renewed hostilities at {wk}% "
+                    f"(+{wk - last_wk} points since last post)") if odds_jump else \
+                   f"Ground activity level rose from {last_level.upper()} to {level.upper()}"
+            msg = build_message(level, ind, news, now, odds, trigger=trig)
         post(msg)
         print("Posted to Telegram")
 

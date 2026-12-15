@@ -91,20 +91,20 @@ def generate_urban_mesh_map():
         meta = {"live": False}
     banner = None
     if not meta.get("live"):
-        banner = "No live data this run | داده زنده‌ای در این اجرا دریافت نشد"
+        banner = "No live data in this cycle | داده زنده‌ای در این دوره دریافت نشد"
     elif not zones:
         hrs = meta.get("lookback_hours", 24)
         banner = f"No alerts in the last {hrs}h | در {hrs} ساعت گذشته هشداری ثبت نشده"
     if banner:
         mesh_map.get_root().html.add_child(folium.Element(
             '<div style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);'
-            'z-index:9999;background:#333;color:#fff;padding:10px 20px;border-radius:6px;'
-            f'font-family:sans-serif;font-size:16px;">{banner}</div>'
+            'z-index:9999;background:rgba(17,20,24,.9);color:#e6e8eb;padding:8px 16px;border-radius:6px;'
+            f'border:1px solid #2a3038;font:13px system-ui,sans-serif;">{banner}</div>'
         ))
 
     mesh_map.get_root().html.add_child(folium.Element(
         '<div style="position:fixed;bottom:4px;right:8px;z-index:9999;font:11px sans-serif;'
-        'background:rgba(255,255,255,.8);padding:2px 6px;">Source: </div>'
+        'background:rgba(255,255,255,.8);padding:2px 6px;">Source: field reports () | Quiet Lantern</div>'
     ))
 
     output_filename = os.path.join(BASE_DIR, "mesh_map_base.html")

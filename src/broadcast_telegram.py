@@ -1,6 +1,58 @@
+"""Hourly map update: posts the PNG snapshot and the offline HTML map to Telegram."""
+import json
 import os
-import requests
 import sys
+
+import requests
+
+from fmt import fa_num
+from report_text import LEVEL_FA, e, footer, header, odds_inline, odds_inline_fa
+
+
+def _load(base_dir, name, default):
+    try:
+        with open(os.path.join(base_dir, "data", name), encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return default
+
+
+def map_caption(base_dir):
+    """Photo caption, kept under Telegram's 1024-character limit."""
+    meta = _load(base_dir, "scrape_meta.json", {})
+    zones = _load(base_dir, "active_zones.json", [])
+    brief = _load(base_dir, "brief.json", {})
+    fa_names = {z.get("zone_name"): z.get("zone_name_fa") for z in zones if z.get("zone_name_fa")}
+    by_layer = sorted((meta.get("by_layer") or {}).items(), key=lambda x: -x[1])
+    total = meta.get("count", len(zones))
+    hrs = meta.get("lookback_hours", 24)
+
+    lines = header("QUIET LANTERN | HOURLY MAP UPDATE") + [""]
+    lines.append(f"<b>Reports ({hrs}h):</b> {total}" + (
+        " | " + ", ".join(f"{e(k)} {v}" for k, v in by_layer[:5]) if by_layer else ""))
+    ind, level = brief.get("indicators"), brief.get("level")
+    if ind and level:
+        lines.append(f"<b>Ground activity:</b> {level.upper()} (kinetic reports {ind['kinetic24']}, "
+                     f"{ind['ratio']:.1f}x 6-day mean)")
+    odds = brief.get("odds") or {}
+    if odds_inline(odds):
+        lines.append(f"<b>Renewed hostilities, market-implied:</b> {e(odds_inline(odds))}")
+    lines.append("")
+    fa = [f"گزارش‌ها ({fa_num(hrs)} ساعت): {fa_num(total)}"]
+    if by_layer:
+        fa[0] += " | " + "، ".join(f"{fa_names.get(k, k)} {fa_num(v)}" for k, v in by_layer[:3])
+    if level:
+        fa.append(f"فعالیت میدانی: {LEVEL_FA.get(level, level)}")
+    if odds_inline_fa(odds):
+        fa.append(f"احتمال ازسرگیری درگیری (بازار): {odds_inline_fa(odds)}")
+    lines += [e(x) for x in fa] + [""]
+    lines.append("<i>field reports reports are largely unverified. Probabilities are market-implied, not forecasts.</i>")
+    lines += footer()
+    cap = "\n".join(lines)
+    while len(cap) > 1024 and len(lines) > 6:
+        lines.pop(-3)  # trim detail lines above the disclaimer/footer
+        cap = "\n".join(lines)
+    return cap
 
 def tg_reason(e):
     """Safe failure reason: HTTP status + Telegram's description. Never includes the URL/token."""
@@ -15,7 +67,6 @@ def tg_reason(e):
 
 
 def broadcast_to_telegram():
-    # In GitHub Actions, these will be pulled from environment variables (Secrets)
     BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
     CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 
@@ -32,13 +83,7 @@ def broadcast_to_telegram():
 
     # 1. Send the Snapshot Image
     print("Uploading visual snapshot to Telegram...")
-    
-    bilingual_image_caption = (
-        "🔴 وضعیت شبکه ترانزیت ملی | National Transit Mesh Status\n\n"
-        "نقشه تصویری با کیفیت بالا پیوست شده است. برای استفاده از نقشه تعاملی بدون نیاز به اینترنت، فایل HTML زیر را دانلود کنید.\n"
-        "High-res visual attached. For the interactive offline map, download the HTML document below.\n\n"
-        "🆔 @urbantransitmesh"
-    )
+    bilingual_image_caption = map_caption(base_dir)
 
     try:
         with open(image_path, 'rb') as photo:
@@ -46,7 +91,8 @@ def broadcast_to_telegram():
                 f"{base_url}/sendPhoto",
                 data={
                     "chat_id": CHAT_ID,
-                    "caption": bilingual_image_caption
+                    "caption": bilingual_image_caption,
+                    "parse_mode": "HTML",
                 },
                 files={"photo": photo},
                 timeout=30
@@ -61,13 +107,13 @@ def broadcast_to_telegram():
     # 2. Send the Offline HTML File
     print("Uploading offline HTML mesh...")
     
-    bilingual_doc_caption = (
-        "📥 نقشه آفلاین و تعاملی (بدون نیاز به اینترنت)\n"
-        "فایل را دانلود کرده و در هر مرورگری باز کنید.\n\n"
-        "📥 Interactive Offline Map (No Internet Required)\n"
-        "Download the file and open it in any browser.\n\n"
-        "🆔 @urbantransitmesh"
-    )
+    bilingual_doc_caption = "\n".join([
+        "<b>Offline interactive map (HTML)</b>",
+        "Open in any browser. Alert layers and details are embedded; base map tiles load when a connection is available.",
+        "",
+        "نقشه تعاملی آفلاین (HTML). در هر مرورگری باز کنید. لایه‌های هشدار در فایل ذخیره شده‌اند؛ نقشه پایه در صورت اتصال به اینترنت بارگذاری می‌شود.",
+        "",
+    ] + footer())
 
     try:
         with open(html_path, 'rb') as document:
@@ -75,7 +121,8 @@ def broadcast_to_telegram():
                 f"{base_url}/sendDocument",
                 data={
                     "chat_id": CHAT_ID,
-                    "caption": bilingual_doc_caption
+                    "caption": bilingual_doc_caption,
+                    "parse_mode": "HTML",
                 },
                 files={"document": document},
                 timeout=30
