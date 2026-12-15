@@ -92,6 +92,9 @@ jobs:
         continue-on-error: true
         env:
           BRIEF_MODE: page
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          # Skip the AI call on :47 page refreshes to stay within the free tier (50 requests/day)
+          AI_DIGEST: ${{ github.event.schedule == '47 * * * *' && 'false' || 'true' }}
         run: python src/news_brief.py
 
       - name: Build dashboard
