@@ -240,7 +240,7 @@ def run(update=False):
     now = datetime.now(timezone.utc)
     end = now.replace(minute=0, second=0, microsecond=0)
     days = _days(START, end.replace(hour=12) if end.hour >= 12 else end.replace(hour=12) - timedelta(days=1))
-    days.append(end)  # latest point: the current hour
+    days.append(now.replace(second=0, microsecond=0))  # latest point: now, using the latest traded prices
     prev = None
     if update:
         try:
