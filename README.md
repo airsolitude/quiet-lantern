@@ -66,7 +66,7 @@ All inputs are published with every brief and in `data/brief.json`.
 - English and Persian (RTL, Persian digits, Solar Hijri date); the date and clock follow the selected language.
 - Light, dark and system themes, chosen before first paint. Declares `color-scheme` and `darkreader-lock`, so Dark Reader defers to the native dark theme.
 - Navigation and controls use a translucent glass material (backdrop blur, saturation and specular edge light) in plain CSS, with a solid fallback where backdrop filters or transparency are unavailable or reduced.
-- System fonts: SF Pro and SF Arabic on Apple devices, Segoe UI or Roboto elsewhere.
+- Fonts: SF Pro and SF Arabic on Apple devices; elsewhere self-hosted Inter and Vazirmatn (SIL OFL), downloaded only when the system has no SF fonts.
 - Interactive map: self-hosted Leaflet with a canvas renderer, loaded only when the map approaches the viewport. Report filters apply to the map; selecting a report flies to it. The offline Folium map remains available as a download.
 - Privacy, disclaimer and license sections on the page. No cookies, analytics or tracking; language and theme are kept in local storage only.
 
