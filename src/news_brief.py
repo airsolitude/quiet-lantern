@@ -371,6 +371,11 @@ def main():
         print(f"Check mode: no alert (level {level}, last posted {last_level})")
     elif DRY_RUN:
         print("Dry run: not posting")
+        if ai.get("points"):
+            print("---- AI KEY DEVELOPMENTS (dry-run preview) ----")
+            for i, p in enumerate(ai["points"], 1):
+                print(f"{i}. {p['en']}  <- " + ", ".join(x["source"] for x in p["sources"]))
+                print(f"   FA: {p['fa']}")
     else:
         if MODE == "check":
             trig = (f"Market-implied 7-day probability of renewed hostilities at {wk}% "
