@@ -50,7 +50,9 @@ Rules:
   are unverified: write "OSINT accounts report ...". Wire reports may be stated plainly.
 - No predictions, no probabilities, no recommendations, no adjectives of alarm, no emoji.
 - Neutral, technical register. One sentence per point, at most 35 words.
-- Provide a faithful Persian translation of each point (formal Persian).
+- Provide a faithful Persian translation of each point in formal news Persian (BBC Persian style).
+  Standard renderings: Reuters = رویترز, AP = آسوشیتدپرس, naval blockade = محاصره دریایی,
+  militias = شبه‌نظامیان, regardless of = صرف‌نظر از, SNSC = شورای عالی امنیت ملی, IRGC = سپاه پاسداران.
 
 Return only JSON:
 {"points": [{"en": "...", "fa": "...", "cites": [1, 4], "topic": "military|diplomacy|nuclear|economic|other"}]}"""
@@ -84,6 +86,15 @@ def _parse(content):
     return json.loads(m.group(0))
 
 
+def _dedupe(srcs):
+    seen, out = set(), []
+    for x in srcs:
+        if x["source"] not in seen:
+            seen.add(x["source"])
+            out.append(x)
+    return out
+
+
 def _validate(data, items):
     out = []
     for p in (data.get("points") or [])[:6]:
@@ -92,11 +103,13 @@ def _validate(data, items):
         fa = EMOJI_RE.sub("", str(p.get("fa") or "")).strip()
         en = re.sub(r"\s*(\[\d+\])+\s*", " ", en).strip()  # citations are rendered from `cites`
         fa = re.sub(r"\s*(\[\d+\])+\s*", " ", fa).strip()
+        en = re.sub(r"\s+([.,;:])", r"\1", en)
+        fa = re.sub(r"\s+([.,;:،؛])", r"\1", fa)
         if not cites or len(en) < 15:
             continue  # uncited points are dropped
         out.append({"en": en, "fa": fa, "topic": p.get("topic") or "other",
-                    "sources": [{"n": c, "source": items[c - 1]["source"], "kind": items[c - 1]["kind"],
-                                 "link": items[c - 1]["link"]} for c in cites]})
+                    "sources": _dedupe([{"n": c, "source": items[c - 1]["source"], "kind": items[c - 1]["kind"],
+                                 "link": items[c - 1]["link"]} for c in cites])})
     return out
 
 
