@@ -43,13 +43,31 @@ def first_line(s):
     return (s or "").split("\n")[0].strip()
 
 
+def make_alerts(zones):
+    def num(v):
+        try:
+            return round(float(v), 5)
+        except (TypeError, ValueError):
+            return None
+
+    return [{
+        "k": i, "lat": num(z.get("lat")), "lon": num(z.get("lon")),
+        "r": int(z["danger_radius_m"]) if z.get("danger_radius_m") else 0, "danger": bool(z.get("is_danger")),
+        "type": z.get("zone_name") or "", "type_fa": z.get("zone_name_fa") or "",
+        "color": z.get("color") or "#8a8f98",
+        "place": ", ".join(x for x in (z.get("city"), z.get("province")) if x),
+        "en": first_line(z.get("description_en")), "fa": first_line(z.get("description_fa")),
+        "t": iso(z.get("created_at")), "verified": z.get("verified") == "verified",
+    } for i, z in enumerate(sorted(zones, key=lambda z: iso(z.get("created_at")), reverse=True)[:500])]
+
+
 def main():
     os.makedirs(os.path.join(PUB, "data"), exist_ok=True)
     zones = load("active_zones.json", [])
     meta = load("scrape_meta.json", {})
     brief = load("brief.json", {})
 
-    for name in ("active_zones.json", "scrape_meta.json", "brief.json"):
+    for name in ("active_zones.json", "scrape_meta.json", "brief.json", "odds_history.json"):
         src = os.path.join(DATA, name)
         if os.path.exists(src):
             shutil.copy(src, os.path.join(PUB, "data", name))
@@ -67,15 +85,7 @@ def main():
         except (TypeError, ValueError):
             return None
 
-    alerts = [{
-        "k": i, "lat": num(z.get("lat")), "lon": num(z.get("lon")),
-        "r": int(z["danger_radius_m"]) if z.get("danger_radius_m") else 0, "danger": bool(z.get("is_danger")),
-        "type": z.get("zone_name") or "", "type_fa": z.get("zone_name_fa") or "",
-        "color": z.get("color") or "#8a8f98",
-        "place": ", ".join(x for x in (z.get("city"), z.get("province")) if x),
-        "en": first_line(z.get("description_en")), "fa": first_line(z.get("description_fa")),
-        "t": iso(z.get("created_at")), "verified": z.get("verified") == "verified",
-    } for i, z in enumerate(sorted(zones, key=lambda z: iso(z.get("created_at")), reverse=True)[:500])]
+    alerts = make_alerts(zones)
 
     news = brief.get("news", [])
     picks = [n for n in news if n.get("escalation")][:8] + [n for n in news if not n.get("escalation")][:6]

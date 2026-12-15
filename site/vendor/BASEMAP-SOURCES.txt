@@ -1,0 +1,4 @@
+basemap.json (offline map base layer), clipped to 24-75E, 12-47N and simplified:
+- Countries, lakes, populated places: Natural Earth 1:50m / 1:10m, public domain. https://www.naturalearthdata.com/
+- Iran provinces (ADM1): geoBoundaries gbOpen IRN ADM1 (source: OpenStreetMap, Wambacher), ODbL 1.0. https://www.geoboundaries.org/
+  Map data (c) OpenStreetMap contributors. https://www.openstreetmap.org/copyright

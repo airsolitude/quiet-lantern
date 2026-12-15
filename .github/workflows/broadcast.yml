@@ -82,8 +82,8 @@ jobs:
       - name: Build base map
         run: python src/build_base_map.py
 
-      - name: Compile offline HTML map
-        run: python src/compile_offline.py
+      - name: Build offline HTML map (self-contained, renders without network)
+        run: python src/build_offline_map.py
 
       - name: Capture map snapshot
         run: python src/generate_snapshot.py
@@ -96,6 +96,11 @@ jobs:
           # Skip the AI call on :47 page refreshes to stay within the free tier (50 requests/day)
           AI_DIGEST: ${{ github.event.schedule == '47 * * * *' && 'false' || 'true' }}
         run: python src/news_brief.py
+
+      - name: Build odds history (Polymarket, daily since Dec 2025)
+        continue-on-error: true
+        timeout-minutes: 5
+        run: python src/odds_history.py --update
 
       - name: Build dashboard
         run: python src/build_site.py
