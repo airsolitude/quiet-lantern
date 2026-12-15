@@ -18,7 +18,7 @@ async def capture_map_snapshot():
     
     # Bilingual timestamp overlay
     st = stamp()
-    timestamp_text = (f"QUIET LANTERN<br>{st['greg']} | {st['jalali_num']} | "
+    timestamp_text = (f"Quiet Lantern<br>{st['greg']} | {st['jalali_num']} | "
                       f"{st['irst']} IRST / {st['utc']} UTC")
 
 

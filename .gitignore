@@ -23,3 +23,6 @@ ms-playwright/
 
 # Built Pages site
 public/
+
+# Dashboard template is source, not output
+!site/template.html
