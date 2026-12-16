@@ -1,9 +1,84 @@
-# Quiet Lantern
+<div align="center">
+
+# 🏮 Quiet Lantern · فانوس آرام
+
+**Calm, sourced updates on Iran, built for civilian safety.**
+**اخبار آرام و مستند درباره ایران، برای امنیت مردم.**
+
+[![Dashboard](https://img.shields.io/badge/Dashboard-open-2ea44f)](https://airsolitude.github.io/quiet-lantern/)
+[![Telegram](https://img.shields.io/badge/Telegram-join-26A5E4?logo=telegram&logoColor=white)](https://t.me/urbantransitmesh)
+[![Map update](https://github.com/airsolitude/quiet-lantern/actions/workflows/broadcast.yml/badge.svg)](https://github.com/airsolitude/quiet-lantern/actions/workflows/broadcast.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+![English | فارسی](https://img.shields.io/badge/lang-English%20%7C%20%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-orange)
+
+[English](#what-is-quiet-lantern) · [فارسی](#فانوس-آرام-چیست)
+
+</div>
+
+---
+
+## What is Quiet Lantern?
+
+A lantern you keep low in the dark: enough light to see the road, without drawing attention. That is the idea. When news about Iran is loud, scary and full of rumours, Quiet Lantern gives you a short, steady picture of what is actually being reported, so you and your family can make calmer decisions.
+
+**What it does**
+
+- 🗺️ **Live map** of reports across Iran: strikes, evacuation notices, checkpoints, airspace warnings and more, refreshed twice an hour.
+- 📊 **Risk at a glance**: a simple Low / Elevated / High / Severe level for ground activity, plus what prediction markets say about the chance of renewed fighting in the next 7 and 30 days.
+- ☀️ **One morning brief** on Telegram at 08:00 Tehran time, in English and Persian.
+- 🚨 **Alerts only when it matters**: a new evacuation notice, a sudden jump in attacks, or a sharp change in the odds. No noise in between.
+- 📴 **Works offline**: every post includes a map file that opens with no internet, even inside Telegram.
+- 🔒 **No tracking**: no cookies, no analytics, no accounts.
+
+**How to use it**
+
+1. Open the [dashboard](https://airsolitude.github.io/quiet-lantern/) (switch between English and فارسی at the top).
+2. Join the [Telegram channel](https://t.me/urbantransitmesh) for the daily brief and alerts.
+3. Save the offline map file from the latest post in case the internet goes down.
+
+> ⚠️ Reports come from public sources and are mostly unverified. This is a tool to stay aware, not an official warning system. Always follow local emergency guidance.
+
+---
+
+<div dir="rtl" align="right">
+
+## فانوس آرام چیست؟
+
+فانوسی که در تاریکی کم‌نور نگهش می‌داری: آن‌قدر روشن که راه را ببینی، بی‌آنکه توجه کسی را جلب کنی. ایده همین است. وقتی اخبار ایران پرسروصدا، ترسناک و پر از شایعه است، فانوس آرام تصویری کوتاه و آرام از آنچه واقعاً گزارش می‌شود به شما می‌دهد تا شما و خانواده‌تان بتوانید با آرامش بیشتری تصمیم بگیرید.
+
+**چه کار می‌کند**
+
+- 🗺️ **نقشه زنده** گزارش‌ها در سراسر ایران: حملات، هشدارهای تخلیه، ایست‌های بازرسی، هشدارهای حریم هوایی و موارد دیگر؛ هر ساعت دو بار به‌روز می‌شود.
+- 📊 **سطح خطر در یک نگاه**: سطح فعالیت میدانی (کم / افزایش‌یافته / زیاد / شدید) و احتمال از سرگیری درگیری در ۷ و ۳۰ روز آینده بر اساس بازارهای پیش‌بینی.
+- ☀️ **یک خلاصه صبحگاهی** در تلگرام ساعت ۸ صبح به وقت تهران، به فارسی و انگلیسی.
+- 🚨 **هشدار فقط وقتی لازم است**: هشدار تخلیه جدید، افزایش ناگهانی حملات، یا تغییر شدید احتمال‌ها. بدون پیام اضافه.
+- 📴 **کار بدون اینترنت**: هر پست یک فایل نقشه دارد که بدون اینترنت، حتی داخل تلگرام، باز می‌شود.
+- 🔒 **بدون ردیابی**: بدون کوکی، بدون آمارگیر، بدون نیاز به حساب کاربری.
+
+**نحوه استفاده**
+
+۱. [داشبورد](https://airsolitude.github.io/quiet-lantern/) را باز کنید (زبان را از بالای صفحه روی فارسی بگذارید).
+۲. برای خلاصه روزانه و هشدارها به [کانال تلگرام](https://t.me/urbantransitmesh) بپیوندید.
+۳. فایل نقشه آفلاین آخرین پست را ذخیره کنید تا اگر اینترنت قطع شد، در دسترس باشد.
+
+> ⚠️ گزارش‌ها از منابع عمومی می‌آیند و بیشترشان تأییدنشده‌اند. این ابزار برای آگاه ماندن است، نه یک سامانه هشدار رسمی. همیشه از دستورالعمل‌های امدادی محلی پیروی کنید.
+
+</div>
+
+---
+
+## Share it · به اشتراک بگذارید
+
+If this helps you, ⭐ star the repo and share the dashboard or the channel with family and friends inside Iran.
+اگر مفید بود، به مخزن ⭐ ستاره بدهید و داشبورد یا کانال را با خانواده و دوستانتان در ایران به اشتراک بگذارید.
+
+`#Iran` `#ایران` `#OSINT` `#CivilianSafety` `#امنیت` `#IranNews` `#اخبار_ایران`
+
+---
+
+## How it works (technical)
 
 Open-source situational awareness for Iran. The project aggregates geolocated civilian-safety reports, computes a rule-based ground activity indicator, and tracks market-implied probabilities of renewed hostilities. The web dashboard refreshes twice an hour. The Telegram channel gets one daily update at 08:00 Tehran and immediate alerts when something changes sharply.
-
-- Dashboard: https://airsolitude.github.io/quiet-lantern/ (English / Persian)
-- Telegram: [@urbantransitmesh](https://t.me/urbantransitmesh)
 
 ## Data sources
 
@@ -98,6 +173,10 @@ Actions > Hourly Map Update > Run workflow:
 - The odds history stitches many short contracts; contract wording changed over the year (strike, ceasefire continues, ceasefire broken), so the series is comparable in kind, not identical in definition.
 - Map marker sizes are drawn in screen pixels; danger radii, where the source gives one, are drawn in metres.
 - Statement and OSINT key points are extracted by rule, not read by an analyst; relevance filtering can miss items or keep marginal ones. X content is available only when its public embed is not rate-limited.
+
+## Contributing
+
+Issues and pull requests are welcome: new reliable sources, translation fixes, and map improvements especially. Please never post personal details or exact locations of people in issues.
 
 ## License
 Source code: [MIT](LICENSE). Data, text and map content remain the property of their sources and are subject to their terms. Map data © OpenStreetMap contributors (ODbL). Leaflet is BSD-2-Clause (`site/vendor/LEAFLET-LICENSE`).
