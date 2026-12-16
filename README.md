@@ -1,6 +1,6 @@
 # Quiet Lantern
 
-Open-source situational awareness for Iran. The project aggregates geolocated civilian-safety reports, computes a rule-based ground activity indicator, and tracks market-implied probabilities of renewed hostilities. Output is published hourly to a web dashboard and a Telegram channel.
+Open-source situational awareness for Iran. The project aggregates geolocated civilian-safety reports, computes a rule-based ground activity indicator, and tracks market-implied probabilities of renewed hostilities. The web dashboard refreshes twice an hour. The Telegram channel gets one daily update at 08:00 Tehran and immediate alerts when something changes sharply.
 
 - Dashboard: https://airsolitude.github.io/quiet-lantern/ (English / Persian)
 - Telegram: [@urbantransitmesh](https://t.me/urbantransitmesh)
@@ -24,7 +24,7 @@ Most field reports reports are unverified citizen and field submissions. Items f
 
 ## Outputs
 
-### Hourly map update (`.github/workflows/broadcast.yml`)
+### Map update (`.github/workflows/broadcast.yml`)
 1. `src/fetch_reports.py`: reports from the last 24 hours to `data/active_zones.json` and `data/scrape_meta.json`. Tunable with `MESH_LOOKBACK_HOURS` and `MESH_MAX_ITEMS`.
 2. `src/fetch_traffic.py`: optional air and maritime traffic layer from the feed's own feeds. Hidden by default and unclassified. Never blocks the run.
 3. `src/build_base_map.py`: Folium map on OpenStreetMap tiles, one toggleable layer per report type, bilingual popups, source-provided danger radii.
@@ -34,7 +34,7 @@ Most field reports reports are unverified citizen and field submissions. Items f
 7. `src/build_site.py`: builds the dashboard from `site/template.html`, deployed with `actions/deploy-pages`.
 8. `src/broadcast_telegram.py`: posts the snapshot and the offline map. The caption carries the date in both calendars, the Tehran and UTC time, report counts by type, the activity level and the probabilities.
 
-Schedule: full cycle at minute 17 of every hour (`mode=full`). A dashboard-only refresh runs at minute 47 (`mode=page`) and posts nothing. The dashboard shows the age of its data and flags it as delayed after 2 hours.
+Schedule: dashboard refresh at minute 17 (`mode=full`, with the AI digest) and minute 47 (`mode=page`, no AI call) of every hour; neither posts. The Telegram map post runs once a day at 04:32 UTC, 08:02 Tehran (`mode=post`), right after the daily brief. The dashboard shows the age of its data and flags it as delayed after 2 hours.
 
 ### Scheduler (`.github/workflows/scheduler.yml`, `src/scheduler.py`)
 
@@ -44,10 +44,14 @@ An alternative that needs no long-running job is an external cron service (for e
 
 ### Situation brief (`.github/workflows/news-brief.yml`)
 `src/news_brief.py` produces a structured brief: header with date (Gregorian and Solar Hijri) and time (IRST and UTC), summary, probability table, ground indicators, key reporting, statements and OSINT (balanced across official, OSINT and party media), and a Persian summary.
-- Daily brief: 08:00 Tehran.
-- Threshold checks: hourly 18:30 to 03:30 Tehran, every 2 hours otherwise. A threshold alert is posted only when:
-  - the activity level rises to High or Severe, or
-  - the 7-day probability reaches 50% or more and has risen by at least 15 points since the last post.
+- Daily brief: 08:00 Tehran (04:30 UTC; 06:30 Israel; 23:30 Washington in winter). It follows the US working day and evening statements and the Israeli evening security cabinet, and reaches readers in Iran in the morning.
+- Alert checks every 15 minutes. An alert is posted immediately only on a change since the previous check:
+  - the activity level rises to High or Severe,
+  - a new evacuation notice,
+  - 3 or more airspace notices over Iran in 24 hours, rising,
+  - a kinetic surge: at least 3 times the 6-day daily mean and 20 or more reports in 24 hours, newly reached,
+  - the 7-day market-implied probability rises 15 points or more since the last post, to 35% or more.
+- The same kind of alert repeats at most every 6 hours. Check runs call the AI digest only when they post.
 
 ## Methodology
 

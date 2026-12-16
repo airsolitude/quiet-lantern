@@ -1,15 +1,16 @@
 name: Hourly Map Update
 
 on:
-  # Timed by scheduler.yml (:17 full run, :47 page only). GitHub's own cron fired this
-  # workflow only every 6 to 10 hours, so it has no schedule of its own.
+  # Timed by scheduler.yml: page refresh twice an hour (:17 with the AI digest, :47 without) and
+  # one Telegram map post a day at 04:32 UTC (08:02 Tehran). GitHub's own cron fired this workflow
+  # only every 6 to 10 hours, so it has no schedule of its own.
   workflow_dispatch:
     inputs:
       mode:
-        description: 'full = page + Telegram post; page = page refresh only (no Telegram, no AI call)'
+        description: 'post = page + Telegram map post; full = page with AI digest, no post; page = page only, no AI call'
         type: choice
-        options: [full, page]
-        default: full
+        options: [post, full, page]
+        default: post
       dry_run:
         description: 'Build everything but skip the Telegram broadcast and Pages deploy'
         type: boolean
@@ -145,8 +146,8 @@ jobs:
           path: ./public
 
       - name: Post map update to Telegram
-        # Only broadcast real data: skip on dry runs, page-only refreshes, and when the scrape got nothing live
-        if: ${{ !inputs.dry_run && inputs.mode != 'page' && steps.scrape.outputs.live == 'true' }}
+        # Only the daily post mode broadcasts, and only real data: skip on dry runs and when the scrape got nothing live
+        if: ${{ !inputs.dry_run && inputs.mode == 'post' && steps.scrape.outputs.live == 'true' }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: "@urbantransitmesh"
