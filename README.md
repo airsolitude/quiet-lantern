@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src=".github/social-preview.png" alt="Quiet Lantern · فانوس آرام" width="100%">
+<img src=".github/social-preview.png" alt="Quiet Lantern · سوسو" width="100%">
 
-# 🏮 Quiet Lantern · فانوس آرام
+# Quiet Lantern · سوسو
 
 **Calm, sourced updates on Iran, built for civilian safety.**
 **اخبار آرام و مستند درباره ایران، برای امنیت مردم.**
@@ -13,7 +13,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![English | فارسی](https://img.shields.io/badge/lang-English%20%7C%20%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-orange)
 
-[English](#what-is-quiet-lantern) · [فارسی](#فانوس-آرام-چیست)
+[English](#what-is-quiet-lantern) · [فارسی](#سوسو-چیست)
 
 </div>
 
@@ -44,9 +44,9 @@ A lantern you keep low in the dark: enough light to see the road, without drawin
 
 <div dir="rtl" align="right">
 
-## فانوس آرام چیست؟
+## سوسو چیست؟
 
-فانوسی که در تاریکی کم‌نور نگهش می‌داری: آن‌قدر روشن که راه را ببینی، بی‌آنکه توجه کسی را جلب کنی. ایده همین است. وقتی اخبار ایران پرسروصدا، ترسناک و پر از شایعه است، فانوس آرام تصویری کوتاه و آرام از آنچه واقعاً گزارش می‌شود به شما می‌دهد تا شما و خانواده‌تان بتوانید با آرامش بیشتری تصمیم بگیرید.
+سوسو یعنی نور کوچکی که در تاریکی آرام و پیوسته روشن می‌ماند؛ آن‌قدر که راه را ببینی، بی‌آنکه توجه کسی را جلب کنی. در انگلیسی اسمش Quiet Lantern است، یعنی «فانوس آرام». وقتی اخبار ایران پرسروصدا، ترسناک و پر از شایعه است، سوسو تصویری کوتاه و آرام از آنچه واقعاً گزارش می‌شود به شما می‌دهد تا شما و خانواده‌تان با آرامش بیشتری تصمیم بگیرید.
 
 **چه کار می‌کند**
 

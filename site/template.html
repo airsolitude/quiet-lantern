@@ -288,7 +288,7 @@ h1.brand{margin:0;font-family:inherit;font-weight:600;font-size:15px}
 <body>
 <a class="skip" href="#main" data-i="skip"></a>
 <header class="top"><div class="wrap"><div class="bar glass">
-  <h1 class="brand">Quiet Lantern<small data-i="tagline"></small></h1>
+  <h1 class="brand"><span data-i="brand">Quiet Lantern</span><small data-i="tagline"></small></h1>
   <div class="clock">
     <span id="date" class="dim"></span>
     <span><span class="z" data-i="irst"></span><b id="ct"></b></span>
@@ -394,7 +394,7 @@ h1.brand{margin:0;font-family:inherit;font-weight:600;font-size:15px}
 const D = __DATA__;
 const REPO = "https://github.com/airsolitude/quiet-lantern";
 const T = {
- en:{tagline:"Iran situational awareness",irst:"IRST",more:"Show more ({n})",hint_touch:"Tap the map to pan and zoom",hint_mouse:"Click the map to zoom with the scroll wheel",live:"Live",stale:"Delayed",off:"No live feed",updated:"Data compiled",ago:"ago",
+ en:{brand:"Quiet Lantern",tagline:"Iran situational awareness",irst:"IRST",more:"Show more ({n})",hint_touch:"Tap the map to pan and zoom",hint_mouse:"Click the map to zoom with the scroll wheel",live:"Live",stale:"Delayed",off:"No live feed",updated:"Data compiled",ago:"ago",
   k_reports:"Reports",k_reports_s:"field reports, last {h} h",k_kin:"Kinetic reports",k_kin_s:"6-day mean {b}/day ({r}x)",
   k_evac:"Evacuation notices",k_notam:"Airspace notices",k_24:"Last 24 h",
   hist_h:"Market-implied odds over time",r30:"1M",r90:"3M",r180:"6M",rall:"1Y",reset:"Reset zoom",loading:"Loading…",nodata:"No comparable contract",hist_none:"History unavailable.",skip:"Skip to content",
@@ -428,7 +428,7 @@ const T = {
   lic:"<p>The source code is released under the <a href='"+REPO+"/blob/main/LICENSE' target='_blank' rel='noopener'>MIT License</a>.</p><p>Data and text remain the property of their respective sources: field reports reports, news organisations, official channels and OSINT accounts (quoted under their own terms), Polymarket market data, and map data © <a href='https://www.openstreetmap.org/copyright' target='_blank' rel='noopener'>OpenStreetMap contributors</a> (ODbL). Map rendering by Leaflet (BSD-2-Clause), charts by uPlot (MIT). The offline map uses Natural Earth (public domain) and geoBoundaries province outlines from OpenStreetMap (ODbL). Fonts: Inter and Vazirmatn (SIL OFL).</p>",
   foot:"Quiet Lantern · Updates on <a href='{tg}' target='_blank' rel='noopener'>Telegram {ch}</a> · <a href='"+REPO+"' target='_blank' rel='noopener'>Source code</a> · Raw data: <a href='data/active_zones.json'>reports</a>, <a href='data/brief.json'>brief</a> · <a href='#privacy' data-open='privacy'>Privacy</a>",
   lv:{Low:"Low",Elevated:"Elevated",High:"High",Severe:"Severe"},min:"min",h:"h",d:"d",now:"just now"},
- fa:{tagline:"پایش وضعیت ایران",irst:"به وقت تهران",more:"نمایش بیشتر ({n})",hint_touch:"برای جابه‌جایی و بزرگ‌نمایی، روی نقشه بزنید",hint_mouse:"برای بزرگ‌نمایی با چرخ ماوس، روی نقشه کلیک کنید",live:"زنده",stale:"با تأخیر",off:"بدون داده زنده",updated:"به‌روزرسانی داده",ago:"پیش",
+ fa:{brand:"سوسو",tagline:"پایش وضعیت ایران",irst:"به وقت تهران",more:"نمایش بیشتر ({n})",hint_touch:"برای جابه‌جایی و بزرگ‌نمایی، روی نقشه بزنید",hint_mouse:"برای بزرگ‌نمایی با چرخ ماوس، روی نقشه کلیک کنید",live:"زنده",stale:"با تأخیر",off:"بدون داده زنده",updated:"به‌روزرسانی داده",ago:"پیش",
   k_reports:"گزارش‌ها",k_reports_s:"گزارش‌های میدانی، {h} ساعت گذشته",k_kin:"گزارش‌های درگیری",k_kin_s:"میانگین ۶ روز: {b} در روز ({r} برابر)",
   k_evac:"هشدارهای تخلیه",k_notam:"اطلاعیه‌های حریم هوایی",k_24:"۲۴ ساعت گذشته",
   hist_h:"روند احتمال بر پایه بازار",r30:"۱ ماه",r90:"۳ ماه",r180:"۶ ماه",rall:"۱ سال",reset:"بازنشانی بزرگ‌نمایی",loading:"در حال بارگذاری…",nodata:"قرارداد قابل‌مقایسه‌ای نیست",hist_none:"تاریخچه در دسترس نیست.",skip:"رفتن به محتوا",
@@ -460,7 +460,7 @@ const T = {
   privacy:"<p>این صفحه هیچ کوکی‌ای ذخیره نمی‌کند، هیچ ابزار آمار یا ردیابی ندارد و فاقد حساب کاربری، فرم یا بخش نظرات است. این پروژه هیچ داده شخصی‌ای جمع‌آوری، ذخیره یا فروش نمی‌کند.</p><p>انتخاب زبان و پوسته فقط در حافظه محلی مرورگر شما نگه داشته می‌شود و از دستگاه شما خارج نمی‌شود.</p><p>این صفحه روی GitHub Pages میزبانی می‌شود. گیت‌هاب ممکن است نشانی IP و جزئیات درخواست شما را طبق <a href='https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement' target='_blank' rel='noopener'>بیانیه حریم خصوصی گیت‌هاب</a> ثبت کند.</p><p>کاشی‌های نقشه فقط هنگام نمایش نقشه از سرورهای بنیاد اوپن‌استریت‌مپ دریافت می‌شوند. در این حالت نشانی IP شما و محدوده نقشه دیده‌شده طبق <a href='https://osmfoundation.org/wiki/Privacy_Policy' target='_blank' rel='noopener'>سیاست حریم خصوصی</a> این بنیاد در اختیار آن قرار می‌گیرد.</p><p>پیوندهای منابع، سایت اصلی را باز می‌کنند که سیاست‌های خود را دارد. کانال تلگرام تابع قوانین تلگرام است؛ ربات پروژه فقط منتشر می‌کند و پیامی نمی‌خواند.</p><p>اگر در ایران هستید، دسترسی به سایت‌های خارجی ممکن است پایش شود. از ابزار عبور از فیلتر مطمئن استفاده کنید و صفحه را از حساب‌های مرتبط با هویت خود به اشتراک نگذارید.</p>",
   disc:"<p>اطلاعات به‌صورت خودکار از منابع عمومی گردآوری می‌شود و بیشتر آن تأییدنشده است. این اطلاعات «همان‌گونه که هست» و بدون هیچ تضمینی درباره درستی، کامل بودن یا به‌روز بودن ارائه می‌شود.</p><p>این صفحه خدمات اضطراری نیست و جایگزین دستورالعمل‌های رسمی پدافند غیرعامل نیست. برای تصمیم‌های مربوط به ایمنی شخصی فقط به آن تکیه نکنید.</p><p>احتمال‌های برآمده از بازار و شاخص فعالیت، سنجه‌هایی توصیفی‌اند، نه پیش‌بینی یا توصیه. بیانیه‌های دولت‌ها و رسانه‌های وابسته به‌عنوان ادعای گویندگان آن‌ها بازنشر می‌شوند. ذکر یک منبع به معنای تأیید آن نیست.</p>",
   lic:"<p>کد منبع با <a href='"+REPO+"/blob/main/LICENSE' target='_blank' rel='noopener'>مجوز MIT</a> منتشر شده است.</p><p>داده‌ها و متن‌ها متعلق به منابع خود هستند: گزارش‌های گزارش‌های میدانی، رسانه‌ها، کانال‌های رسمی و حساب‌های اوسینت (نقل‌شده طبق شرایط خودشان)، داده‌های بازار پلی‌مارکت، و داده نقشه © <a href='https://www.openstreetmap.org/copyright' target='_blank' rel='noopener'>مشارکت‌کنندگان اوپن‌استریت‌مپ</a> (ODbL). نمایش نقشه با Leaflet (BSD-2-Clause) و نمودارها با uPlot (MIT). نقشه آفلاین از Natural Earth (مالکیت عمومی) و مرز استان‌های geoBoundaries برگرفته از اوپن‌استریت‌مپ (ODbL) استفاده می‌کند. قلم‌ها: Inter و Vazirmatn (SIL OFL).</p>",
-  foot:"Quiet Lantern · کانال تلگرام <a href='{tg}' target='_blank' rel='noopener'>{ch}</a> · <a href='"+REPO+"' target='_blank' rel='noopener'>کد منبع</a> · داده خام: <a href='data/active_zones.json'>گزارش‌ها</a>، <a href='data/brief.json'>خلاصه</a> · <a href='#privacy' data-open='privacy'>حریم خصوصی</a>",
+  foot:"سوسو · کانال تلگرام <a href='{tg}' target='_blank' rel='noopener'>{ch}</a> · <a href='"+REPO+"' target='_blank' rel='noopener'>کد منبع</a> · داده خام: <a href='data/active_zones.json'>گزارش‌ها</a>، <a href='data/brief.json'>خلاصه</a> · <a href='#privacy' data-open='privacy'>حریم خصوصی</a>",
   lv:{Low:"پایین",Elevated:"افزایش‌یافته",High:"بالا",Severe:"بحرانی"},min:"دقیقه",h:"ساعت",d:"روز",now:"لحظاتی پیش"}
 };
 const PAIR_FA={"US–Iran":"آمریکا–ایران","Israel–Iran":"اسرائیل–ایران"};

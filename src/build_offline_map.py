@@ -126,7 +126,7 @@ const T={en:{sub:"Reports, last {h} h · "+D.stamp.en,tiles_on:"Street map",tile
   none:"No reports in the last {h} hours.",nolive:"No live data in this cycle.",src:"Source: field reports · Quiet Lantern",
   air:"Air traffic",ship:"Ship traffic",ver:"verified",offline:"Street map needs a connection; showing the built-in map."},
  fa:{sub:"گزارش‌های {h} ساعت گذشته · "+D.stamp.fa,tiles_on:"نقشه خیابان‌ها",tiles_off:"نقشه ساده",lang:"English",
-  none:"در {h} ساعت گذشته گزارشی ثبت نشده است.",nolive:"در این دوره داده زنده‌ای دریافت نشد.",src:"منبع: گزارش‌های میدانی · Quiet Lantern",
+  none:"در {h} ساعت گذشته گزارشی ثبت نشده است.",nolive:"در این دوره داده زنده‌ای دریافت نشد.",src:"منبع: گزارش‌های میدانی · سوسو",
   air:"ترافیک هوایی",ship:"ترافیک دریایی",ver:"تأییدشده",offline:"نقشه خیابان‌ها به اینترنت نیاز دارد؛ نقشه داخلی نمایش داده می‌شود."}};
 const t=(k)=>T[LANG][k].replace("{h}",LANG==="fa"?(+D.hours).toLocaleString("fa-IR"):D.hours);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
