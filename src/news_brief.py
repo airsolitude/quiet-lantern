@@ -6,8 +6,10 @@ trusted outlets are reporting escalation vs. de-escalation. Every input is shown
 in the post so readers can judge it themselves.
 
 BRIEF_MODE=daily  -> always post the full brief
-BRIEF_MODE=check  -> post only if the level rises to High/Severe, or the 1-week chance
-                     that fighting resumes (Polymarket) reaches 50%+ and is up 15+ points
+BRIEF_MODE=check  -> post an immediate alert only on a change since the last check: level rises to
+                     High/Severe, a new evacuation notice, 3+ airspace notices, a kinetic surge
+                     (3x the 6-day mean and 20+ reports), or market 7-day odds up 15+ points to 35%+.
+                     Each kind repeats at most every 6 hours. No AI call unless it posts.
 BRIEF_MODE=page   -> build brief.json for the web page only, never post
 DRY_RUN=true      -> build everything, post nothing
 """
@@ -331,7 +333,18 @@ def main():
     except Exception as ex:
         print(f"Statements unavailable: {type(ex).__name__}")
         statements, st_status = [], {}
-    ai = digest(news, statements)
+
+    try:
+        with open(STATE_PATH, encoding="utf-8") as f:
+            state = json.load(f)
+    except Exception:
+        state = {}
+    triggers = alert_triggers(level, ind, odds, state, now) if MODE == "check" else []
+    should_post = MODE == "daily" or bool(triggers)
+
+    # The AI digest runs only when its result is used (page build, daily brief, or an alert),
+    # so frequent checks stay within the free model quota
+    ai = digest(news, statements) if (MODE != "check" or should_post) else {"points": [], "error": "skipped on check"}
     msg = build_message(level, ind, news, now, odds, statements=statements, ai=ai, max_st=5 if ai.get("points") else 8)
 
     with open(OUT_JSON, "w", encoding="utf-8") as f:
@@ -355,49 +368,85 @@ def main():
     if MODE == "page":
         return
 
-    try:
-        with open(STATE_PATH, encoding="utf-8") as f:
-            state = json.load(f)
-    except Exception:
-        state = {}
-    last_level = state.get("last_level", "Low")
-
-    wk, last_wk = week_max(odds), state.get("last_week_pct", 0)
-    odds_jump = wk >= 50 and wk - last_wk >= 15
-    should_post = MODE == "daily" or odds_jump or (
-        LEVELS.index(level) >= LEVELS.index("High") and LEVELS.index(level) > LEVELS.index(last_level)
-    )
     if not should_post:
-        print(f"Check mode: no alert (level {level}, last posted {last_level})")
+        print(f"Check mode: no alert (level {level})")
     elif DRY_RUN:
-        print("Dry run: not posting")
+        print("Dry run: not posting" + (" | would alert: " + "; ".join(m for _, m in triggers) if triggers else ""))
         if ai.get("points"):
             print("---- AI KEY DEVELOPMENTS (dry-run preview) ----")
             for i, p in enumerate(ai["points"], 1):
                 print(f"{i}. {p['en']}  <- " + ", ".join(x["source"] for x in p["sources"]))
                 print(f"   FA: {p['fa']}")
     else:
-        if MODE == "check":
-            trig = (f"Market-implied 7-day probability of renewed hostilities at {wk}% "
-                    f"(+{wk - last_wk} points since last post)") if odds_jump else \
-                   f"Ground activity level rose from {last_level} to {level}"
-            msg = build_message(level, ind, news, now, odds, trigger=trig, statements=statements, ai=ai,
+        if triggers:
+            msg = build_message(level, ind, news, now, odds, trigger="; ".join(m for _, m in triggers), statements=statements, ai=ai,
                                 max_st=5 if ai.get("points") else 8)
         post(msg)
         print("Posted to Telegram")
 
-    # Remember the level so check-mode only alerts on a rise
-    if should_post and not DRY_RUN:
-        state["last_level"] = level
-        if odds.get("rows"):
-            state["last_week_pct"] = wk
-    elif MODE == "check" and LEVELS.index(level) < LEVELS.index(last_level):
-        state["last_level"] = level  # cooled down: allow a future rise to alert again
-    if MODE == "check" and odds.get("rows") and wk < last_wk:
-        state["last_week_pct"] = wk  # odds eased: allow a future jump to alert again
-    state["updated_utc"] = now.isoformat()
+    if not DRY_RUN:
+        remember(state, level, ind, odds, now, posted=should_post, alerted=triggers)
     with open(STATE_PATH, "w", encoding="utf-8") as f:
         json.dump(state, f)
+
+
+COOLDOWN_H = 6  # the same kind of alert is not repeated within this many hours
+
+
+def _cool(state, key, now):
+    t = (state.get("alerted") or {}).get(key)
+    if not t:
+        return True
+    try:
+        return now - datetime.fromisoformat(t) >= timedelta(hours=COOLDOWN_H)
+    except ValueError:
+        return True
+
+
+def alert_triggers(level, ind, odds, state, now):
+    """Immediate alerts between daily posts. Each needs a change since the last check, so a
+    standing condition does not post again. Keys missing from the state (first run) never alert."""
+    out = []
+    if "last_level" in state:
+        last = state["last_level"]
+        if LEVELS.index(level) >= LEVELS.index("High") and LEVELS.index(level) > LEVELS.index(last):
+            out.append(("level", f"Ground activity level rose from {last} to {level}"))
+    ev, last_ev = ind.get("evac24", 0), state.get("last_evac")
+    if last_ev is not None and ev > last_ev:
+        out.append(("evac", f"New evacuation notice ({ev} in the last 24 h)"))
+    nt, last_nt = ind.get("notam24", 0), state.get("last_notam")
+    if last_nt is not None and nt >= 3 and nt > last_nt:
+        out.append(("airspace", f"Airspace notices over Iran: {nt} in the last 24 h"))
+    k, base, ratio = ind.get("kinetic24", 0), ind.get("kinetic_base", 0), ind.get("ratio", 1)
+    surge = ratio >= 3 and k >= 20
+    if "last_kin_surge" in state and surge and not state["last_kin_surge"]:
+        out.append(("kinetic", f"Kinetic reports surged to {k} in 24 h (6-day mean {base:.0f}/day)"))
+    if odds.get("rows") and "last_week_pct" in state:
+        wk, last_wk = week_max(odds), state["last_week_pct"]
+        if wk - last_wk >= 15 and wk >= 35:
+            out.append(("odds", f"Market-implied 7-day probability of renewed hostilities at {wk}% "
+                                f"(+{wk - last_wk} points since the last post)"))
+    return [(key, msg) for key, msg in out if _cool(state, key, now)]
+
+
+def remember(state, level, ind, odds, now, posted, alerted):
+    if posted:
+        state["last_level"] = level
+        if odds.get("rows"):
+            state["last_week_pct"] = week_max(odds)
+        state["last_post_utc"] = now.isoformat()
+    else:
+        last = state.get("last_level")
+        if last is None or LEVELS.index(level) < LEVELS.index(last):
+            state["last_level"] = level  # cooled down: a future rise can alert again
+        if odds.get("rows") and ("last_week_pct" not in state or week_max(odds) < state["last_week_pct"]):
+            state["last_week_pct"] = week_max(odds)
+    for key, _ in alerted:
+        state.setdefault("alerted", {})[key] = now.isoformat()
+    state["last_evac"] = ind.get("evac24", 0)
+    state["last_notam"] = ind.get("notam24", 0)
+    state["last_kin_surge"] = bool(ind.get("ratio", 1) >= 3 and ind.get("kinetic24", 0) >= 20)
+    state["updated_utc"] = now.isoformat()
 
 
 if __name__ == "__main__":

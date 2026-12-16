@@ -1,12 +1,12 @@
 name: Situation Brief
 
 on:
-  # Timed by scheduler.yml: daily brief at 04:30 UTC (08:00 Tehran); escalation checks at :07,
-  # hourly 15:00-00:59 UTC (Israeli evening and Washington working day), every 2h otherwise.
+  # Timed by scheduler.yml: daily brief at 04:30 UTC (08:00 Tehran); alert checks every 15 minutes
+  # that post only on a sharp change (new evacuation notice, level rise, kinetic surge, odds jump).
   workflow_dispatch:
     inputs:
       mode:
-        description: 'daily = always post the brief, check = post only if the level jumps to High/Severe'
+        description: 'daily = always post the brief, check = post an alert only on a sharp change'
         type: choice
         options: [daily, check]
         default: daily

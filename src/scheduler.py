@@ -8,10 +8,14 @@ on scheduler.yml restarts the chain if it ever stops. Only one scheduler is acti
 run exits as soon as it sees a newer one.
 
 Schedule (UTC):
-  :17 every hour     Hourly Map Update, full run (page + Telegram)
-  :47 every hour     Hourly Map Update, page only (no Telegram, no AI call)
-  04:30 daily        Situation Brief, daily brief
-  :07                Situation Brief, escalation check: hourly 15:00-00:59, every 2h 02:00-14:00
+  :17 every hour     Hourly Map Update, page refresh with AI digest (no Telegram)
+  :47 every hour     Hourly Map Update, page refresh without AI call (no Telegram)
+  04:30 daily        Situation Brief, daily brief (Telegram)
+  04:32 daily        Hourly Map Update, daily map post (Telegram)
+  :07 :22 :37 :52    Situation Brief, alert check; posts only on a sharp change (see news_brief.py)
+
+04:30 UTC is 08:00 Tehran, 06:30 Israel, 23:30 Washington (EST): the post follows the US working
+day and evening statements and the Israeli evening security cabinet, and reaches Iran in the morning.
 
 Env: GH_TOKEN, REPO (owner/name), RUN_ID, REF (branch), DRY_RUN ("true" dispatches dry runs only),
      MINUTES (how long to run before handing over, default 340).
@@ -73,10 +77,11 @@ def events(after):
         t = base + timedelta(hours=h)
         out.append((t.replace(minute=17), "broadcast.yml", {"mode": "full"}))
         out.append((t.replace(minute=47), "broadcast.yml", {"mode": "page"}))
-        if t.hour >= 15 or t.hour == 0 or (2 <= t.hour <= 14 and t.hour % 2 == 0):
-            out.append((t.replace(minute=7), "news-brief.yml", {"mode": "check", "dry_run": False}))
+        for m in (7, 22, 37, 52):
+            out.append((t.replace(minute=m), "news-brief.yml", {"mode": "check", "dry_run": False}))
         if t.hour == 4:
             out.append((t.replace(minute=30), "news-brief.yml", {"mode": "daily", "dry_run": False}))
+            out.append((t.replace(minute=32), "broadcast.yml", {"mode": "post"}))
     return sorted(e for e in out if e[0] > after)
 
 
