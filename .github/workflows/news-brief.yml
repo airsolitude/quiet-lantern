@@ -1,15 +1,8 @@
 name: Situation Brief
 
 on:
-  schedule:
-    # Daily full brief at 08:00 Tehran (04:30 UTC; Iran has no DST)
-    - cron: '30 4 * * *'
-    # Hourly checks 18:30-03:30 Tehran (15-00 UTC): Israeli evening + Washington working day,
-    # when most US/Israeli decisions and announcements land
-    - cron: '7 15-23 * * *'
-    - cron: '7 0 * * *'
-    # Every 2h the rest of the day
-    - cron: '7 2-14/2 * * *'
+  # Timed by scheduler.yml: daily brief at 04:30 UTC (08:00 Tehran); escalation checks at :07,
+  # hourly 15:00-00:59 UTC (Israeli evening and Washington working day), every 2h otherwise.
   workflow_dispatch:
     inputs:
       mode:

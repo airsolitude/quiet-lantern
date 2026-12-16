@@ -61,6 +61,49 @@ def make_alerts(zones):
     } for i, z in enumerate(sorted(zones, key=lambda z: iso(z.get("created_at")), reverse=True)[:500])]
 
 
+def _pt(series, i):
+    try:
+        v = series[i]
+        return None if v is None else float(v)
+    except (IndexError, TypeError, ValueError):
+        return None
+
+
+def make_signals(brief, hist):
+    """Early-warning signals: each source compared with its own recent normal, with fixed, published thresholds.
+    States: ok, watch, alert. Trend: up, flat, down. No combined probability is produced."""
+    out = []
+    ser = (hist or {}).get("series") or {}
+    for pair, key in (("US–Iran", "odds_us"), ("Israel–Iran", "odds_il")):
+        s = (ser.get(pair) or {}).get("week") or []
+        now, d1, d7 = _pt(s, -1), _pt(s, -2), _pt(s, -8)
+        if now is None:
+            continue
+        ch7 = None if d7 is None else now - d7
+        ch1 = None if d1 is None else now - d1
+        state = "alert" if now >= 50 or (ch7 or 0) >= 15 else "watch" if now >= 25 or (ch7 or 0) >= 7 else "ok"
+        trend = "flat" if ch1 is None or abs(ch1) < 3 else ("up" if ch1 > 0 else "down")
+        out.append({"id": key, "pair": pair, "value": round(now), "ch1": None if ch1 is None else round(ch1),
+                    "ch7": None if ch7 is None else round(ch7), "state": state, "trend": trend})
+    ind = (brief or {}).get("indicators") or {}
+    if ind:
+        k24, base, ratio = ind.get("kinetic24", 0), ind.get("kinetic_base", 0), ind.get("ratio", 1)
+        state = "alert" if ratio >= 3 and k24 >= 10 else "watch" if ratio >= 1.5 and k24 >= 5 else "ok"
+        out.append({"id": "kinetic", "value": k24, "base": base, "ratio": ratio, "state": state,
+                    "trend": "up" if ratio >= 1.5 else "down" if ratio <= 0.67 else "flat"})
+        ev = ind.get("evac24", 0)
+        out.append({"id": "evac", "value": ev, "state": "alert" if ev else "ok", "trend": "up" if ev else "flat"})
+        nt = ind.get("notam24", 0)
+        out.append({"id": "airspace", "value": nt, "state": "alert" if nt >= 3 else "watch" if nt else "ok",
+                    "trend": "up" if nt else "flat"})
+        esc, de = ind.get("esc", 0), ind.get("deesc", 0)
+        calm = de >= 5 and de > esc / 2
+        out.append({"id": "tone", "value": esc, "deesc": de, "of": ind.get("headlines", 0),
+                    "state": "alert" if esc >= 15 and not calm else "watch" if esc >= 5 and not calm else "ok",
+                    "trend": "up" if esc > de else "down" if de > esc else "flat"})
+    return out
+
+
 def main():
     os.makedirs(os.path.join(PUB, "data"), exist_ok=True)
     zones = load("active_zones.json", [])
@@ -86,6 +129,7 @@ def main():
             return None
 
     alerts = make_alerts(zones)
+    signals = make_signals(brief, load("odds_history.json", {}))
 
     news = brief.get("news", [])
     picks = [n for n in news if n.get("escalation")][:8] + [n for n in news if not n.get("escalation")][:6]
@@ -109,6 +153,7 @@ def main():
         "odds": [dict(r, deadline_iso=deadline_iso(r.get("deadline"))) for r in (brief.get("odds") or {}).get("rows", [])],
         "odds_error": (brief.get("odds") or {}).get("error"),
         "alerts": alerts,
+        "signals": signals,
         "news": headlines,
         "statements": statements,
         "ai": (brief.get("ai") or {}).get("points") or [],
@@ -123,6 +168,9 @@ def main():
     shutil.copytree(os.path.join(SITE, "vendor"), os.path.join(PUB, "vendor"), dirs_exist_ok=True)
     with open(os.path.join(PUB, "index.html"), "w", encoding="utf-8") as f:
         f.write(page)
+    # Small file the open page polls to learn that newer data is published
+    with open(os.path.join(PUB, "data", "version.json"), "w", encoding="utf-8") as f:
+        json.dump({"generated": payload["generated"]}, f)
     print(f"Built public/index.html ({len(zones)} alerts, level {brief.get('level')}, {len(headlines)} headlines)")
 
 

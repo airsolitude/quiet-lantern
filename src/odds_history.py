@@ -116,9 +116,24 @@ def _match(m):
             return None
         d = _deadline(m, hit.group("d"))
         if vol >= MIN_VOLUME and d:
-            return {"pair": pair, "sense": sense, "deadline": d, "token": tok, "q": q_, "closed": bool(m.get("closed"))}
+            return {"pair": pair, "sense": sense, "deadline": d, "token": tok, "q": q_, "closed": bool(m.get("closed")),
+                    "now": None if m.get("closed") else _live_price(m)}
         return None
     return None
+
+
+def _live_price(m):
+    """Current Yes price: bid/ask midpoint when the spread is tight, else the last listed price."""
+    try:
+        bid, ask = float(m.get("bestBid")), float(m.get("bestAsk"))
+        if 0 < bid <= ask < 1 and ask - bid <= 0.1:
+            return (bid + ask) / 2
+    except (TypeError, ValueError):
+        pass
+    try:
+        return float(json.loads(m.get("outcomePrices") or "[]")[0])
+    except Exception:
+        return None
 
 
 def discover(statuses=("active", "closed")):
@@ -145,9 +160,10 @@ def discover(statuses=("active", "closed")):
     return out
 
 
-def history(token):
+def history(token, interval="max"):
+    """interval=max returns about two points a day; interval=1w returns minute-level points for the last week."""
     try:
-        res = _get(HIST, token_id=token, interval="max") or {}
+        res = _get(HIST, token_id=token, interval=interval) or {}
         return [(int(p["timestamp"]), float(p["price"])) for p in res.get("data") or []]
     except Exception:
         return []
@@ -207,18 +223,22 @@ def value_at(points, t, horizon_days):
     return None
 
 
-def build(markets, days, hist_by_token):
+def build(markets, days, hist_by_token, live_last=False):
+    """live_last: the last entry of days is now, so open contracts use their current price."""
     series = {}
     for pair in sorted({m["pair"] for m in markets}):
         ms = [m for m in markets if m["pair"] == pair]
         out = {h: [] for h in HORIZONS}
-        for day in days:
+        for di, day in enumerate(days):
             ts = int(day.timestamp())
             pts = []
             for m in ms:
                 if m["deadline"] <= day:
                     continue
-                price = _price_at(hist_by_token.get(m["token"], []), ts)
+                if live_last and di == len(days) - 1 and m.get("now") is not None:
+                    price = m["now"]
+                else:
+                    price = _price_at(hist_by_token.get(m["token"], []), ts)
                 if price is None:
                     continue
                 pts.append((m["deadline"], price if m["sense"] > 0 else 1 - price))
@@ -256,9 +276,13 @@ def run(update=False):
         markets = discover()
         keep, recent = [], days
     toks = sorted({m["token"] for m in markets})
+    # Recent days need minute-level prices: the coarse full history can be a day and a half behind
+    fine = sorted({m["token"] for m in markets if m["deadline"] > now - timedelta(days=4)})
     with ThreadPoolExecutor(8) as ex:
-        hist_by_token = dict(zip(toks, ex.map(history, toks)))
-    new = build(markets, recent, hist_by_token)
+        hist_by_token = dict(zip(toks, ex.map(history, toks))) if not keep else {}
+        for tok, h in zip(fine, ex.map(lambda t_: history(t_, "1w"), fine)):
+            hist_by_token[tok] = sorted(set(hist_by_token.get(tok, [])) | set(h))
+    new = build(markets, recent, hist_by_token, live_last=True)
     labels = keep + [d.strftime("%Y-%m-%dT%H:%MZ") if d is days[-1] else d.strftime("%Y-%m-%d") for d in recent]
     series = {}
     for pair in ("US–Iran", "Israel–Iran"):
