@@ -25,7 +25,7 @@ A lantern you keep low in the dark: enough light to see the road, without drawin
 
 **What it does**
 
-- 🗺️ **Live map** of reports across Iran: strikes, evacuation notices, checkpoints, airspace warnings and more, refreshed twice an hour.
+- 🗺️ **Live map** of reports across Iran: strikes, evacuation notices, checkpoints, airspace warnings and more, refreshed every hour.
 - 📊 **Risk at a glance**: a simple Low / Elevated / High / Severe level for ground activity, plus what prediction markets say about the chance of renewed fighting in the next 7 and 30 days.
 - ☀️ **One morning brief** on Telegram at 08:00 Tehran time, in English and Persian.
 - 🚨 **Alerts only when it matters**: a new evacuation notice, a sudden jump in attacks, or a sharp change in the odds. No noise in between.
@@ -50,7 +50,7 @@ A lantern you keep low in the dark: enough light to see the road, without drawin
 
 **چه کار می‌کند**
 
-- 🗺️ **نقشه زنده** گزارش‌ها در سراسر ایران: حملات، هشدارهای تخلیه، ایست‌های بازرسی، هشدارهای حریم هوایی و موارد دیگر؛ هر ساعت دو بار به‌روز می‌شود.
+- 🗺️ **نقشه زنده** گزارش‌ها در سراسر ایران: حملات، هشدارهای تخلیه، ایست‌های بازرسی، هشدارهای حریم هوایی و موارد دیگر؛ هر ساعت به‌روز می‌شود.
 - 📊 **سطح خطر در یک نگاه**: سطح فعالیت میدانی (کم / افزایش‌یافته / زیاد / شدید) و احتمال از سرگیری درگیری در ۷ و ۳۰ روز آینده بر اساس بازارهای پیش‌بینی.
 - ☀️ **یک خلاصه صبحگاهی** در تلگرام ساعت ۸ صبح به وقت تهران، به فارسی و انگلیسی.
 - 🚨 **هشدار فقط وقتی لازم است**: هشدار تخلیه جدید، افزایش ناگهانی حملات، یا تغییر شدید احتمال‌ها. بدون پیام اضافه.
@@ -80,7 +80,7 @@ If this helps you, ⭐ star the repo and share the dashboard or the channel with
 
 ## How it works (technical)
 
-Open-source situational awareness for Iran. The project aggregates geolocated civilian-safety reports, computes a rule-based ground activity indicator, and tracks market-implied probabilities of renewed hostilities. The web dashboard refreshes twice an hour. The Telegram channel gets one daily update at 08:00 Tehran and immediate alerts when something changes sharply.
+Open-source situational awareness for Iran. The project aggregates geolocated civilian-safety reports, computes a rule-based ground activity indicator, and tracks market-implied probabilities of renewed hostilities. The web dashboard refreshes every hour. The Telegram channel gets one daily update at 08:00 Tehran and immediate alerts when something changes sharply.
 
 ## Data sources
 
@@ -111,7 +111,7 @@ Most field reports reports are unverified citizen and field submissions. Items f
 7. `src/build_site.py`: builds the dashboard from `site/template.html`, deployed with `actions/deploy-pages`.
 8. `src/broadcast_telegram.py`: posts the snapshot and the offline map. The caption carries the date in both calendars, the Tehran and UTC time, report counts by type, the activity level and the probabilities.
 
-Schedule: dashboard refresh at minute 17 (`mode=full`, with the AI digest) and minute 47 (`mode=page`, no AI call) of every hour; neither posts. The Telegram map post runs once a day at 04:32 UTC, 08:02 Tehran (`mode=post`), right after the daily brief. The dashboard shows the age of its data and flags it as delayed after 2 hours.
+Schedule: dashboard refresh at minute 17 of every hour (`mode=full`, with the AI digest); it does not post. The Telegram map post runs once a day at 04:32 UTC, 08:02 Tehran (`mode=post`), right after the daily brief. The dashboard shows the age of its data and flags it as delayed after 2 hours.
 
 ### Scheduler (`.github/workflows/scheduler.yml`, `src/scheduler.py`)
 

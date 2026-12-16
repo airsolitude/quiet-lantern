@@ -9,7 +9,6 @@ run exits as soon as it sees a newer one.
 
 Schedule (UTC):
   :17 every hour     Hourly Map Update, page refresh with AI digest (no Telegram)
-  :47 every hour     Hourly Map Update, page refresh without AI call (no Telegram)
   04:30 daily        Situation Brief, daily brief (Telegram)
   04:32 daily        Hourly Map Update, daily map post (Telegram)
   :07 :22 :37 :52    Situation Brief, alert check; posts only on a sharp change (see news_brief.py)
@@ -76,7 +75,6 @@ def events(after):
     for h in range(0, 27):
         t = base + timedelta(hours=h)
         out.append((t.replace(minute=17), "broadcast.yml", {"mode": "full"}))
-        out.append((t.replace(minute=47), "broadcast.yml", {"mode": "page"}))
         for m in (7, 22, 37, 52):
             out.append((t.replace(minute=m), "news-brief.yml", {"mode": "check", "dry_run": False}))
         if t.hour == 4:
