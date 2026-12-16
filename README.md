@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src=".github/social-preview.png" alt="Quiet Lantern · فانوس آرام" width="100%">
+
 # 🏮 Quiet Lantern · فانوس آرام
 
 **Calm, sourced updates on Iran, built for civilian safety.**
