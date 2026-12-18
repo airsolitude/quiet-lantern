@@ -46,7 +46,7 @@ def map_caption(base_dir):
     if odds_inline_fa(odds):
         fa.append(f"احتمال ازسرگیری درگیری (بازار): {odds_inline_fa(odds)}")
     lines += [e(x) for x in fa] + [""]
-    lines.append("<i>field reports reports are largely unverified. Probabilities are market-implied, not forecasts.</i>")
+    lines.append("<i>Field and citizen reports are largely unverified. Probabilities are market-implied, not forecasts.</i>")
     lines += footer()
     cap = "\n".join(lines)
     while len(cap) > 1024 and len(lines) > 6:

@@ -1,7 +1,7 @@
 """Daily situation brief and threshold alerts, posted to Telegram.
 
 Escalation level is NOT a prediction. It is a transparent score comparing the
-last 24h of field reports reports with the previous 6-day average, plus how often
+last 24h of location reports with the previous 6-day average, plus how often
 trusted outlets are reporting escalation vs. de-escalation. Every input is shown
 in the post so readers can judge it themselves.
 
@@ -49,7 +49,6 @@ FEEDS = [
     ("BBC News", "https://feeds.bbci.co.uk/news/world/middle_east/rss.xml", False),
     ("Reuters", "https://news.google.com/rss/search?q=Iran+site:reuters.com&hl=en-US&gl=US&ceid=US:en", False),
     ("AP", "https://news.google.com/rss/search?q=Iran+site:apnews.com&hl=en-US&gl=US&ceid=US:en", False),
-    ("news outlet", "", True),
     ("DW", "https://rss.dw.com/rdf/rss-en-world", False),
 ]
 
@@ -63,9 +62,7 @@ ESCALATION = re.compile(
 )
 DEESCALATION = re.compile(r"\b(ceasefire|truce|talks|negotiat\w+|de-?escalat\w+|diplomac\w+|agreement)\b|آتش.?بس|مذاکره|توافق", re.I)
 
-FEED_API = ""
-FEED_HEADERS = {"User-Agent": UA, "Origin": "", "Referer": ""}
-KINETIC = {"targets", "newTargets", "strikePoint", "FieldReport", "MaritimeEvents"}
+from feed import API as FEED_API, HEADERS as FEED_HEADERS, LAYERS as FEED_LAYERS, KINETIC
 LEVELS = ["Low", "Elevated", "High", "Severe"]
 LEVELS_FA = {"Low": "پایین", "Elevated": "افزایش‌یافته", "High": "بالا", "Severe": "بحرانی"}
 
@@ -77,9 +74,11 @@ def _ts(v):
         return None
 
 
-# ---------- field reports activity ----------
+# ---------- Report activity ----------
 def report_counts(now):
     s = requests.Session()
+    if not FEED_API:
+        raise RuntimeError("feed not configured")
     s.headers.update(FEED_HEADERS)
     layers = {l["id"]: l["key"] for l in s.get(f"{FEED_API}/layers", timeout=20).json().get("data", [])}
     start = now - timedelta(days=7)
@@ -99,6 +98,8 @@ def report_counts(now):
                 done = True
                 break
             key = layers.get(it.get("layerId"), "other")
+            if key not in FEED_LAYERS:
+                continue
             bucket = last24 if t >= now - timedelta(hours=24) else prior
             bucket[key] = bucket.get(key, 0) + 1
         if done or not batch or not page.get("hasMore") or not page.get("nextCursor"):
@@ -271,8 +272,8 @@ def build_message(level, ind, news, now, odds, trigger=None, max_news=8, stateme
                        f"{fa_num(c['state_media'])} رسانه وابسته به طرفین). ادعاها تأییدنشده‌اند."))
     lines.append("")
 
-    lines.append("<i>Sources: field reports (largely unverified field reports); Al Jazeera, BBC, Reuters, AP, "
-                 "news outlet, DW; official channels (US, Russia, UK, UN, IAEA); Iranian and Israeli party "
+    lines.append("<i>Sources: location reports from citizens and field sources (largely unverified); Al Jazeera, BBC, Reuters, AP, "
+                 "DW; official channels (US, Russia, UK, UN, IAEA); Iranian and Israeli party "
                  "media; OSINT accounts (CTP-ISW, ISW, Bellingcat, GeoConfirmed, OSINTdefender and others); "
                  "Polymarket. The activity level is a rule-based indicator, not a prediction.</i>")
     lines += footer()
@@ -323,7 +324,7 @@ def main():
     try:
         last24, prior = report_counts(now)
     except Exception as e:
-        print(f"field reports unavailable: {type(e).__name__}")
+        print(f"Report feed unavailable: {type(e).__name__}")
         last24, prior = {}, {}
     news = fetch_news(now)
     level, pts, why, ind = score(last24, prior, news)

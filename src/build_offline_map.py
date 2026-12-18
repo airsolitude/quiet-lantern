@@ -2,7 +2,7 @@
 
 Everything the map needs is inside the one file: Leaflet, its styles, a vector base map
 (country borders, Iran's provinces, lakes and major cities from Natural Earth and
-geoBoundaries), the reports and the optional traffic layer. It renders with no network,
+geoBoundaries), and the reports. It renders with no network,
 which matters because Telegram's in-app viewer and file:// pages cannot load
 OpenStreetMap tiles (the tile servers require a referring site).
 When a connection is available, a detailed street layer can be switched on.
@@ -54,16 +54,12 @@ def load(name, default):
 def main():
     zones = load("active_zones.json", [])
     meta = load("scrape_meta.json", {})
-    traffic = load("traffic.json", {})
     base = json.loads(read("basemap.json"))
     for p in base["places"]:
         p[3] = p[3] or CITY_FA.get(p[2], "")
     data = {
         "alerts": make_alerts(zones),
-        "traffic": {k: [[t["lat"], t["lon"], html.escape(" · ".join(
-            b for b in (t.get("label"), t.get("type"), t.get("route"),
-                        f"{t['altitude_ft']} ft" if t.get("altitude_ft") is not None else None) if b))]
-            for t in (traffic.get(k) or []) if t.get("lat") is not None] for k in ("aircraft", "ships")},
+        "traffic": {},
         "live": bool(meta.get("live")), "hours": meta.get("lookback_hours", 24),
         "stamp": {"en": (lambda x: f"{x['greg']}, {x['irst']} IRST")(stamp()),
                   "fa": (lambda x: f"{x['jalali']}، {x['time_line_fa']}")(stamp())},
@@ -123,10 +119,10 @@ html[lang=fa] body{font-family:-apple-system,BlinkMacSystemFont,"SF Arabic",Vazi
 const B=__BASEMAP__, D=__DATA__;
 let LANG=/^fa/.test(navigator.language||"")?"fa":"en";
 const T={en:{sub:"Reports, last {h} h · "+D.stamp.en,tiles_on:"Street map",tiles_off:"Simple map",lang:"فارسی",
-  none:"No reports in the last {h} hours.",nolive:"No live data in this cycle.",src:"Source: field reports · Quiet Lantern",
+  none:"No reports in the last {h} hours.",nolive:"No live data in this cycle.",src:"Quiet Lantern",
   air:"Air traffic",ship:"Ship traffic",ver:"verified",offline:"Street map needs a connection; showing the built-in map."},
  fa:{sub:"گزارش‌های {h} ساعت گذشته · "+D.stamp.fa,tiles_on:"نقشه خیابان‌ها",tiles_off:"نقشه ساده",lang:"English",
-  none:"در {h} ساعت گذشته گزارشی ثبت نشده است.",nolive:"در این دوره داده زنده‌ای دریافت نشد.",src:"منبع: گزارش‌های میدانی · سوسو",
+  none:"در {h} ساعت گذشته گزارشی ثبت نشده است.",nolive:"در این دوره داده زنده‌ای دریافت نشد.",src:"سوسو",
   air:"ترافیک هوایی",ship:"ترافیک دریایی",ver:"تأییدشده",offline:"نقشه خیابان‌ها به اینترنت نیاز دارد؛ نقشه داخلی نمایش داده می‌شود."}};
 const t=(k)=>T[LANG][k].replace("{h}",LANG==="fa"?(+D.hours).toLocaleString("fa-IR"):D.hours);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));

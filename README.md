@@ -19,7 +19,7 @@ The name comes from a lantern you keep low in the dark: enough light to see the 
 
 | | |
 |---|---|
-| **Live map** | Reports from the last 24 hours, such as strikes, evacuation notices, checkpoints and airspace warnings, placed on a map of Iran. Updated every hour. |
+| **Live map** | Reports from the last 24 hours, such as strikes, explosions, evacuation notices and airspace warnings, placed on a map of Iran. Updated every hour. |
 | **Risk level** | One word that sums up ground activity today: Low, Elevated, High or Severe. |
 | **Chance of renewed fighting** | What betting markets currently estimate for the next 7 and 30 days. This is the market's guess, not ours. |
 | **Morning brief** | One short summary on Telegram every day at 08:00 Tehran time, in Persian and English. |
@@ -46,7 +46,7 @@ The level is calculated from the number and type of reports compared with the pr
 ## Common questions
 
 **Where does the information come from?**
-Mainly from field reports, a public service that collects location-based reports from citizens and field sources. News outlets, official statements and well-known open-source researchers are added for context.
+Mainly from location-based reports by citizens and field sources. Reports that mention military or security sites, checkpoints, gatherings or troop movements are left out on purpose. News outlets, official statements and well-known open-source researchers are added for context.
 
 **Is it verified?**
 Mostly no. Most reports are submitted by people on the ground and have not been independently confirmed. Treat the map as a sign of where to pay attention, not as proof.
@@ -74,7 +74,7 @@ No. Always follow instructions from local emergency services first.
 
 | | |
 |---|---|
-| **نقشه زنده** | گزارش‌های ۲۴ ساعت گذشته، مثل حمله، هشدار تخلیه، ایست بازرسی و هشدار حریم هوایی، روی نقشه ایران. هر ساعت به‌روز می‌شود. |
+| **نقشه زنده** | گزارش‌های ۲۴ ساعت گذشته، مثل حمله، صدای انفجار، هشدار تخلیه و هشدار حریم هوایی، روی نقشه ایران. هر ساعت به‌روز می‌شود. |
 | **سطح خطر** | یک کلمه که وضعیت امروز را خلاصه می‌کند: کم، افزایش‌یافته، زیاد یا شدید. |
 | **احتمال از سرگیری درگیری** | برآورد بازارهای پیش‌بینی برای ۷ و ۳۰ روز آینده. این حدس بازار است، نه نظر ما. |
 | **خلاصه صبحگاهی** | هر روز ساعت ۸ صبح به وقت تهران، یک خلاصه کوتاه به فارسی و انگلیسی در تلگرام. |
@@ -101,7 +101,7 @@ No. Always follow instructions from local emergency services first.
 ### پرسش‌های رایج
 
 **اطلاعات از کجا می‌آید؟**
-بیشتر از «گزارش‌های میدانی»، سرویسی عمومی که گزارش‌های مکان‌دار مردم و منابع میدانی را جمع می‌کند. برای روشن‌تر شدن تصویر، خبرگزاری‌ها، بیانیه‌های رسمی و پژوهشگران شناخته‌شده منابع باز هم اضافه می‌شوند.
+بیشتر از گزارش‌های مکان‌دار مردم و منابع میدانی. گزارش‌هایی که به مکان‌ها یا نیروهای نظامی و امنیتی، ایست‌ها، تجمع‌ها یا جابه‌جایی نیروها اشاره دارند، عمداً نمایش داده نمی‌شوند. برای روشن‌تر شدن تصویر، خبرگزاری‌ها، بیانیه‌های رسمی و پژوهشگران شناخته‌شده منابع باز هم اضافه می‌شوند.
 
 **آیا تأیید شده است؟**
 بیشترش نه. بیشتر گزارش‌ها را مردم حاضر در محل ثبت کرده‌اند و به‌طور مستقل تأیید نشده‌اند. نقشه را نشانه‌ای برای توجه بیشتر بدانید، نه مدرک.

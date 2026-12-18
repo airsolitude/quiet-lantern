@@ -10,8 +10,8 @@ Open-source situational awareness for Iran. The project aggregates geolocated ci
 
 | Source | Content | Access |
 |---|---|---|
-| field reports | Geolocated reports: evacuation notices, attacks, strikes, field and citizen reports, checkpoints, force gatherings, protests, maritime events, airspace notices, earthquakes | Public API (``) |
-| News outlets | Iran-related headlines from Al Jazeera, BBC News, BBC Persian, Reuters, AP, news outlet, DW | RSS (Reuters and AP via Google News) |
+| Location reports | Geolocated civilian-safety reports: evacuation notices, attacks, strikes, field and citizen reports, airspace notices, earthquakes | API whose address is kept in the repository secrets `FEED_API` and `FEED_ORIGIN` |
+| News outlets | Iran-related headlines from Al Jazeera, BBC News, BBC Persian, Reuters, AP, DW | RSS (Reuters and AP via Google News) |
 | Official channels | Statements by governments, leaders and international bodies: White House, Donald J. Trump on Truth Social (via the trumpstruth.org archive), US Department of War, Kremlin, UK Government, UN Press, UN News, IAEA | RSS / Atom |
 | Party media | Positions of parties to the conflict: IRNA, Press TV, Fars News (IRGC-affiliated), Israel Defense Forces | RSS, Telegram public preview |
 | OSINT and analysis | CTP-ISW Iran Update, ISW, Bellingcat, Eliot Higgins, Christiaan Triebert, Aric Toler, GeoConfirmed, Amwaj.media, OSINTdefender; on X (best-effort): OSINTdefender, Aurora Intel, Faytuks News, GeoConfirmed | Bluesky public API, Telegram public preview, X public embed timeline |
@@ -21,18 +21,17 @@ Statements and OSINT posts are collected by `src/statements.py` with no account 
 
 Optional AI-assisted key developments (`src/ai_digest.py`): when the repository secret `OPENROUTER_API_KEY` is set, the collected items are sent as a numbered list to a model on OpenRouter, which returns 3 to 6 key developments in English and Persian. Every point must cite item numbers; uncited points are discarded, and each point links to its cited sources. The prompt forbids added facts, predictions and probabilities, and requires attribution of party and official claims. Model chain: `z-ai/glm-5.3:free`, `google/gemma-4-31b-it:free`, then `deepseek/deepseek-v4.1-flash` (paid, about $0.05 / $0.48 per million input / output tokens). Override with `OPENROUTER_MODELS`. Page-only refreshes skip the call to stay within the free tier (50 requests per day without purchased credits). Without a key, or if every model fails, the brief uses the rule-based key points only.
 
-Most field reports reports are unverified citizen and field submissions. Items flagged as verified are verified by the source, not by this project. If the API is unavailable, the cycle is marked `live=false` and nothing is published; no data is synthesised.
+Safety filter (`src/feed.py`): only the categories above are republished, and any report whose text mentions military or security forces, bases, checkpoints, gatherings, protests, arrests, launches, air defence or naval activity is dropped before it reaches the map, the dashboard or Telegram. Most reports are unverified citizen and field submissions. Items flagged as verified are verified by the source, not by this project. If the API is unavailable, the cycle is marked `live=false` and nothing is published; no data is synthesised.
 
 ## Outputs
 
 ### Map update (`.github/workflows/broadcast.yml`)
 1. `src/fetch_reports.py`: reports from the last 24 hours to `data/active_zones.json` and `data/scrape_meta.json`. Tunable with `MESH_LOOKBACK_HOURS` and `MESH_MAX_ITEMS`.
-2. `src/fetch_traffic.py`: optional air and maritime traffic layer from the feed's own feeds. Hidden by default and unclassified. Never blocks the run.
-3. `src/build_base_map.py`: Folium map on OpenStreetMap tiles, one toggleable layer per report type, bilingual popups, source-provided danger radii.
-4. `src/build_offline_map.py`: builds `mesh_map_offline.html`, a single self-contained file with Leaflet, a vector base map (Natural Earth borders and cities, geoBoundaries provinces) and the reports. It renders with no network, including in Telegram's file viewer.
-5. `src/generate_snapshot.py`: PNG snapshot with a Gregorian / Solar Hijri timestamp.
-6. `src/news_brief.py` (page mode): refreshes indicators and probabilities for the dashboard. Posts nothing.
-7. `src/build_site.py`: builds the dashboard from `site/template.html`, deployed with `actions/deploy-pages`.
+2. `src/build_base_map.py`: Folium map on OpenStreetMap tiles, one toggleable layer per report type, bilingual popups, source-provided danger radii.
+3. `src/build_offline_map.py`: builds `mesh_map_offline.html`, a single self-contained file with Leaflet, a vector base map (Natural Earth borders and cities, geoBoundaries provinces) and the reports. It renders with no network, including in Telegram's file viewer.
+4. `src/generate_snapshot.py`: PNG snapshot with a Gregorian / Solar Hijri timestamp.
+5. `src/news_brief.py` (page mode): refreshes indicators and probabilities for the dashboard. Posts nothing.
+6. `src/build_site.py`: builds the dashboard from `site/template.html`, deployed with `actions/deploy-pages`.
 8. `src/broadcast_telegram.py`: posts the snapshot and the offline map. The caption carries the date in both calendars, the Tehran and UTC time, report counts by type, the activity level and the probabilities.
 
 Schedule: dashboard refresh at minute 17 of every hour (`mode=full`, with the AI digest); it does not post. The Telegram map post runs once a day at 04:32 UTC, 08:02 Tehran (`mode=post`), right after the daily brief. The dashboard shows the age of its data and flags it as delayed after 2 hours.
@@ -58,7 +57,7 @@ An alternative that needs no long-running job is an external cron service (for e
 
 ### Ground activity indicator
 A rule-based, descriptive score. It is not a forecast.
-- Kinetic reports (attack, strike, field, maritime) in the last 24 hours against the daily mean of the previous 6 days: +1 at 1.5x, +2 at 3x.
+- Kinetic reports (attack, strike, field) in the last 24 hours against the daily mean of the previous 6 days: +1 at 1.5x, +2 at 3x.
 - Evacuation notices in the window: +2.
 - Airspace notices in the window: +1.
 - Escalatory headlines: +1 at 5 or more, +2 at 15 or more. -1 when de-escalatory headlines are 5 or more and exceed half the escalatory count.

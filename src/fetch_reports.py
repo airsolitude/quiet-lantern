@@ -1,4 +1,4 @@
-"""Fetch recent civilian-safety alerts from the feed's public API.
+"""Fetch recent civilian-safety reports from the location-report feed (see src/feed.py).
 
 Writes data/active_zones.json (one entry per alert) and data/scrape_meta.json,
 and reports live=true/false to the GitHub Actions step output.
@@ -11,34 +11,12 @@ from datetime import datetime, timedelta, timezone
 
 import requests
 
-API = ""
-SOURCE_SITE = ""
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-    "Origin": "",
-    "Referer": "",
-    "Accept": "application/json",
-}
+from feed import API, HEADERS, LAYERS, configured, is_sensitive
 
 LOOKBACK_HOURS = int(os.getenv("MESH_LOOKBACK_HOURS", "24"))
 MAX_ITEMS = int(os.getenv("MESH_MAX_ITEMS", "400"))
 
-# Alert layers we republish (layer key -> map colour). Static reference layers
-# (bases, hospitals, etc.) and the live air/marine traffic feeds are left out.
-ALERT_LAYERS = {
-    "evacArea": "#d50000",         # Evacuation Warning
-    "targets": "#b71c1c",          # Confirmed Attacks
-    "newTargets": "#b71c1c",       # Confirmed Attacks
-    "strikePoint": "#e65100",      # Strikes
-    "FieldReport": "#ff9100",      # Field Report
-    "citizenReport": "#ffab00",    # Citizen Report
-    "Checkpoint": "#6a1b9a",       # Checkpoint
-    "regimeGathering": "#4a148c",  # Regime Forces Gathering
-    "protestPoint": "#1565c0",     # Protests
-    "MaritimeEvents": "#00838f",   # Maritime Events
-    "notam": "#455a64",            # Airspace notices
-    "earthquake": "#5d4037",       # Earthquakes
-}
+ALERT_LAYERS = LAYERS
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(BASE_DIR, "data")
@@ -124,6 +102,12 @@ def load_detail(item):
 def to_zone(detail, layer):
     if not detail or detail.get("status") not in (None, "active"):
         return None
+    try:
+        info0 = json.loads(detail.get("info") or "{}")
+    except ValueError:
+        info0 = {}
+    if is_sensitive(info0.get("description"), info0.get("description:en"), detail.get("title"), detail.get("name")):
+        return None
     pt = _point(detail.get("coordinates"))
     if not pt:
         return None
@@ -150,7 +134,6 @@ def to_zone(detail, layer):
         "color": ALERT_LAYERS.get(layer.get("key"), "red"),
         "radius_km": round(danger_m / 1000, 2) if danger_m else 5,
         "severity_index": 5 if detail.get("isDanger") else 3,
-        "source_id": detail.get("publicId"),
     }
 
 
@@ -169,7 +152,6 @@ def write_outputs(zones, live, note):
             "lookback_hours": LOOKBACK_HOURS,
             "note": note,
             "scraped_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-            "source": SOURCE_SITE,
         }, f, indent=2, ensure_ascii=False)
     gh_out = os.getenv("GITHUB_OUTPUT")
     if gh_out:
@@ -182,6 +164,9 @@ def write_outputs(zones, live, note):
 
 
 def main():
+    if not configured():
+        write_outputs([], False, "feed not configured")
+        return
     since = datetime.now(timezone.utc) - timedelta(hours=LOOKBACK_HOURS)
     try:
         layers = load_layers()

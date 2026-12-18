@@ -58,28 +58,6 @@ def generate_urban_mesh_map():
             popup=_popup(zone),
         ).add_to(groups[name])
 
-    # Optional context layer (hidden by default, so the snapshot shows alerts only)
-    try:
-        with open(os.path.join(BASE_DIR, "data", "traffic.json"), "r", encoding="utf-8") as f:
-            traffic = json.load(f)
-    except Exception:
-        traffic = {}
-    for key, title, color in (("aircraft", "Air traffic", "#1e88e5"), ("ships", "Ship traffic", "#00897b")):
-        items = traffic.get(key) or []
-        if not items:
-            continue
-        group = folium.FeatureGroup(name=f"{title} ({len(items)})", show=False).add_to(mesh_map)
-        for t in items:
-            bits = [t.get("type"), t.get("route")]
-            if t.get("altitude_ft") is not None:
-                bits.append(f"{t['altitude_ft']} ft")
-            tip = html.escape(" · ".join([t.get("label") or ""] + [b for b in bits if b]))
-            folium.CircleMarker(
-                location=[t["lat"], t["lon"]], radius=3, color=color,
-                fill=True, fill_opacity=0.8, weight=0, tooltip=tip,
-            ).add_to(group)
-        groups[title] = group
-
     if groups:
         folium.LayerControl(collapsed=False).add_to(mesh_map)
 
@@ -104,7 +82,7 @@ def generate_urban_mesh_map():
 
     mesh_map.get_root().html.add_child(folium.Element(
         '<div style="position:fixed;bottom:4px;right:8px;z-index:9999;font:11px sans-serif;'
-        'background:rgba(255,255,255,.8);padding:2px 6px;">Source: field reports () | Quiet Lantern</div>'
+        'background:rgba(255,255,255,.8);padding:2px 6px;">Quiet Lantern</div>'
     ))
 
     output_filename = os.path.join(BASE_DIR, "mesh_map_base.html")

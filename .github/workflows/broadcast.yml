@@ -75,13 +75,12 @@ jobs:
       - name: Install Playwright Chromium (+ system deps)
         run: playwright install --with-deps chromium
 
-      - name: Fetch field reports reports
+      - name: Fetch location reports
         id: scrape
+        env:
+          FEED_API: ${{ secrets.FEED_API }}
+          FEED_ORIGIN: ${{ secrets.FEED_ORIGIN }}
         run: python src/fetch_reports.py
-
-      - name: Fetch Air & Ship Traffic (optional layer)
-        continue-on-error: true
-        run: python src/fetch_traffic.py
 
       - name: Build base map
         run: python src/build_base_map.py
@@ -97,6 +96,8 @@ jobs:
         env:
           BRIEF_MODE: page
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          FEED_API: ${{ secrets.FEED_API }}
+          FEED_ORIGIN: ${{ secrets.FEED_ORIGIN }}
           # Skip the AI call on page-only refreshes to stay within the free tier (50 requests/day)
           AI_DIGEST: ${{ inputs.mode == 'page' && 'false' || 'true' }}
         run: python src/news_brief.py
@@ -132,7 +133,6 @@ jobs:
           path: |
             data/active_zones.json
             data/scrape_meta.json
-            data/traffic.json
             alert_map.png
             mesh_map_offline.html
             public/

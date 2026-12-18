@@ -22,7 +22,7 @@ SOFTWARE.
 
 This license covers the source code in this repository only. Data, text and
 map content shown or published by the project remain the property of their
-respective sources (field reports, news organisations, official channels, OSINT
+respective sources (field and citizen reports, news organisations, official channels, OSINT
 accounts, Polymarket, OpenStreetMap contributors under the ODbL) and are subject
 to their terms. Leaflet (site/vendor) is distributed under its own BSD-2-Clause
 license, included in site/vendor/LEAFLET-LICENSE.
