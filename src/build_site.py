@@ -1,12 +1,13 @@
 """Build the GitHub Pages dashboard in ./public.
 
 public/index.html  - dashboard (English / Persian, light / dark), rendered client-side from site/template.html
-public/vendor/     - self-hosted Leaflet for the interactive map
+public/vendor/     - self-hosted Leaflet (map), uPlot (chart) and the Persian font, all loaded on demand
 public/map.html    - the self-contained offline map (mesh_map_offline.html), download only
 public/data/*.json - the raw data behind the page
 """
 import json
 import os
+import re
 import shutil
 from datetime import datetime, timezone
 
@@ -104,6 +105,31 @@ def make_signals(brief, hist):
     return out
 
 
+def minify(page):
+    """Light, safe minification: drop CSS comments and indentation, and JS block comments on their own lines.
+    String contents are untouched (no line is joined), so behaviour cannot change."""
+    def css(m):
+        body = re.sub(r"/\*.*?\*/", "", m.group(1), flags=re.S)
+        body = "\n".join(l.strip() for l in body.splitlines() if l.strip())
+        return "<style>" + body + "</style>"
+    page = re.sub(r"<style>(.*?)</style>", css, page, flags=re.S)
+
+    def js(m):
+        out, skip = [], False
+        for l in m.group(2).splitlines():
+            st = l.strip()
+            if not skip and st.startswith("/*"):
+                skip = "*/" not in st
+                continue
+            if skip:
+                skip = "*/" not in st
+                continue
+            if st:
+                out.append(st)
+        return m.group(1) + "\n".join(out) + "</script>"
+    return re.sub(r"(<script>)(.*?)</script>", js, page, flags=re.S)
+
+
 def main():
     os.makedirs(os.path.join(PUB, "data"), exist_ok=True)
     zones = load("active_zones.json", [])
@@ -162,9 +188,12 @@ def main():
         "telegram": TELEGRAM,
         "channel": CHANNEL,
     }
-    blob = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
+    # Small first-paint payload: the status card and the latest reports render from it before the rest arrives
+    status = {k: payload[k] for k in ("generated", "live", "level", "ind", "signals")}
+    status.update(top=alerts[:5], count_alerts=len(alerts))
+    enc = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     with open(os.path.join(SITE, "template.html"), encoding="utf-8") as f:
-        page = f.read().replace("__DATA__", blob)
+        page = minify(f.read()).replace("__STATUS__", enc(status)).replace("__DATA__", enc(payload))
     shutil.copytree(os.path.join(SITE, "vendor"), os.path.join(PUB, "vendor"), dirs_exist_ok=True)
     with open(os.path.join(PUB, "index.html"), "w", encoding="utf-8") as f:
         f.write(page)

@@ -72,14 +72,16 @@ All inputs are published with every brief and in `data/brief.json`.
 - Figures are market-implied estimates from traders' pricing, not an assessment by this project. Each figure links to its contract.
 
 ## Dashboard
-- Single static page (`site/template.html`), data embedded at build time; no framework, no web fonts, no third-party scripts.
-- English and Persian (RTL, Persian digits, Solar Hijri date); the date and clock follow the selected language.
-- Light, dark and system themes, chosen before first paint. Declares `color-scheme` and `darkreader-lock`, so Dark Reader defers to the native dark theme.
-- Navigation and controls use a translucent glass material (backdrop blur, saturation and specular edge light) in plain CSS, with a solid fallback where backdrop filters or transparency are unavailable or reduced.
-- Fonts: SF Pro and SF Arabic on Apple devices; elsewhere self-hosted Inter and Vazirmatn (SIL OFL), downloaded only when the system has no SF fonts.
-- Interactive map: self-hosted Leaflet with a canvas renderer, loaded only when the map approaches the viewport. Report filters apply to the map; selecting a report flies to it. The self-contained offline map remains available as a download.
+- Single static page (`site/template.html`), data embedded at build time; no framework, no CDN, no third-party scripts. `build_site.py` strips comments and indentation from the inline CSS and JS.
+- Layout: a status card on top (activity level in plain words, what it means, the early-warning summary, evacuation and airspace notices, last update), then five sections as tabs: Overview, Map, Reports, News, About. On phones the tabs are a bottom bar; on wider screens they sit under the header. Tabs work with the keyboard (arrow keys follow the reading direction, Enter or Space opens), are deep-linkable (`#map`, `#reports`, `#news`, `#about`, and ids such as `#prepare` or `#privacy`) and the last one used is remembered in local storage.
+- Fast first paint: a small first-paint payload and script sit right after the status card, so the level, last update and latest reports render before the rest of the page arrives. Leaflet and map tiles load only when the Map tab is opened; uPlot and the odds history load only when the chart nears the screen. Inactive sections render in idle time.
+- English and Persian (RTL, Persian digits, Solar Hijri date); the date and clock follow the selected language. Layout uses logical CSS properties throughout.
+- Light, dark and system themes, chosen before first paint. Declares `color-scheme` and `darkreader-lock`, so Dark Reader defers to the native dark theme. Solid surfaces and 1 px rules; no gradients or translucency.
+- Font: SF Pro and SF Arabic on Apple devices; elsewhere the system font for Latin text and self-hosted Vazirmatn (SIL OFL) for Persian, subset to Persian letters, digits and punctuation with weights 400 to 700 (`site/vendor/vazirmatn-fa.woff2`, about 30 KB), with `font-display: swap` so text never waits for it.
+- Accessibility: skip link, visible focus rings, targets of at least 44 px on touch screens, colour never the only cue (status words, underline on the selected tab), reduced-motion and forced-colours support, map region with a text summary that points to the Reports list.
+- Interactive map: self-hosted Leaflet with a canvas renderer in its own tab, sized to the screen, with full-screen mode. Report filters apply to the map; "Map" on any report opens the Map tab and flies to it. The self-contained offline map remains available as a download.
 - Odds over time: daily market-implied chance of hostilities within 7 and 30 days for US–Iran and Israel–Iran since December 2025 (`src/odds_history.py`, self-hosted uPlot). Range buttons, drag to zoom, double-click to reset, touch readout on phones. Each day's value is interpolated between Polymarket contract deadlines (log survival) to exactly 7 or 30 days ahead; days with no comparable open contract are gaps.
-- Privacy, disclaimer and license sections on the page. No cookies, analytics or tracking; language and theme are kept in local storage only.
+- Privacy, disclaimer and license sections under About. No cookies, analytics or tracking; language, theme and last-opened section are kept in local storage only.
 
 ## Setup
 - Repository secret: `TELEGRAM_BOT_TOKEN`. The bot must be an admin of the channel with permission to post.
