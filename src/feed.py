@@ -50,3 +50,11 @@ def configured():
 
 def is_sensitive(*texts):
     return any(t and SENSITIVE.search(str(t)) for t in texts)
+
+# Headlines and statements touching these subjects are not republished either.
+FORCES = re.compile(
+    r"\u0633\u067e\u0627\u0647|\u0628\u0633\u06cc\u062c|\u067e\u0627\u0633\u062f\u0627\u0631|\u0627\u06cc\u0633\u062a|\u0628\u0627\u0632\u0631\u0633\u06cc|\u062a\u062c\u0645\u0639|\u0627\u0639\u062a\u0631\u0627\u0636|\u0645\u0639\u062a\u0631\u0636|\u062a\u0638\u0627\u0647\u0631\u0627\u062a|\u0628\u0627\u0632\u062f\u0627\u0634\u062a|\u062f\u0633\u062a\u06af\u06cc\u0631|\u0633\u0631\u06a9\u0648\u0628|\u0627\u0639\u062f\u0627\u0645|"
+    r"\b(irgc|basij|sepah|pasdaran|revolutionary guards?|quds force|checkpoints?|gatherings?|protests?|"
+    r"protesters?|demonstrat\w*|arrest\w*|detain\w*|crackdown|executions?|executed)\b",
+    re.I,
+)

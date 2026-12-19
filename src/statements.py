@@ -25,6 +25,8 @@ from email.utils import parsedate_to_datetime
 import feedparser
 import requests
 
+from feed import FORCES
+
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
 
@@ -295,6 +297,8 @@ def fetch_statements(now, hours=24, official_hours=72, per_source=4):
             plain = clean(text)
             rel = relevance(plain)
             if not rel or len(plain) < 25:
+                continue
+            if FORCES.search(plain):
                 continue
             kept.append({
                 "source": src["name"], "kind": src["kind"], "affil": src["affil"],

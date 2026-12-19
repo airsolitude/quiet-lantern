@@ -62,7 +62,7 @@ ESCALATION = re.compile(
 )
 DEESCALATION = re.compile(r"\b(ceasefire|truce|talks|negotiat\w+|de-?escalat\w+|diplomac\w+|agreement)\b|آتش.?بس|مذاکره|توافق", re.I)
 
-from feed import API as FEED_API, HEADERS as FEED_HEADERS, LAYERS as FEED_LAYERS, KINETIC
+from feed import API as FEED_API, HEADERS as FEED_HEADERS, LAYERS as FEED_LAYERS, KINETIC, FORCES
 LEVELS = ["Low", "Elevated", "High", "Severe"]
 LEVELS_FA = {"Low": "پایین", "Elevated": "افزایش‌یافته", "High": "بالا", "Severe": "بحرانی"}
 
@@ -129,6 +129,8 @@ def fetch_news(now):
             title = re.sub(r"\s+-\s+(Reuters|AP News)$", "", (e.get("title") or "").strip())
             text = f"{title} {e.get('summary', '')}"
             if not iran_only and not RELEVANT.search(text):
+                continue
+            if FORCES.search(text):
                 continue
             k = title.lower()[:80]
             if k in seen:

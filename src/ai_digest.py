@@ -25,6 +25,8 @@ import time
 
 import requests
 
+from feed import FORCES
+
 DEFAULT_MODELS = [
     "z-ai/glm-5.3:free",              # free
     "google/gemma-4-31b-it:free",     # free, strong multilingual
@@ -109,6 +111,8 @@ def _validate(data, items):
         fa = re.sub(r"\s+([.,;:،؛])", r"\1", fa)
         if not cites or len(en) < 15:
             continue  # uncited points are dropped
+        if FORCES.search(en) or FORCES.search(fa):
+            continue
         out.append({"en": en, "fa": fa, "topic": p.get("topic") or "other",
                     "sources": _dedupe([{"n": c, "source": items[c - 1]["source"], "kind": items[c - 1]["kind"],
                                  "link": items[c - 1]["link"]} for c in cites])})
