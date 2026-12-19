@@ -46,7 +46,7 @@ The level is calculated from the number and type of reports compared with the pr
 ## Common questions
 
 **Where does the information come from?**
-Mainly from location-based reports by citizens and field sources. Reports that mention military or security sites, checkpoints, gatherings or troop movements are left out on purpose. News outlets, official statements and well-known open-source researchers are added for context.
+Mainly from location-based reports by citizens and field sources. Only general civilian-safety information is shown, such as explosions, evacuation advice, airspace notices and earthquakes. News outlets, official statements and well-known open-source researchers are added for context.
 
 **Is it verified?**
 Mostly no. Most reports are submitted by people on the ground and have not been independently confirmed. Treat the map as a sign of where to pay attention, not as proof.
@@ -101,7 +101,7 @@ No. Always follow instructions from local emergency services first.
 ### پرسش‌های رایج
 
 **اطلاعات از کجا می‌آید؟**
-بیشتر از گزارش‌های مکان‌دار مردم و منابع میدانی. گزارش‌هایی که به مکان‌ها یا نیروهای نظامی و امنیتی، ایست‌ها، تجمع‌ها یا جابه‌جایی نیروها اشاره دارند، عمداً نمایش داده نمی‌شوند. برای روشن‌تر شدن تصویر، خبرگزاری‌ها، بیانیه‌های رسمی و پژوهشگران شناخته‌شده منابع باز هم اضافه می‌شوند.
+بیشتر از گزارش‌های مکان‌دار مردم و منابع میدانی. فقط اطلاعات عمومی ایمنی شهروندان نمایش داده می‌شود، مانند انفجار، توصیه به تخلیه، اطلاعیه‌های حریم هوایی و زلزله. برای روشن‌تر شدن تصویر، خبرگزاری‌ها، بیانیه‌های رسمی و پژوهشگران شناخته‌شده منابع باز هم اضافه می‌شوند.
 
 **آیا تأیید شده است؟**
 بیشترش نه. بیشتر گزارش‌ها را مردم حاضر در محل ثبت کرده‌اند و به‌طور مستقل تأیید نشده‌اند. نقشه را نشانه‌ای برای توجه بیشتر بدانید، نه مدرک.

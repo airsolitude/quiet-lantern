@@ -53,7 +53,7 @@ FEEDS = [
 ]
 
 # Iran-specific only: Gaza/Yemen/Europe stories shouldn't move Iran's level
-RELEVANT = re.compile(r"\b(iran\w*|tehran|irgc|hormuz|khamenei|isfahan|natanz|fordow|bandar abbas)\b|ایران|تهران|سپاه|هرمز|خامنه", re.I)
+RELEVANT = re.compile(r"\b(iran\w*|tehran|irgc|hormuz|khamenei|isfahan|natanz|fordow|bandar abbas)\b|\u0627\u06cc\u0631\u0627\u0646|\u062a\u0647\u0631\u0627\u0646|\u0633\u067e\u0627\u0647|\u0647\u0631\u0645\u0632|\u062e\u0627\u0645\u0646\u0647", re.I)
 ESCALATION = re.compile(
     r"\b(strike[sd]?|airstrike[s]?|missile[s]?|drone attack|attack(ed|s)?|bomb(ed|ing)?|explosion[s]?|evacuat\w+|"
     r"retaliat\w+|ultimatum|mobiliz\w+|carrier strike|deploy\w*|airspace (closed|closure)|war)\b"

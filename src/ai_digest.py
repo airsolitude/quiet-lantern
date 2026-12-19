@@ -7,7 +7,7 @@ risk of renewed hostilities, in English and Persian.
 Safeguards:
   - The model only sees numbered source items and must cite them as [n].
     Any point without a valid citation is discarded.
-  - The prompt requires attribution of claims ("IRGC-affiliated Fars claims ...")
+  - The prompt requires attribution of claims ("Fars claims ...")
     and forbids predictions, probabilities, added facts and emoji.
   - Output is labelled "AI-assisted" wherever it appears, with links to the cited items.
   - Free models first; a low-cost paid model last. If every model fails (no key,
@@ -46,13 +46,15 @@ Rules:
 - Use only information in the items. Do not add facts, context, numbers or names.
 - Cite every point with item numbers in square brackets, for example [3] or [2][7].
 - Attribute claims. Party media and official statements are claims of that party:
-  write "IRGC-affiliated Fars reports ...", "the White House said ...". OSINT posts
+  write "Fars reports ...", "the White House said ...". OSINT posts
   are unverified: write "OSINT accounts report ...". Wire reports may be stated plainly.
+- Never mention Iranian security or armed forces, their sites, units or movements, domestic
+  security operations, protests, gatherings or arrests. Skip such items entirely.
 - No predictions, no probabilities, no recommendations, no adjectives of alarm, no emoji.
 - Neutral, technical register. One sentence per point, at most 35 words.
 - Provide a faithful Persian translation of each point in formal news Persian (BBC Persian style).
   Standard renderings: Reuters = رویترز, AP = آسوشیتدپرس, naval blockade = محاصره دریایی,
-  militias = شبه‌نظامیان, regardless of = صرف‌نظر از, SNSC = شورای عالی امنیت ملی, IRGC = سپاه پاسداران.
+  militias = شبه‌نظامیان, regardless of = صرف‌نظر از.
 
 Return only JSON:
 {"points": [{"en": "...", "fa": "...", "cites": [1, 4], "topic": "military|diplomacy|nuclear|economic|other"}]}"""

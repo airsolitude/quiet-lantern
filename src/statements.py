@@ -54,9 +54,9 @@ SOURCES = [
      "url": "https://en.irna.ir/rss"},
     {"name": "Press TV", "kind": "state_media", "affil": "Iranian state media", "platform": "telegram",
      "handle": "presstv"},
-    {"name": "Fars News", "kind": "state_media", "affil": "IRGC-affiliated media", "platform": "telegram",
+    {"name": "Fars News", "kind": "state_media", "affil": "Iranian media", "platform": "telegram",
      "handle": "farsna"},
-    {"name": "Israel Defense Forces", "kind": "state_media", "affil": "Israeli military", "platform": "telegram",
+    {"name": "Israel Defense Forces", "kind": "state_media", "affil": "Israeli official channel", "platform": "telegram",
      "handle": "idfofficial"},
 
     # ---- OSINT and conflict analysis ----
@@ -98,7 +98,7 @@ KIND_LABEL_FA = {"official": "بیانیه رسمی", "state_media": "رسانه
 STRONG = re.compile(
     r"\b(iran\w*|tehran|irgc|khamenei|pezeshkian|araghchi|hormuz|natanz|fordow|isfahan|"
     r"bushehr|bandar abbas|kharg|quds force|basij|hezbollah|houthi\w*|ansar ?allah)\b"
-    r"|ایران|تهران|سپاه|خامنه|پزشکیان|عراقچی|هرمز|نطنز|فردو|حزب.?الله|حوثی", re.I)
+    r"|\u0627\u06cc\u0631\u0627\u0646|\u062a\u0647\u0631\u0627\u0646|\u0633\u067e\u0627\u0647|\u062e\u0627\u0645\u0646\u0647|\u067e\u0632\u0634\u06a9\u06cc\u0627\u0646|\u0639\u0631\u0627\u0642\u0686\u06cc|\u0647\u0631\u0645\u0632|\u0646\u0637\u0646\u0632|\u0641\u0631\u062f\u0648|\u062d\u0632\u0628.?\u0627\u0644\u0644\u0647|\u062d\u0648\u062b\u06cc", re.I)
 REGION = re.compile(
     r"\b(israel\w*|idf|netanyahu|centcom|persian gulf|gulf states|red sea|middle east|"
     r"lebanon|iraq\w*|yemen\w*)\b|اسرائیل|خلیج فارس|لبنان|عراق|یمن", re.I)
@@ -166,7 +166,7 @@ def key_point(text, limit=240):
 
 
 HARD = re.compile(r"\b(irgc|khamenei|hormuz|natanz|fordow|quds force|hezbollah|houthi\w*)\b"
-                  r"|سپاه|خامنه|هرمز|نطنز|فردو|حزب.?الله|حوثی", re.I)
+                  r"|\u0633\u067e\u0627\u0647|\u062e\u0627\u0645\u0646\u0647|\u0647\u0631\u0645\u0632|\u0646\u0637\u0646\u0632|\u0641\u0631\u062f\u0648|\u062d\u0632\u0628.?\u0627\u0644\u0644\u0647|\u062d\u0648\u062b\u06cc", re.I)
 
 
 def relevance(text):

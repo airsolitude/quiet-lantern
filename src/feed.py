@@ -5,7 +5,7 @@ repository secrets, FEED_API (base URL of the API) and FEED_ORIGIN (site origin
 sent as Origin/Referer). Without them the run is marked as having no live data.
 
 Only civilian-safety categories are republished, and any report whose text
-mentions military, security-force or checkpoint details is dropped.
+goes beyond general civilian-safety information is dropped.
 """
 import os
 import re
@@ -33,10 +33,10 @@ LAYERS = {
 }
 KINETIC = {"targets", "newTargets", "strikePoint", "FieldReport"}
 
-# Reports whose text touches these subjects are never published.
+# Reports whose text touches these subjects are never published (non-ASCII written as escapes).
 SENSITIVE = re.compile(
-    r"سپاه|بسیج|پاسدار|پادگان|نظامی|ارتش|انتظامی|امنیتی|یگان|ایست|بازرسی|تجمع|نیروهای|نیروی|پایگاه|قرارگاه|"
-    r"اعتراض|معترض|تظاهرات|راهپیمایی|بازداشت|دستگیر|موشکی|لانچر|پرتاب|شلیک|پدافند|رهگیر|جنگنده|شکاری|رادار|ناوچه|ناوگان|ناو |شناور نظامی|سایت|"
+    r"\u0633\u067e\u0627\u0647|\u0628\u0633\u06cc\u062c|\u067e\u0627\u0633\u062f\u0627\u0631|\u067e\u0627\u062f\u06af\u0627\u0646|\u0646\u0638\u0627\u0645\u06cc|\u0627\u0631\u062a\u0634|\u0627\u0646\u062a\u0638\u0627\u0645\u06cc|\u0627\u0645\u0646\u06cc\u062a\u06cc|\u06cc\u06af\u0627\u0646|\u0627\u06cc\u0633\u062a|\u0628\u0627\u0632\u0631\u0633\u06cc|\u062a\u062c\u0645\u0639|\u0646\u06cc\u0631\u0648\u0647\u0627\u06cc|\u0646\u06cc\u0631\u0648\u06cc|\u067e\u0627\u06cc\u06af\u0627\u0647|\u0642\u0631\u0627\u0631\u06af\u0627\u0647|"
+    r"\u0627\u0639\u062a\u0631\u0627\u0636|\u0645\u0639\u062a\u0631\u0636|\u062a\u0638\u0627\u0647\u0631\u0627\u062a|\u0631\u0627\u0647\u067e\u06cc\u0645\u0627\u06cc\u06cc|\u0628\u0627\u0632\u062f\u0627\u0634\u062a|\u062f\u0633\u062a\u06af\u06cc\u0631|\u0645\u0648\u0634\u06a9\u06cc|\u0644\u0627\u0646\u0686\u0631|\u067e\u0631\u062a\u0627\u0628|\u0634\u0644\u06cc\u06a9|\u067e\u062f\u0627\u0641\u0646\u062f|\u0631\u0647\u06af\u06cc\u0631|\u062c\u0646\u06af\u0646\u062f\u0647|\u0634\u06a9\u0627\u0631\u06cc|\u0631\u0627\u062f\u0627\u0631|\u0646\u0627\u0648\u0686\u0647|\u0646\u0627\u0648\u06af\u0627\u0646|\u0646\u0627\u0648 |\u0634\u0646\u0627\u0648\u0631 \u0646\u0638\u0627\u0645\u06cc|\u0633\u0627\u06cc\u062a|"
     r"\b(irgc|basij|sepah|pasdaran|military|army|armed forces|security forces|police|checkpoints?|"
     r"gatherings?|rally|rallies|protests?|demonstrat\w*|arrests?|bases?|barracks|garrison|"
     r"launch\w*|fired from|fighter jets?|fighters|intercept\w*|air defen[cs]e|radar|navy|naval|warships?|troops?|convoy|militia)\b",
