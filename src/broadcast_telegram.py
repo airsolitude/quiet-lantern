@@ -32,8 +32,8 @@ def map_caption(base_dir):
         " | " + ", ".join(f"{e(k)} {v}" for k, v in by_layer[:5]) if by_layer else ""))
     ind, level = brief.get("indicators"), brief.get("level")
     if ind and level:
-        lines.append(f"<b>Ground activity:</b> {level} (kinetic reports {ind['kinetic24']}, "
-                     f"{ind['ratio']:.1f}x 6-day mean)")
+        lines.append(f"<b>Ground activity:</b> {level} (kinetic reports {ind['kinetic24']}, " +
+                     (f"{ind['ratio']:.1f}x 6-day mean)" if ind.get("ratio") else "baseline still building)"))
     odds = brief.get("odds") or {}
     if odds_inline(odds):
         lines.append(f"<b>Renewed hostilities, market-implied:</b> {e(odds_inline(odds))}")

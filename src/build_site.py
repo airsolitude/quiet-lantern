@@ -40,8 +40,22 @@ def deadline_iso(s):
         return ""
 
 
+# Reports often carry their own time line ("13:22 local time | 09:52 Universal Time (UTC)"); the page shows the time already
+_D = r"[0-9\u06f0-\u06f9]{1,2}:[0-9\u06f0-\u06f9]{2}"
+STAMP = re.compile(_D + r"\s*(?:local time|\u0628\u0647 \u0648\u0642\u062a \u0645\u062d\u0644\u06cc)\s*[|\u060c,]?\s*(?:" + _D +
+                   r"\s*(?:Universal Time|UTC|\u0628\u0647 \u0648\u0642\u062a \u062c\u0647\u0627\u0646\u06cc)\s*(?:\(UTC\))?)?", re.I)
+
+
+FA_TEXT = re.compile(r"[\u0600-\u06ff]")
+
+
 def first_line(s):
-    return (s or "").split("\n")[0].strip()
+    """First line of the report text that says something, without its time stamp."""
+    for line in (s or "").split("\n"):
+        line = re.sub(r"\s{2,}", " ", STAMP.sub("", line)).strip(" |\u060c,.-")
+        if line:
+            return line
+    return ""
 
 
 def make_alerts(zones):
@@ -57,6 +71,7 @@ def make_alerts(zones):
         "type": z.get("zone_name") or "", "type_fa": z.get("zone_name_fa") or "",
         "color": z.get("color") or "#8a8f98",
         "place": ", ".join(x for x in (z.get("city"), z.get("province")) if x),
+        "place_fa": "\u060c ".join(x for x in (z.get("city_fa"), z.get("province_fa")) if x and FA_TEXT.search(x)),
         "en": first_line(z.get("description_en")), "fa": first_line(z.get("description_fa")),
         "t": iso(z.get("created_at")), "verified": z.get("verified") == "verified",
     } for i, z in enumerate(sorted(zones, key=lambda z: iso(z.get("created_at")), reverse=True)[:500])]
@@ -88,10 +103,14 @@ def make_signals(brief, hist):
                     "ch7": None if ch7 is None else round(ch7), "state": state, "trend": trend})
     ind = (brief or {}).get("indicators") or {}
     if ind:
-        k24, base, ratio = ind.get("kinetic24", 0), ind.get("kinetic_base", 0), ind.get("ratio", 1)
-        state = "alert" if ratio >= 3 and k24 >= 10 else "watch" if ratio >= 1.5 and k24 >= 5 else "ok"
-        out.append({"id": "kinetic", "value": k24, "base": base, "ratio": ratio, "state": state,
-                    "trend": "up" if ratio >= 1.5 else "down" if ratio <= 0.67 else "flat"})
+        k24, base, ratio = ind.get("kinetic24", 0), ind.get("kinetic_base"), ind.get("ratio")
+        if ratio:
+            state = "alert" if ratio >= 3 and k24 >= 10 else "watch" if ratio >= 1.5 and k24 >= 5 else "ok"
+            trend = "up" if ratio >= 1.5 else "down" if ratio <= 0.67 else "flat"
+        else:  # baseline still building: no ratio, and never above watch on the count alone
+            state, trend = ("watch" if k24 >= 10 else "ok"), "flat"
+        out.append({"id": "kinetic", "value": k24, "base": base, "ratio": ratio, "state": state, "trend": trend,
+                    "building": not ratio, "base_days": ind.get("base_days")})
         ev = ind.get("evac24", 0)
         out.append({"id": "evac", "value": ev, "state": "alert" if ev else "ok", "trend": "up" if ev else "flat"})
         nt = ind.get("notam24", 0)
@@ -136,7 +155,7 @@ def main():
     meta = load("scrape_meta.json", {})
     brief = load("brief.json", {})
 
-    for name in ("active_zones.json", "scrape_meta.json", "brief.json", "odds_history.json"):
+    for name in ("active_zones.json", "scrape_meta.json", "brief.json", "odds_history.json", "report_history.json"):
         src = os.path.join(DATA, name)
         if os.path.exists(src):
             shutil.copy(src, os.path.join(PUB, "data", name))

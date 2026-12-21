@@ -51,6 +51,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-block:ca
 @media (pointer:fine){html{overscroll-behavior:none}}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 html[lang=fa] body{line-height:1.75}
+html[lang=fa] *{letter-spacing:0!important}
+html[lang=fa] h1,html[lang=fa] h2,html[lang=fa] h3{line-height:1.45}
 a{color:inherit}
 button,input{font:inherit;color:inherit}
 button,a,summary,[role=tab]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -93,38 +95,60 @@ p,li{text-wrap:pretty}
 main{padding-block:16px 32px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;min-width:0}
 .ph{display:flex;align-items:baseline;justify-content:space-between;gap:6px 12px;margin-bottom:12px;flex-wrap:wrap}
-.ph h2{margin:0;font-size:17px;font-weight:650;letter-spacing:-.01em;line-height:1.3}
+.ph h2{margin:0;font-size:19px;font-weight:600;letter-spacing:-.01em;line-height:1.3}
 .ph .sub{font-size:13px;color:var(--faint)}
-.note{font-size:13px;color:var(--faint);margin:12px 0 0;line-height:1.6;max-width:75ch}
+.note{font-size:13px;color:var(--faint);margin:12px 0 0;line-height:1.6;max-width:68ch}
+html[lang=fa] .note{line-height:1.8}
 .empty{color:var(--faint);font-size:14px;padding:8px 0}
 .linkbtn{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-size:14px;font-weight:500;text-decoration:none}
 .linkbtn:hover{text-decoration:underline}
 
-/* Status card: the answer to "how is it right now" */
-.status{border-inline-start:6px solid var(--lv,var(--faint));display:grid;gap:4px 24px;grid-template-columns:minmax(0,1fr) auto;align-items:start}
+/* Status card: the answer to "how is it right now". Overview: level and meaning, then the three counts that
+   matter most. Wide screens put the counts in a column beside the level. Other sections: one compact line */
+.status{display:grid;gap:0 40px;grid-template-columns:minmax(0,1fr);align-items:start}
 .status .k{font-size:13px;color:var(--dim);font-weight:500;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.lvl{margin:2px 0 4px;font-size:clamp(30px,6vw,40px);font-weight:750;letter-spacing:-.02em;line-height:1.1;color:var(--lv,var(--text))}
-.mean{margin:0;font-size:16px;max-width:62ch}
-.sigsum{margin:6px 0 0;font-size:15px;color:var(--dim);max-width:70ch}
-.notices{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.ntc{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:4px 12px;border:1px solid var(--line2);border-radius:var(--r-s);font-size:14px;text-decoration:none}
-.ntc i{width:10px;height:10px;flex:none;background:var(--faint)}
+.lvl{margin:4px 0 6px;font-size:clamp(32px,6vw,44px);font-weight:600;letter-spacing:-.02em;line-height:1.1;color:var(--lv,var(--text))}
+html[lang=fa] .lvl{line-height:1.3;margin-block:2px 4px}
+.mean{margin:0;font-size:17px;max-width:56ch}
+.sigsum{margin:8px 0 0;font-size:14px;color:var(--dim);max-width:64ch}
+.facts{margin:16px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--line)}
+.facts dl{display:contents}
+.facts h2{grid-column:1/-1;margin:0;padding:10px 0 0;font-size:13px;font-weight:500;color:var(--dim)}
+.fact{padding:6px 0 12px;min-width:0;display:flex;flex-direction:column}
+.fact+.fact{padding-inline-start:12px;border-inline-start:1px solid var(--line)}
+.fact dt{font-size:13px;color:var(--dim);line-height:1.35;display:flex;align-items:flex-start;gap:6px}
+.fact dt i{width:8px;height:8px;flex:none;margin-top:.4em;background:var(--line2)}
+.fact.alert dt i{background:var(--red)}.fact.watch dt i{background:var(--amber)}
+.fact dd{margin:auto 0 0;padding-top:2px;font-size:26px;font-weight:600;line-height:1.2}
+.fact.alert dd{color:var(--red)}
+.notices{display:none;flex-wrap:wrap;gap:8px}
+.ntc{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:2px 10px;border:1px solid var(--line2);border-radius:var(--r-s);font-size:13px;text-decoration:none}
+.ntc i{width:8px;height:8px;flex:none;background:var(--faint)}
 .ntc.alert{border-color:var(--red)}.ntc.alert i{background:var(--red)}
 .ntc.watch{border-color:var(--amber)}.ntc.watch i{background:var(--amber)}
 .ntc.ok{color:var(--dim)}
-.meta{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--dim)}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;margin-top:8px;font-size:13px;color:var(--dim)}
+.meta .linkbtn{font-size:15px}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 8px;border:1px solid var(--line2);border-radius:999px;color:var(--text)}
 .pill .dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
 .pill.stale .dot{background:var(--amber)}.pill.off .dot{background:var(--red)}
 .newdata{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:var(--r-s);font-size:14px;font-weight:600;background:var(--accent);color:var(--on-accent)}
-.prepbtn{grid-row:1;grid-column:2;align-self:start}
+@media (min-width:900px){
+  html[data-tab=overview] .status{grid-template-columns:minmax(0,1fr) minmax(260px,340px);padding:24px 28px}
+  html[data-tab=overview] .facts{grid-column:2;grid-row:1/span 2;margin:0;grid-template-columns:minmax(0,1fr);border-block:0;align-self:stretch;align-content:start}
+  html[data-tab=overview] .facts h2{padding:0 0 4px}
+  html[data-tab=overview] .fact{flex-direction:row;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+  html[data-tab=overview] .fact+.fact{padding-inline-start:0;border-inline-start:0}
+  html[data-tab=overview] .fact dt{font-size:14px;color:var(--text)}
+  html[data-tab=overview] .fact dd{margin:0;padding:0;font-size:24px}
+}
 /* Other sections: the card shrinks to one line so the section gets the space */
-html:not([data-tab=overview]) .status .mean,html:not([data-tab=overview]) .status .sigsum,html:not([data-tab=overview]) .prepbtn{display:none}
+html:not([data-tab=overview]) .status .mean,html:not([data-tab=overview]) .status .sigsum,html:not([data-tab=overview]) .facts,html:not([data-tab=overview]) .meta .linkbtn{display:none}
 html:not([data-tab=overview]) .status{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding-block:10px}
 html:not([data-tab=overview]) .lvl{font-size:22px;margin:0}
 html:not([data-tab=overview]) .status>div:first-child{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
-html:not([data-tab=overview]) .notices,html:not([data-tab=overview]) .meta{margin-top:0}
-html:not([data-tab=overview]) .ntc{min-height:30px;font-size:13px;padding-block:2px}
+html:not([data-tab=overview]) .notices{display:flex}
+html:not([data-tab=overview]) .meta{margin-top:0}
 
 /* Panels: only the selected one is shown, before and after script runs */
 .tp{display:none;margin-top:14px}
@@ -135,17 +159,19 @@ html[data-tab=map] footer{display:none}
 @media (min-width:1000px){.ov{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-areas:"sig latest" "odds ind" "hist hist"}}
 .ov>[data-a]{grid-area:var(--a)}
 
-/* Signals */
-.sigs{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}
-.sig{border:1px solid var(--line);border-radius:var(--r-s);padding:10px 12px;background:var(--panel2);min-width:0}
-.sig.alert{border-color:var(--red)}.sig.watch{border-color:var(--amber)}
-.sig .t{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:13px;color:var(--dim)}
-.sig .st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--text);white-space:nowrap}
-.sig .st i{width:8px;height:8px;background:var(--green)}
-.sig.watch .st i{background:var(--amber)}.sig.alert .st i{background:var(--red)}
-.sig .v{font-size:22px;font-weight:650;margin-top:2px}
-.sig .v small{font-size:13px;font-weight:500;color:var(--dim);margin-inline-start:6px}
-.sig .b{font-size:12px;color:var(--faint)}
+/* Signals: one row each (label and basis, value, state), no nested cards */
+.sigs{list-style:none;margin:0;padding:0}
+.sig{display:grid;grid-template-columns:minmax(0,1fr) auto 92px;gap:2px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.sig:first-child{border-top:0;padding-top:2px}
+.sig .t{font-size:14px;line-height:1.4}
+.sig .b{font-size:12px;color:var(--faint);line-height:1.5;margin-top:1px}
+.sig .v{font-size:20px;font-weight:600;text-align:end;white-space:nowrap;unicode-bidi:isolate}
+.sig .v small{font-size:13px;font-weight:400;color:var(--faint);margin-inline-start:4px}
+.sig .st{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--dim);white-space:nowrap}
+.sig .st i{width:8px;height:8px;flex:none;background:var(--green)}
+.sig.watch .st{color:var(--text)}.sig.watch .st i{background:var(--amber)}
+.sig.alert .st{color:var(--text);font-weight:600}.sig.alert .st i{background:var(--red)}
+.sig.alert .v{color:var(--red)}
 details.prep{margin-top:14px;border-top:1px solid var(--line)}
 details.prep>summary{min-height:48px}
 .prep .body{font-size:15px;line-height:1.65}
@@ -184,23 +210,26 @@ details.prep>summary{min-height:48px}
 .hleg button i{width:14px;height:3px;display:inline-block}
 .hleg button.off{opacity:.45;text-decoration:line-through}
 .hleg b{font-weight:650;min-width:3.2em}
-.hchart{position:relative;height:clamp(240px,38svh,380px);touch-action:pan-y}
+.hchart{position:relative;height:clamp(240px,40svh,400px);touch-action:pan-y}
 .hchart .u-select{background:color-mix(in srgb,var(--accent) 14%,transparent)}
 .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:14px}
 
 /* Reports */
 .feed{list-style:none;margin:0;padding:0}
-.rep{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:12px 0;border-top:1px solid var(--line)}
-.rep:first-child{border-top:0}
+.rep{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:0 12px;padding:10px 0;border-top:1px solid var(--line)}
+.rep:first-child{border-top:0;padding-top:4px}
 .rep[data-k]{cursor:pointer}
-.r1{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:13px;color:var(--dim)}
+.r1{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;font-size:13px;color:var(--dim)}
+.r1 time{color:var(--faint)}
+.r1 time bdi{unicode-bidi:isolate}
 .tp-l{display:inline-flex;align-items:center;gap:6px;font-weight:500}.tp-l i{width:8px;height:8px;border-radius:50%;flex:none}
 .ver{font-size:12px;font-weight:600;padding:0 6px;border:1px solid var(--green);color:var(--green);border-radius:4px}
-.place{font-weight:600;margin-top:2px}
-.desc{color:var(--dim);font-size:14px}
-.onmap{all:unset;cursor:pointer;grid-row:1/4;grid-column:2;align-self:center;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:52px;min-height:48px;border:1px solid var(--line2);border-radius:var(--r-s);font-size:11px;color:var(--dim);box-sizing:border-box}
+.place{font-weight:600;font-size:15px;margin-top:2px}
+.desc{color:var(--dim);font-size:14px;line-height:1.55}
+html[lang=fa] .desc{line-height:1.75}
+.onmap{all:unset;cursor:pointer;grid-row:1/4;grid-column:2;align-self:center;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--line);border-radius:var(--r-s);color:var(--dim);box-sizing:border-box}
 .onmap svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7}
-.onmap:hover,.rep[data-k]:hover .onmap{color:var(--text);border-color:var(--text)}
+.onmap:hover,.rep[data-k]:hover .onmap{color:var(--text);border-color:var(--line2)}
 .more{all:unset;cursor:pointer;display:block;width:100%;box-sizing:border-box;text-align:center;margin-top:10px;min-height:44px;line-height:44px;border:1px solid var(--line2);border-radius:var(--r-s);font-size:14px;font-weight:500;color:var(--accent)}
 .srch{display:block;margin-bottom:10px}
 .srch span{display:block;font-size:13px;color:var(--dim);margin-bottom:4px}
@@ -215,16 +244,16 @@ details.prep>summary{min-height:48px}
 
 /* Map */
 .mapbar{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin-bottom:8px}
-.mapbar h2{margin:0;font-size:17px;font-weight:650}
+.mapbar h2{margin:0;font-size:19px;font-weight:600}
 .mapc{position:relative;height:clamp(320px,calc(100svh - 330px),1000px);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--panel2);contain:strict}
 .mapc.full{position:fixed;inset:0;z-index:2000;height:auto;border-radius:0;border:0}
-.mapbtn{all:unset;position:absolute;z-index:1001;top:10px;right:10px;cursor:pointer;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--line2);border-radius:var(--r-s)}
+.mapbtn{all:unset;position:absolute;z-index:1001;top:104px;left:10px;cursor:pointer;width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--line2);border-radius:var(--r-s)}
 .mapbtn svg{width:18px;height:18px;stroke:var(--text);fill:none;stroke-width:1.7}
 .mapalt{font-size:13px;color:var(--faint);margin:6px 0 0}.mapalt .linkbtn{font-size:13px;min-height:40px}
 html[data-theme=dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.6)}
 .leaflet-container{font:13px/1.5 var(--sans)!important;background:var(--panel2)!important}
 .leaflet-bar{border:1px solid var(--line2)!important;border-radius:var(--r-s)!important;overflow:hidden;box-shadow:none!important}
-.leaflet-bar a{background:var(--panel)!important;color:var(--text)!important;border-bottom:1px solid var(--line)!important;width:40px!important;height:40px!important;line-height:40px!important}
+.leaflet-bar a{background:var(--panel)!important;color:var(--text)!important;border-bottom:1px solid var(--line)!important;width:40px!important;height:40px!important;line-height:40px!important;font:400 20px/40px var(--sans)!important}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--panel)!important;color:var(--text)!important;box-shadow:none!important;border:1px solid var(--line2)}
 .leaflet-popup-content-wrapper{border-radius:var(--r-s)!important}
 .leaflet-popup-content{margin:12px 14px!important}
@@ -288,13 +317,16 @@ footer a{color:var(--dim)}
   footer{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   .panel{padding:16px;border-radius:10px}
   .status{grid-template-columns:minmax(0,1fr)}
-  .prepbtn{grid-row:auto;grid-column:1}
-  .mean{font-size:15px}.sigsum{font-size:14px}.lvl{font-size:32px}
+  .mean{font-size:16px}.lvl{font-size:34px}
+  .sig{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}
+  .sig .st{grid-column:1;grid-row:2;order:3}
+  .sig .v{grid-row:1/3;grid-column:2;align-self:center}
   .mapc{height:clamp(300px,calc(100svh - 300px),760px)}
   .grid{gap:10px}.tp{margin-top:10px}
   .hscroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}.hscroll::-webkit-scrollbar{display:none}.hscroll .chip{flex:none}
 }
-@media (max-width:380px){.clock{display:none}}
+@media (max-width:440px){.clock [data-i=irst]{display:none}}
+@media (max-width:350px){.clock{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media (forced-colors:active){.tab[aria-selected=true]::after{border-color:Highlight}.seg button[aria-pressed=true],.chip[aria-pressed=true]{outline:2px solid Highlight}}
 @media print{.top,.tabrow,.ctrls,.mapbtn,.onmap{display:none}.tp{display:block!important}body{background:#fff;color:#000}}
@@ -333,9 +365,9 @@ footer a{color:var(--dim)}
       <p class="mean" id="mean"></p>
       <p class="sigsum" id="sigsum"></p>
     </div>
-    <a class="linkbtn prepbtn" href="#prepare" data-i="prep_h"></a>
+    <div class="facts" id="facts" role="group" aria-labelledby="facts-h"></div>
     <div class="notices" id="notices"></div>
-    <div class="meta"><span id="upd"></span><button class="newdata" id="newdata" hidden data-i="newdata"></button></div>
+    <div class="meta"><a class="linkbtn" href="#prepare" data-i="prep_h"></a><span id="upd"></span><button class="newdata" id="newdata" hidden data-i="newdata"></button></div>
   </section>
 
   <section class="tp" id="p-overview" role="tabpanel" aria-labelledby="t-overview">
@@ -352,26 +384,28 @@ const T={
   tab_overview:"Overview",tab_map:"Map",tab_reports:"Reports",tab_news:"News",tab_about:"About",tabs_aria:"Sections",lang_aria:"Language",theme_aria:"Theme",
   th:{light:"Light theme",dark:"Dark theme",auto:"Match system"},
   live:"Live",stale:"Delayed",off:"No live feed",updated:"Data compiled",ago:"ago",min:"min",h:"h",d:"d",now:"just now",
-  lvl_k:"Ground activity level",prep_h:"Be prepared: practical steps",newdata:"New data · Refresh",
+  lvl_k:"Ground activity level",prep_h:"Preparedness steps",newdata:"New data · Refresh",
   lv:{Low:"Low",Elevated:"Elevated",High:"High",Severe:"Severe"},
   mean:{Low:"Reported activity is near its usual level.",Elevated:"Reported activity is above its recent normal. Stay informed and review the preparedness steps.",
    High:"Reported activity is well above normal. Keep an emergency bag ready and follow official instructions.",Severe:"Reported activity is far above normal. Follow official civil-defence instructions now."},
   n_evac:"Evacuation notices, last 24 h: {n}",n_air:"Airspace notices, last 24 h: {n}",n_none:"No evacuation or airspace notices in the last 24 h",
-  sig_none:"No signal is above its normal level.",sig_watch:"{n} of {t} signals above normal: {l}. Stay informed.",
-  sig_alert:"{n} of {t} signals above normal, {a} strongly: {l}. Review the preparedness steps now.",
+  sig_none:"All {t} signals are at their normal level.",sig_watch:"Above normal: {l} ({n} of {t} signals).",
+  sig_alert:"Above normal: {l} ({n} of {t} signals, {a} high).",
+  facts_h:"Last 24 hours",f_evac:"Evacuation notices",f_air:"Airspace notices",f_rep:"Reports",
   s_odds_us:"Market odds, US–Iran, 7 days",s_odds_il:"Market odds, Israel–Iran, 7 days",s_kinetic:"Kinetic reports, 24 h",s_evac:"Evacuation notices, 24 h",s_airspace:"Airspace notices, 24 h",s_tone:"Escalatory headlines, 24 h",
   latest_h:"Latest reports",all_rep:"All reports ({n})",verified:"Verified",onmap:"Map",onmap_l:"Show on map: {p}",feed_none:"No reports match."},
  fa:{brand:"سوسو",tagline:"پایش وضعیت ایران",irst:"تهران",skip:"رفتن به محتوا",
   tab_overview:"نمای کلی",tab_map:"نقشه",tab_reports:"گزارش‌ها",tab_news:"اخبار",tab_about:"درباره",tabs_aria:"بخش‌ها",lang_aria:"زبان",theme_aria:"پوسته",
   th:{light:"پوسته روشن",dark:"پوسته تیره",auto:"هماهنگ با سیستم"},
   live:"زنده",stale:"با تأخیر",off:"بدون داده زنده",updated:"به‌روزرسانی داده",ago:"پیش",min:"دقیقه",h:"ساعت",d:"روز",now:"لحظاتی پیش",
-  lvl_k:"سطح فعالیت میدانی",prep_h:"آماده باشید: گام‌های عملی",newdata:"داده تازه · بارگذاری",
+  lvl_k:"سطح فعالیت میدانی",prep_h:"گام‌های آمادگی",newdata:"بارگذاری داده تازه",
   lv:{Low:"پایین",Elevated:"افزایش‌یافته",High:"بالا",Severe:"بحرانی"},
   mean:{Low:"فعالیت گزارش‌شده نزدیک سطح معمول است.",Elevated:"فعالیت گزارش‌شده بالاتر از سطح عادی اخیر است. در جریان اخبار بمانید و گام‌های آمادگی را مرور کنید.",
    High:"فعالیت گزارش‌شده بسیار بالاتر از سطح عادی است. کیف اضطراری را آماده نگه دارید و از دستورهای رسمی پیروی کنید.",Severe:"فعالیت گزارش‌شده بسیار فراتر از سطح عادی است. همین حالا از دستورهای رسمی پدافند غیرعامل پیروی کنید."},
   n_evac:"هشدار تخلیه در ۲۴ ساعت گذشته: {n}",n_air:"اطلاعیه حریم هوایی در ۲۴ ساعت گذشته: {n}",n_none:"در ۲۴ ساعت گذشته هشدار تخلیه یا اطلاعیه حریم هوایی نبوده است",
-  sig_none:"هیچ نشانه‌ای بالاتر از سطح عادی نیست.",sig_watch:"{n} از {t} نشانه بالاتر از سطح عادی: {l}. در جریان اخبار بمانید.",
-  sig_alert:"{n} از {t} نشانه بالاتر از سطح عادی، {a} مورد به‌شدت: {l}. اکنون گام‌های آمادگی را مرور کنید.",
+  sig_none:"هر {t} نشانه در سطح عادی‌اند.",sig_watch:"بالاتر از سطح عادی: {l} ({n} از {t} نشانه).",
+  sig_alert:"بالاتر از سطح عادی: {l} ({n} از {t} نشانه، {a} مورد در سطح بالا).",
+  facts_h:"۲۴ ساعت گذشته",f_evac:"هشدار تخلیه",f_air:"اطلاعیه حریم هوایی",f_rep:"گزارش",
   s_odds_us:"برآورد بازار، آمریکا–ایران، ۷ روز",s_odds_il:"برآورد بازار، اسرائیل–ایران، ۷ روز",s_kinetic:"گزارش‌های درگیری، ۲۴ ساعت",s_evac:"هشدارهای تخلیه، ۲۴ ساعت",s_airspace:"اطلاعیه‌های حریم هوایی، ۲۴ ساعت",s_tone:"سرخط‌های تنش‌زا، ۲۴ ساعت",
   latest_h:"آخرین گزارش‌ها",all_rep:"همه گزارش‌ها ({n})",verified:"تأییدشده",onmap:"نقشه",onmap_l:"نمایش روی نقشه: {p}",feed_none:"گزارشی یافت نشد."}
 };
@@ -392,6 +426,22 @@ function ago(iso){const m=Math.round((Date.now()-new Date(iso))/60000);if(isNaN(
 const LVC={Low:"var(--green)",Elevated:"var(--amber)",High:"var(--red)",Severe:"var(--red)"};
 const PAIR_FA={"US–Iran":"آمریکا–ایران","Israel–Iran":"اسرائیل–ایران"};
 const pairName=p=>LANG==="fa"?(PAIR_FA[p]||p):p;
+const PLACE_FA={tehran:"تهران",alborz:"البرز",karaj:"کرج",isfahan:"اصفهان",esfahan:"اصفهان",fars:"فارس",shiraz:"شیراز",khuzestan:"خوزستان",ahvaz:"اهواز",ahwaz:"اهواز",
+ hormozgan:"هرمزگان","bandar abbas":"بندرعباس",jask:"جاسک",qeshm:"قشم",kish:"کیش",larak:"لارک",hormuz:"هرمز",minab:"میناب",sirik:"سیریک",bushehr:"بوشهر",asaluyeh:"عسلویه",kangan:"کنگان",
+ kerman:"کرمان",sistan:"سیستان",baluchestan:"بلوچستان",zahedan:"زاهدان",chabahar:"چابهار",konarak:"کنارک",yazd:"یزد",semnan:"سمنان",qom:"قم",markazi:"مرکزی",arak:"اراک",
+ hamadan:"همدان",kermanshah:"کرمانشاه",kurdistan:"کردستان",sanandaj:"سنندج",ilam:"ایلام",lorestan:"لرستان",khorramabad:"خرم‌آباد",borujerd:"بروجرد",
+ "east azerbaijan":"آذربایجان شرقی","west azerbaijan":"آذربایجان غربی",azerbaijan:"آذربایجان",tabriz:"تبریز",urmia:"ارومیه",ardabil:"اردبیل",zanjan:"زنجان",qazvin:"قزوین",
+ gilan:"گیلان",rasht:"رشت",mazandaran:"مازندران",sari:"ساری",golestan:"گلستان",gorgan:"گرگان",khorasan:"خراسان",mashhad:"مشهد",birjand:"بیرجند",bojnurd:"بجنورد",
+ "chaharmahal":"چهارمحال",bakhtiari:"بختیاری",shahrekord:"شهرکرد",kohgiluyeh:"کهگیلویه",yasuj:"یاسوج",dezful:"دزفول",abadan:"آبادان",khorramshahr:"خرمشهر",
+ mahshahr:"ماهشهر",omidiyeh:"امیدیه",ramshir:"رامشیر",sardasht:"سردشت",natanz:"نطنز",fordow:"فردو",parchin:"پارچین",piranshahr:"پیرانشهر",mahabad:"مهاباد",
+ khasab:"خصب",ramhormoz:"رامهرمز",kuhestak:"کوهستک",bandar:"بندر",lavan:"لاوان",hengam:"هنگام",siri:"سیری",genaveh:"گناوه",deylam:"دیلم",behbahan:"بهبهان",shush:"شوش",andimeshk:"اندیمشک",susangerd:"سوسنگرد",izeh:"ایذه",masjed:"مسجد",bastak:"بستک",lengeh:"لنگه",parsian:"پارسیان",jiroft:"جیرفت",bam:"بم",iranshahr:"ایرانشهر",saravan:"سراوان",kashan:"کاشان",shahinshahr:"شاهین‌شهر",oman:"عمان","persian gulf":"خلیج فارس","strait of hormuz":"تنگه هرمز"};
+/* "Jask, Hormozgan" reads "جاسک، هرمزگان" in Persian when every part is a known name; otherwise as given */
+const placeName=(p,pf)=>{if(LANG!=="fa"||!p)return p||"";if(pf)return pf;const parts=p.split(/,\s*/).map(x=>PLACE_FA[x.toLowerCase()]);
+  return parts.every(Boolean)?parts.join("، "):p;};
+/* Report types arrive in title case ("Field Report"); the page uses sentence case */
+const typeName=a=>LANG==="fa"&&a.type_fa?a.type_fa:(a.type||"").split(" ").map((w,i)=>i&&!/^[A-Z]{2,}$/.test(w)?w.toLowerCase():w).join(" ");
+/* A middle dot reads as the Persian zero (۰), so Persian text separates with a comma */
+const SEP=()=>LANG==="fa"?"، ":" · ";
 const PIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>';
 function texts(scope){(scope||document).querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));}
 function clocks(){const n=new Date();
@@ -404,7 +454,7 @@ function clocks(){const n=new Date();
 function status(){
   const mins=(Date.now()-new Date(S.generated))/60000,st=!S.live?"off":mins>120?"stale":"live";
   $("pill").className="pill "+st;$("pillt").textContent=t(st);
-  $("upd").textContent=t("updated")+": "+fmtTime(S.generated,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hour12:false})+" "+t("irst")+" · "+ago(S.generated);
+  $("upd").textContent=t("updated")+": "+fmtTime(S.generated,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hour12:false})+" "+t("irst")+SEP()+ago(S.generated);
 }
 function renderStatus(){
   const lv=S.level;$("status").style.setProperty("--lv",LVC[lv]||"var(--faint)");
@@ -412,19 +462,23 @@ function renderStatus(){
   $("mean").textContent=lv?(T[LANG].mean[lv]||""):"";
   const SG=S.signals||[],RK={ok:0,watch:1,alert:2};
   const hot=SG.filter(g=>g.state!=="ok").sort((a,b)=>RK[b.state]-RK[a.state]),al=hot.filter(g=>g.state==="alert").length;
-  const lst=hot.map(g=>t("s_"+g.id).split(/[,،]/)[0]+(g.id.startsWith("odds")?" ("+pairName(g.pair)+")":"")).join(LANG==="fa"?"، ":", ");
-  $("sigsum").textContent=!SG.length?"":!hot.length?t("sig_none"):t(al?"sig_alert":"sig_watch",{n:num(hot.length),t:num(SG.length),a:num(al),l:lst});
+  const lab=g=>{const x=t("s_"+g.id).split(/[,،]/)[0];return (LANG==="en"?x.charAt(0).toLowerCase()+x.slice(1):x)+(g.id.startsWith("odds")?" ("+pairName(g.pair)+")":"");};
+  const lst=hot.map(lab).join(LANG==="fa"?"، ":", ");
+  $("sigsum").textContent=!SG.length?"":!hot.length?t("sig_none",{t:num(SG.length)}):t(al?"sig_alert":"sig_watch",{n:num(hot.length),t:num(SG.length),a:num(al),l:lst});
   const I=S.ind||{},ev=I.evac24||0,nt=I.notam24||0,n=[];
+  const fact=(cls,k,v)=>`<div class="fact ${cls}"><dt><i aria-hidden="true"></i>${t(k)}</dt><dd>${num(v)}</dd></div>`;
+  $("facts").innerHTML=S.ind?`<h2 id="facts-h">${t("facts_h")}</h2><dl>`+fact(ev?"alert":"","f_evac",ev)+fact(nt>=3?"alert":nt?"watch":"","f_air",nt)+fact("","f_rep",S.count_alerts||0)+"</dl>":"";
+  $("facts").hidden=!S.ind;
   if(ev)n.push(`<a class="ntc alert" href="#reports"><i></i>${esc(t("n_evac",{n:num(ev)}))}</a>`);
   if(nt)n.push(`<a class="ntc ${nt>=3?"alert":"watch"}" href="#reports"><i></i>${esc(t("n_air",{n:num(nt)}))}</a>`);
   if(!n.length&&S.ind)n.push(`<span class="ntc ok"><i></i>${esc(t("n_none"))}</span>`);
   $("notices").innerHTML=n.join("");
   status();
 }
-function item(a){const p=LANG==="fa"&&a.fa?a.fa:a.en,ty=LANG==="fa"&&a.type_fa?a.type_fa:a.type,has=a.lat!=null;
-  return `<li class="rep"${has?` data-k="${a.k}"`:""}><div class="r1"><span class="tp-l"><i style="background:${esc(a.color)}"></i>${esc(ty)}</span>${a.verified?`<span class="ver">${t("verified")}</span>`:""}<time datetime="${esc(a.t)}">${fmtTime(a.t,{hour:"2-digit",minute:"2-digit",hour12:false})} · ${ago(a.t)}</time></div>`+
-   `<div class="place">${esc(a.place)}</div><div class="desc" dir="${LANG==="fa"&&a.fa?"rtl":"auto"}">${esc(p)}</div>`+
-   (has?`<button class="onmap" data-k="${a.k}" aria-label="${esc(t("onmap_l",{p:a.place||ty}))}">${PIN}<span aria-hidden="true">${t("onmap")}</span></button>`:"")+`</li>`;}
+function item(a){const p=LANG==="fa"&&a.fa?a.fa:a.en,ty=typeName(a),pl=placeName(a.place,a.place_fa),has=a.lat!=null;
+  return `<li class="rep"${has?` data-k="${a.k}"`:""}><div class="r1"><span class="tp-l"><i style="background:${esc(a.color)}"></i>${esc(ty)}</span>${a.verified?`<span class="ver">${t("verified")}</span>`:""}<time datetime="${esc(a.t)}"><bdi>${fmtTime(a.t,{hour:"2-digit",minute:"2-digit",hour12:false})}</bdi>${SEP()}<bdi>${ago(a.t)}</bdi></time></div>`+
+   `<div class="place"><bdi>${esc(pl)}</bdi></div>`+(p?`<div class="desc" dir="${LANG==="fa"&&a.fa?"rtl":"auto"}">${esc(p)}</div>`:"")+
+   (has?`<button class="onmap" data-k="${a.k}" aria-label="${esc(t("onmap_l",{p:pl||ty}))}" title="${esc(t("onmap_l",{p:pl||ty}))}">${PIN}</button>`:"")+`</li>`;}
 function renderLatest(){const top=S.top||[];
   $("latest").innerHTML=top.length?top.map(item).join(""):`<li class="empty">${t("feed_none")}</li>`;
   $("allrep").textContent=t("all_rep",{n:num(S.count_alerts)});}
@@ -434,7 +488,7 @@ boot();
 </script>
       <section class="panel" data-a style="--a:sig" id="signals" aria-labelledby="sig-h">
         <div class="ph"><h2 id="sig-h" data-i="sig_h"></h2><span class="sub" data-i="sig_src"></span></div>
-        <div class="sigs" id="sigs"></div>
+        <ul class="sigs" id="sigs"></ul>
         <details class="prep" id="prepare"><summary data-i="prep_h"></summary><div class="body" data-h="prep"></div></details>
         <p class="note" data-i="sig_note"></p>
       </section>
@@ -487,7 +541,7 @@ boot();
           <ol class="aip" id="ai"></ol>
           <p class="note" id="ainote"></p>
         </section>
-        <section class="panel" aria-labelledby="news-h"><div class="ph"><h2 id="news-h" data-i="news_h"></h2></div><ul class="news" id="news"></ul></section>
+        <section class="panel" aria-labelledby="news-h"><div class="ph"><h2 id="news-h" data-i="news_h"></h2></div><ul class="news" id="hl"></ul></section>
       </div>
       <section class="panel" aria-labelledby="st-h">
         <div class="ph"><h2 id="st-h" data-i="st_h"></h2><span class="sub" id="stn"></span></div>
@@ -518,7 +572,7 @@ const TM={
   hist_h:"Market-implied odds over time",r30:"1M",r90:"3M",r180:"6M",rall:"1Y",reset:"Reset zoom",loading:"Loading…",nodata:"No comparable contract",hist_none:"History unavailable.",
   sig_h:"Early-warning signals",sig_src:"Rule-based, updated hourly",
   st_ok:"Normal",st_watch:"Elevated",st_alert:"High",
-  b_odds:"{d1} pts in 24 h, {d7} pts in 7 days",b_kin:"6-day mean {b}/day ({r}×)",b_evac:"Any notice is treated as high",b_air:"Closures and restrictions over Iran",b_tone:"{d} de-escalatory, of {n} headlines",
+  b_odds:"{d1} pts in 24 h, {d7} pts in 7 days",b_kin:"6-day mean {b}/day ({r}×)",b_kin_build:"Baseline still building ({d} of 6 days)",i_building:"Still building ({d} of 6 days)",b_evac:"Any notice is treated as high",b_air:"Closures and restrictions over Iran",b_tone:"{d} de-escalatory, of {n} headlines",
   sig_note:"Each source is compared with its own recent normal using fixed thresholds listed under Methodology. Signals show change, not timing: they cannot say whether or when an attack will happen. Follow official civil-defence instructions.",
   hist_aria:"Chart of market-implied odds, {h}. Latest: {v}. Use the left and right arrow keys to read past days.",
   hist_note:"Daily reading at 12:00 UTC, interpolated between Polymarket contract deadlines to exactly 7 or 30 days ahead, so it can differ slightly from the contract shown above. Gaps are days with no comparable open contract. Drag across the chart to zoom, double-click to reset. Market-implied, not a forecast.",
@@ -538,7 +592,7 @@ const TM={
   method_h:"Methodology and sources",privacy_h:"Privacy",disc_h:"Disclaimer",lic_h:"License and attribution",
   l_tg:"Updates on Telegram",l_src:"Source code",l_raw:"Raw data",
   prep:"<ol><li>Know where you would shelter: a basement or an inner room or corridor with no windows, below the top floor. Stay away from windows and glass.</li><li>Keep water for at least 3 days (about 4 litres per person per day), food that needs no cooking, regular medicines, a first-aid kit, a torch, a power bank and a battery radio.</li><li>Put ID, passports, key documents, cash and spare glasses in one bag you can take quickly.</li><li>Download the <a href='map.html' download='quiet_lantern_map.html'>offline map</a> now. It works with no internet connection.</li><li>Agree a meeting place with family and one contact outside your city, in case phones or the internet are cut.</li><li>Keep fuel in your car above half and know two ways out of your area.</li><li>If you hear explosions, go to your shelter spot and stay there until it is quiet. Do not go outside to film, and stay away from military, security and industrial sites.</li><li>Follow instructions from official civil-defence and emergency services.</li></ol><p class='note'>Based on Red Cross and civil-defence household preparedness guidance.</p>",
-  method:"<p><b>Early-warning signals.</b> Market odds (7-day, from the odds history): high at 50% or more, or a rise of 15 points in 7 days; elevated at 25% or more, or a rise of 7 points. Kinetic reports: high when the last 24 h are at least 3 times the 6-day daily mean and number 10 or more; elevated at 1.5 times and 5 or more. Evacuation notices: any is high. Airspace notices: 1 or 2 elevated, 3 or more high. Escalatory headlines: 5 or more elevated, 15 or more high, unless de-escalatory headlines are at least 5 and more than half as many. No combined probability is computed.</p><p>Reports are pulled hourly from a location-report feed. Only general civilian-safety information is shown: explosions and strikes, evacuation advice, airspace notices and earthquakes. Most are citizen and field reports and are not independently verified; items marked Verified are verified by the source.</p><p>The ground activity indicator counts attack, strike and field reports in the last 24 hours against the mean of the previous six days, adds evacuation and airspace notices, and adjusts for the tone of Iran-related headlines from Al Jazeera, BBC, BBC Persian, Reuters, AP and DW. Levels: Low, Elevated, High, Severe.</p><p>Probabilities of renewed hostilities are read from Polymarket's public ceasefire contracts (US–Iran and Israel–Iran). They reflect traders' pricing and can move quickly; they are not an assessment by this project.</p><p>Statements and OSINT: official channels (White House, Truth Social via the trumpstruth.org archive, US Department of War, Kremlin, UK Government, UN, IAEA), party media (IRNA, Press TV, Fars, IDF) and open-source monitoring accounts on Telegram and Bluesky (CTP-ISW, ISW, Bellingcat, GeoConfirmed, OSINTdefender and others). Posts are kept when they mention Iran or a regional actor together with a conflict term; the key point is the post's own lead text.</p><p>Key developments, when shown, are synthesised by a language model through OpenRouter from the collected items only. Every point must cite its source items; uncited points are discarded.</p>",
+  method:"<p><b>Early-warning signals.</b> Market odds (7-day, from the odds history): high at 50% or more, or a rise of 15 points in 7 days; elevated at 25% or more, or a rise of 7 points. Kinetic reports: high when the last 24 h are at least 3 times the 6-day daily mean and number 10 or more; elevated at 1.5 times and 5 or more. Both numbers count the reports shown on this page. Until 3 days of history are recorded the baseline is still building: no ratio is shown and this signal is at most elevated (10 or more reports). Evacuation notices: any is high. Airspace notices: 1 or 2 elevated, 3 or more high. Escalatory headlines: 5 or more elevated, 15 or more high, unless de-escalatory headlines are at least 5 and more than half as many. No combined probability is computed.</p><p>Reports are pulled hourly from a location-report feed. Only general civilian-safety information is shown: explosions and strikes, evacuation advice, airspace notices and earthquakes. Most are citizen and field reports and are not independently verified; items marked Verified are verified by the source.</p><p>The ground activity indicator counts attack, strike and field reports in the last 24 hours against the mean of the previous six days, adds evacuation and airspace notices, and adjusts for the tone of Iran-related headlines from Al Jazeera, BBC, BBC Persian, Reuters, AP and DW. Levels: Low, Elevated, High, Severe.</p><p>Probabilities of renewed hostilities are read from Polymarket's public ceasefire contracts (US–Iran and Israel–Iran). They reflect traders' pricing and can move quickly; they are not an assessment by this project.</p><p>Statements and OSINT: official channels (White House, Truth Social via the trumpstruth.org archive, US Department of War, Kremlin, UK Government, UN, IAEA), party media (IRNA, Press TV, Fars, IDF) and open-source monitoring accounts on Telegram and Bluesky (CTP-ISW, ISW, Bellingcat, GeoConfirmed, OSINTdefender and others). Posts are kept when they mention Iran or a regional actor together with a conflict term; the key point is the post's own lead text.</p><p>Key developments, when shown, are synthesised by a language model through OpenRouter from the collected items only. Every point must cite its source items; uncited points are discarded.</p>",
   privacy:"<p>This page sets no cookies, runs no analytics or tracking scripts, and has no accounts, forms or comments. The project does not collect, store or sell personal data.</p><p>Your language, theme and last-opened section are kept only in your browser's local storage and never leave your device.</p><p>The page is hosted on GitHub Pages. GitHub may log your IP address and request details under the <a href='https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement' target='_blank' rel='noopener'>GitHub Privacy Statement</a>.</p><p>Map tiles are requested from the OpenStreetMap Foundation's servers only when the map is displayed. This shares your IP address and the map area viewed with the OSMF under its <a href='https://osmfoundation.org/wiki/Privacy_Policy' target='_blank' rel='noopener'>privacy policy</a>.</p><p>Links to sources open the original sites, which apply their own policies. The Telegram channel is subject to Telegram's terms; the project's bot only publishes and does not read messages.</p><p>If you are in Iran, access to foreign websites may be monitored. Use a trusted circumvention tool and avoid sharing the page from accounts linked to your identity.</p>",
   disc:"<p>Information is aggregated automatically from public sources and is largely unverified. It is provided as is, without warranty of accuracy, completeness or timeliness.</p><p>This page is not an emergency service and does not replace official civil defence instructions. Do not rely on it alone for decisions affecting personal safety.</p><p>Market-implied probabilities and the activity indicator are descriptive measures, not predictions or advice. Statements by governments and party media are reproduced as claims of their authors. Inclusion of a source does not imply endorsement.</p>",
   lic:"<p>The source code is released under the <a href='"+REPO+"/blob/main/LICENSE' target='_blank' rel='noopener'>MIT License</a>.</p><p>Data and text remain the property of their respective sources: field and citizen reports, news organisations, official channels and OSINT accounts (quoted under their own terms), Polymarket market data, and map data © <a href='https://www.openstreetmap.org/copyright' target='_blank' rel='noopener'>OpenStreetMap contributors</a> (ODbL). Map rendering by Leaflet (BSD-2-Clause), charts by uPlot (MIT). The offline map uses Natural Earth (public domain) and geoBoundaries province outlines from OpenStreetMap (ODbL). Font: Vazirmatn (SIL OFL).</p>",
@@ -547,7 +601,7 @@ const TM={
   hist_h:"روند احتمال بر پایه بازار",r30:"۱ ماه",r90:"۳ ماه",r180:"۶ ماه",rall:"۱ سال",reset:"بازنشانی بزرگ‌نمایی",loading:"در حال بارگذاری…",nodata:"قرارداد قابل‌مقایسه‌ای نیست",hist_none:"تاریخچه در دسترس نیست.",
   sig_h:"نشانه‌های هشدار زودهنگام",sig_src:"قاعده‌محور، به‌روزرسانی ساعتی",
   st_ok:"عادی",st_watch:"افزایش‌یافته",st_alert:"بالا",
-  b_odds:"{d1} واحد در ۲۴ ساعت، {d7} واحد در ۷ روز",b_kin:"میانگین ۶ روز {b} در روز ({r} برابر)",b_evac:"هر هشدار تخلیه، سطح بالا شمرده می‌شود",b_air:"بستن یا محدودیت حریم هوایی ایران",b_tone:"{d} کاهش‌دهنده تنش، از {n} سرخط",
+  b_odds:"{d1} واحد در ۲۴ ساعت، {d7} واحد در ۷ روز",b_kin:"میانگین ۶ روز {b} در روز ({r} برابر)",b_kin_build:"میانگین پایه هنوز در حال شکل‌گیری است ({d} از ۶ روز)",i_building:"در حال شکل‌گیری ({d} از ۶ روز)",b_evac:"هر هشدار تخلیه، سطح بالا شمرده می‌شود",b_air:"بستن یا محدودیت حریم هوایی ایران",b_tone:"{d} کاهش‌دهنده تنش، از {n} سرخط",
   sig_note:"هر منبع با سطح عادی اخیر خودش و با آستانه‌های ثابتی که در بخش روش‌شناسی آمده مقایسه می‌شود. این نشانه‌ها تغییر را نشان می‌دهند، نه زمان را: نمی‌توانند بگویند حمله‌ای رخ می‌دهد یا کی. از دستورهای رسمی پدافند غیرعامل پیروی کنید.",
   hist_aria:"نمودار احتمال بر پایه بازار، {h}. آخرین مقدار: {v}. با کلیدهای جهت چپ و راست روزهای گذشته را بخوانید.",
   hist_note:"خوانش روزانه ساعت ۱۲:۰۰ به وقت جهانی، با درون‌یابی میان سررسید قراردادهای پلی‌مارکت برای دقیقاً ۷ یا ۳۰ روز آینده؛ از این رو ممکن است اندکی با قرارداد بالا تفاوت داشته باشد. فاصله‌های خالی روزهایی هستند که قرارداد قابل‌مقایسه‌ای باز نبوده است. برای بزرگ‌نمایی روی نمودار بکشید و برای بازنشانی دوبار کلیک کنید. برآورد بازار است، نه پیش‌بینی.",
@@ -567,11 +621,11 @@ const TM={
   method_h:"روش‌شناسی و منابع",privacy_h:"حریم خصوصی",disc_h:"سلب مسئولیت",lic_h:"مجوز و منابع",
   l_tg:"کانال تلگرام",l_src:"کد منبع",l_raw:"داده خام",
   prep:"<ol><li>بدانید کجا پناه می‌گیرید: زیرزمین، یا اتاق یا راهروی داخلی بدون پنجره، پایین‌تر از طبقه آخر. از پنجره و شیشه دور بمانید.</li><li>آب دست‌کم برای ۳ روز (حدود ۴ لیتر برای هر نفر در روز)، غذای بی‌نیاز از پخت، داروهای همیشگی، جعبه کمک‌های اولیه، چراغ‌قوه، پاوربانک و رادیوی باتری‌دار نگه دارید.</li><li>کارت شناسایی، گذرنامه، مدارک مهم، پول نقد و عینک یدک را در یک کیف آماده بگذارید.</li><li>همین حالا <a href='map.html' download='quiet_lantern_map.html'>نقشه آفلاین</a> را دانلود کنید. بدون اینترنت هم کار می‌کند.</li><li>با خانواده یک محل دیدار و یک فرد رابط در شهری دیگر تعیین کنید، برای وقتی که تلفن یا اینترنت قطع شود.</li><li>باک خودرو را بیش از نیمه پر نگه دارید و دو مسیر خروج از محله‌تان را بشناسید.</li><li>اگر صدای انفجار شنیدید، به محل پناه بروید و تا آرام شدن اوضاع همان‌جا بمانید. برای فیلم‌برداری بیرون نروید و از مراکز نظامی، امنیتی و صنعتی دور بمانید.</li><li>از دستورهای رسمی پدافند غیرعامل و امدادگران پیروی کنید.</li></ol><p class='note'>بر پایه راهنمای آمادگی خانوار صلیب سرخ و پدافند غیرعامل.</p>",
-  method:"<p><b>نشانه‌های هشدار زودهنگام.</b> برآورد بازار (۷ روزه، از تاریخچه): ۵۰٪ یا بیشتر، یا ۱۵ واحد افزایش در ۷ روز، بالا؛ ۲۵٪ یا بیشتر، یا ۷ واحد افزایش، افزایش‌یافته. گزارش‌های درگیری: اگر ۲۴ ساعت اخیر دست‌کم ۳ برابر میانگین روزانه ۶ روز قبل و ۱۰ مورد یا بیشتر باشد، بالا؛ ۱٫۵ برابر و ۵ مورد یا بیشتر، افزایش‌یافته. هشدار تخلیه: هر مورد، بالا. اطلاعیه حریم هوایی: ۱ یا ۲ مورد افزایش‌یافته، ۳ یا بیشتر بالا. سرخط‌های تنش‌زا: ۵ یا بیشتر افزایش‌یافته، ۱۵ یا بیشتر بالا، مگر آنکه سرخط‌های کاهش تنش دست‌کم ۵ و بیش از نصف آن‌ها باشند. هیچ احتمال ترکیبی محاسبه نمی‌شود.</p><p>گزارش‌ها هر ساعت از یک منبع گزارش‌های مکان‌دار دریافت می‌شوند. فقط اطلاعات عمومی ایمنی شهروندان نمایش داده می‌شود: انفجار و اصابت، توصیه به تخلیه، اطلاعیه‌های حریم هوایی و زلزله. بیشتر آن‌ها گزارش‌های شهروندی و میدانی‌اند و به‌طور مستقل تأیید نشده‌اند؛ موارد «تأییدشده» توسط خود منبع تأیید شده‌اند.</p><p>شاخص فعالیت میدانی تعداد گزارش‌های حمله، اصابت و میدانی در ۲۴ ساعت گذشته را با میانگین شش روز قبل مقایسه می‌کند، هشدارهای تخلیه و اطلاعیه‌های حریم هوایی را می‌افزاید و لحن سرخط‌های مرتبط با ایران را در نظر می‌گیرد. سطوح: پایین، افزایش‌یافته، بالا، بحرانی.</p><p>احتمال ازسرگیری درگیری از قراردادهای عمومی آتش‌بس در پلی‌مارکت (آمریکا–ایران و اسرائیل–ایران) خوانده می‌شود. این ارقام قیمت‌گذاری معامله‌گران است و ارزیابی این پروژه نیست.</p><p>بیانیه‌ها و اوسینت: کانال‌های رسمی (کاخ سفید، تروث سوشال از طریق آرشیو trumpstruth.org، وزارت جنگ آمریکا، کرملین، دولت بریتانیا، سازمان ملل، آژانس بین‌المللی انرژی اتمی)، رسانه‌های وابسته به طرفین (ایرنا، پرس‌تی‌وی، فارس، ارتش اسرائیل) و حساب‌های پایش منابع باز در تلگرام و بلواسکای. نکته کلیدی متن آغازین خود پست است.</p><p>«تحولات کلیدی» در صورت نمایش، توسط یک مدل زبانی از طریق OpenRouter و فقط بر اساس موارد گردآوری‌شده تهیه می‌شود. هر نکته باید به منابع خود ارجاع دهد؛ نکات بدون ارجاع حذف می‌شوند.</p>",
+  method:"<p><b>نشانه‌های هشدار زودهنگام.</b> برآورد بازار (۷ روزه، از تاریخچه): ۵۰٪ یا بیشتر، یا ۱۵ واحد افزایش در ۷ روز، بالا؛ ۲۵٪ یا بیشتر، یا ۷ واحد افزایش، افزایش‌یافته. گزارش‌های درگیری: اگر ۲۴ ساعت اخیر دست‌کم ۳ برابر میانگین روزانه ۶ روز قبل و ۱۰ مورد یا بیشتر باشد، بالا؛ ۱٫۵ برابر و ۵ مورد یا بیشتر، افزایش‌یافته. هر دو عدد از همین گزارش‌های نمایش‌داده‌شده در این صفحه شمرده می‌شوند. تا وقتی ۳ روز داده جمع نشده، میانگین پایه در حال شکل‌گیری است: نسبتی نشان داده نمی‌شود و این نشانه حداکثر «افزایش‌یافته» است (۱۰ گزارش یا بیشتر). هشدار تخلیه: هر مورد، بالا. اطلاعیه حریم هوایی: ۱ یا ۲ مورد افزایش‌یافته، ۳ یا بیشتر بالا. سرخط‌های تنش‌زا: ۵ یا بیشتر افزایش‌یافته، ۱۵ یا بیشتر بالا، مگر آنکه سرخط‌های کاهش تنش دست‌کم ۵ و بیش از نصف آن‌ها باشند. هیچ احتمال ترکیبی محاسبه نمی‌شود.</p><p>گزارش‌ها هر ساعت از یک منبع گزارش‌های مکان‌دار دریافت می‌شوند. فقط اطلاعات عمومی ایمنی شهروندان نمایش داده می‌شود: انفجار و اصابت، توصیه به تخلیه، اطلاعیه‌های حریم هوایی و زلزله. بیشتر آن‌ها گزارش‌های شهروندی و میدانی‌اند و به‌طور مستقل تأیید نشده‌اند؛ موارد «تأییدشده» توسط خود منبع تأیید شده‌اند.</p><p>شاخص فعالیت میدانی تعداد گزارش‌های حمله، اصابت و میدانی در ۲۴ ساعت گذشته را با میانگین شش روز قبل مقایسه می‌کند، هشدارهای تخلیه و اطلاعیه‌های حریم هوایی را می‌افزاید و لحن سرخط‌های مرتبط با ایران را در نظر می‌گیرد. سطوح: پایین، افزایش‌یافته، بالا، بحرانی.</p><p>احتمال ازسرگیری درگیری از قراردادهای عمومی آتش‌بس در پلی‌مارکت (آمریکا–ایران و اسرائیل–ایران) خوانده می‌شود. این ارقام قیمت‌گذاری معامله‌گران است و ارزیابی این پروژه نیست.</p><p>بیانیه‌ها و اوسینت: کانال‌های رسمی (کاخ سفید، تروث سوشال از طریق آرشیو trumpstruth.org، وزارت جنگ آمریکا، کرملین، دولت بریتانیا، سازمان ملل، آژانس بین‌المللی انرژی اتمی)، رسانه‌های وابسته به طرفین (ایرنا، پرس‌تی‌وی، فارس، ارتش اسرائیل) و حساب‌های پایش منابع باز در تلگرام و بلواسکای. نکته کلیدی متن آغازین خود پست است.</p><p>«تحولات کلیدی» در صورت نمایش، توسط یک مدل زبانی از طریق OpenRouter و فقط بر اساس موارد گردآوری‌شده تهیه می‌شود. هر نکته باید به منابع خود ارجاع دهد؛ نکات بدون ارجاع حذف می‌شوند.</p>",
   privacy:"<p>این صفحه هیچ کوکی‌ای ذخیره نمی‌کند، هیچ ابزار آمار یا ردیابی ندارد و فاقد حساب کاربری، فرم یا بخش نظرات است. این پروژه هیچ داده شخصی‌ای جمع‌آوری، ذخیره یا فروش نمی‌کند.</p><p>انتخاب زبان، پوسته و آخرین بخش بازشده فقط در حافظه محلی مرورگر شما نگه داشته می‌شود و از دستگاه شما خارج نمی‌شود.</p><p>این صفحه روی GitHub Pages میزبانی می‌شود. گیت‌هاب ممکن است نشانی IP و جزئیات درخواست شما را طبق <a href='https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement' target='_blank' rel='noopener'>بیانیه حریم خصوصی گیت‌هاب</a> ثبت کند.</p><p>کاشی‌های نقشه فقط هنگام نمایش نقشه از سرورهای بنیاد اوپن‌استریت‌مپ دریافت می‌شوند. در این حالت نشانی IP شما و محدوده نقشه دیده‌شده طبق <a href='https://osmfoundation.org/wiki/Privacy_Policy' target='_blank' rel='noopener'>سیاست حریم خصوصی</a> این بنیاد در اختیار آن قرار می‌گیرد.</p><p>پیوندهای منابع، سایت اصلی را باز می‌کنند که سیاست‌های خود را دارد. کانال تلگرام تابع قوانین تلگرام است؛ ربات پروژه فقط منتشر می‌کند و پیامی نمی‌خواند.</p><p>اگر در ایران هستید، دسترسی به سایت‌های خارجی ممکن است پایش شود. از ابزار عبور از فیلتر مطمئن استفاده کنید و صفحه را از حساب‌های مرتبط با هویت خود به اشتراک نگذارید.</p>",
   disc:"<p>اطلاعات به‌صورت خودکار از منابع عمومی گردآوری می‌شود و بیشتر آن تأییدنشده است. این اطلاعات «همان‌گونه که هست» و بدون هیچ تضمینی درباره درستی، کامل بودن یا به‌روز بودن ارائه می‌شود.</p><p>این صفحه خدمات اضطراری نیست و جایگزین دستورالعمل‌های رسمی پدافند غیرعامل نیست. برای تصمیم‌های مربوط به ایمنی شخصی فقط به آن تکیه نکنید.</p><p>احتمال‌های برآمده از بازار و شاخص فعالیت، سنجه‌هایی توصیفی‌اند، نه پیش‌بینی یا توصیه. بیانیه‌های دولت‌ها و رسانه‌های وابسته به‌عنوان ادعای گویندگان آن‌ها بازنشر می‌شوند. ذکر یک منبع به معنای تأیید آن نیست.</p>",
   lic:"<p>کد منبع با <a href='"+REPO+"/blob/main/LICENSE' target='_blank' rel='noopener'>مجوز MIT</a> منتشر شده است.</p><p>داده‌ها و متن‌ها متعلق به منابع خود هستند: گزارش‌های میدانی و مردمی، رسانه‌ها، کانال‌های رسمی و حساب‌های اوسینت (نقل‌شده طبق شرایط خودشان)، داده‌های بازار پلی‌مارکت، و داده نقشه © <a href='https://www.openstreetmap.org/copyright' target='_blank' rel='noopener'>مشارکت‌کنندگان اوپن‌استریت‌مپ</a> (ODbL). نمایش نقشه با Leaflet (BSD-2-Clause) و نمودارها با uPlot (MIT). نقشه آفلاین از Natural Earth (مالکیت عمومی) و مرز استان‌های geoBoundaries برگرفته از اوپن‌استریت‌مپ (ODbL) استفاده می‌کند. قلم: Vazirmatn (SIL OFL).</p>",
-  foot:"سوسو · کانال تلگرام <a href='{tg}' target='_blank' rel='noopener'>{ch}</a> · <a href='"+REPO+"' target='_blank' rel='noopener'>کد منبع</a> · داده خام: <a href='data/active_zones.json'>گزارش‌ها</a>، <a href='data/brief.json'>خلاصه</a> · <a href='#privacy'>حریم خصوصی</a>"}
+  foot:"سوسو | کانال تلگرام <a href='{tg}' target='_blank' rel='noopener'>{ch}</a> | <a href='"+REPO+"' target='_blank' rel='noopener'>کد منبع</a> | داده خام: <a href='data/active_zones.json'>گزارش‌ها</a>، <a href='data/brief.json'>خلاصه</a> | <a href='#privacy'>حریم خصوصی</a>"}
 };
 for(const l in TM)Object.assign(T[l],TM[l]);
 let FILTER=null,SFILTER=null,FEEDN=15,STN=10;
@@ -609,12 +663,12 @@ function chrome(){
 /* Overview */
 function overview(){
   const I=D.ind||{},SG=D.signals||[],sgn=v=>v==null?"–":(v>0?"+":v<0?"−":"")+num(Math.abs(v));
-  const arrow={up:"↑",down:"↓",flat:"→"};
+  const arrow={up:"↑",down:"↓",flat:""};
   const sv=g=>g.id.startsWith("odds")?pct(g.value):num(g.value);
-  const sb=g=>g.id.startsWith("odds")?t("b_odds",{d1:sgn(g.ch1),d7:sgn(g.ch7)}):g.id==="kinetic"?t("b_kin",{b:num(g.base),r:num(Math.round(g.ratio*10)/10)})
+  const sb=g=>g.id.startsWith("odds")?t("b_odds",{d1:sgn(g.ch1),d7:sgn(g.ch7)}):g.id==="kinetic"?(g.building||!g.ratio?t("b_kin_build",{d:num(g.base_days||0)}):t("b_kin",{b:num(g.base),r:num(Math.round(g.ratio*10)/10)}))
     :g.id==="evac"?t("b_evac"):g.id==="airspace"?t("b_air"):t("b_tone",{d:num(g.deesc),n:num(g.of)});
   $("signals").hidden=!SG.length;
-  $("sigs").innerHTML=SG.map(g=>`<div class="sig ${g.state}"><div class="t"><span>${t("s_"+g.id)}</span><span class="st"><i aria-hidden="true"></i>${t("st_"+g.state)}</span></div><div class="v" dir="ltr">${sv(g)}<small aria-hidden="true">${arrow[g.trend]||""}</small></div><div class="b">${sb(g)}</div></div>`).join("");
+  $("sigs").innerHTML=SG.map(g=>`<li class="sig ${g.state}"><div><div class="t">${t("s_"+g.id)}</div><div class="b">${sb(g)}</div></div><div class="v">${sv(g)}${arrow[g.trend]?`<small aria-hidden="true">${arrow[g.trend]}</small>`:""}</div><span class="st"><i aria-hidden="true"></i>${t("st_"+g.state)}</span></li>`).join("");
   const pairs={};D.odds.forEach(r=>(pairs[r.pair]=pairs[r.pair]||{})[r.horizon]=r);
   const cell=r=>r?`<a class="meter" href="${esc(r.url)}" target="_blank" rel="noopener"><span class="n" style="color:${pcol(r.pct)}">${pct(r.pct)}</span><span class="track"><span class="fill" style="width:${r.pct}%;background:${pcol(r.pct)}"></span></span></a><div class="od">${t("by")} ${r.deadline_iso?fmtTime(r.deadline_iso,{day:"numeric",month:"short",year:"numeric"}):esc(r.deadline)}</div>`:"–";
   $("odds").innerHTML=Object.keys(pairs).length?`<table class="otable"><tr><th>${t("pair")}</th><th>${t("d7")}</th><th>${t("d30")}</th></tr>`+
@@ -622,21 +676,13 @@ function overview(){
     :`<div class="empty">${t("odds_na")}</div>`;
   $("lvtag").textContent=D.level?(T[LANG].lv[D.level]||D.level):"–";$("lvtag").style.color=LVC[D.level]||"var(--dim)";
   const ir=(a,b)=>`<div class="irow"><span class="dim">${a}</span><span>${b}</span></div>`;
-  $("ind").innerHTML=D.ind?ir(t("i_kin"),num(I.kinetic24))+ir(t("i_base"),num(I.kinetic_base))+ir(t("i_ratio"),num(I.ratio)+"×")
+  const ready=I.ratio!=null&&I.base_ready!==false;
+  $("ind").innerHTML=D.ind?ir(t("i_kin"),num(I.kinetic24))+ir(t("i_base"),ready?num(I.kinetic_base):t("i_building",{d:num(I.base_days||0)}))+ir(t("i_ratio"),ready?num(I.ratio)+"×":"–")
     +ir(t("i_evac"),num(I.evac24))+ir(t("i_notam"),num(I.notam24))+ir(t("i_tone"),t("i_tone_v",{e:num(I.esc),d:num(I.deesc),n:num(I.headlines)})):`<div class="empty">–</div>`;
   if(HC.u)drawHist();
 }
 
 /* Reports: search folds case, Arabic/Persian letter variants, digits, diacritics and ZWNJ; Latin place names also match their Persian names */
-const PLACE_FA={tehran:"تهران",alborz:"البرز",karaj:"کرج",isfahan:"اصفهان",esfahan:"اصفهان",fars:"فارس",shiraz:"شیراز",khuzestan:"خوزستان",ahvaz:"اهواز",ahwaz:"اهواز",
- hormozgan:"هرمزگان","bandar abbas":"بندرعباس",jask:"جاسک",qeshm:"قشم",kish:"کیش",larak:"لارک",hormuz:"هرمز",minab:"میناب",sirik:"سیریک",bushehr:"بوشهر",asaluyeh:"عسلویه",kangan:"کنگان",
- kerman:"کرمان",sistan:"سیستان",baluchestan:"بلوچستان",zahedan:"زاهدان",chabahar:"چابهار",konarak:"کنارک",yazd:"یزد",semnan:"سمنان",qom:"قم",markazi:"مرکزی",arak:"اراک",
- hamadan:"همدان",kermanshah:"کرمانشاه",kurdistan:"کردستان",sanandaj:"سنندج",ilam:"ایلام",lorestan:"لرستان",khorramabad:"خرم‌آباد",borujerd:"بروجرد",
- "east azerbaijan":"آذربایجان شرقی","west azerbaijan":"آذربایجان غربی",azerbaijan:"آذربایجان",tabriz:"تبریز",urmia:"ارومیه",ardabil:"اردبیل",zanjan:"زنجان",qazvin:"قزوین",
- gilan:"گیلان",rasht:"رشت",mazandaran:"مازندران",sari:"ساری",golestan:"گلستان",gorgan:"گرگان",khorasan:"خراسان",mashhad:"مشهد",birjand:"بیرجند",bojnurd:"بجنورد",
- "chaharmahal":"چهارمحال",bakhtiari:"بختیاری",shahrekord:"شهرکرد",kohgiluyeh:"کهگیلویه",yasuj:"یاسوج",dezful:"دزفول",abadan:"آبادان",khorramshahr:"خرمشهر",
- mahshahr:"ماهشهر",omidiyeh:"امیدیه",ramshir:"رامشیر",sardasht:"سردشت",natanz:"نطنز",fordow:"فردو",parchin:"پارچین",piranshahr:"پیرانشهر",mahabad:"مهاباد",
- khasab:"خصب",oman:"عمان","persian gulf":"خلیج فارس","strait of hormuz":"تنگه هرمز"};
 const fold=x=>(x||"").toLowerCase().normalize("NFKC")
   .replace(/[\u064A\u0649]/g,"ی").replace(/\u0643/g,"ک").replace(/[\u0623\u0625\u0622]/g,"ا").replace(/\u0629/g,"ه").replace(/\u0624/g,"و")
   .replace(/[\u064B-\u065F\u0670\u0640\u200C\u200D]/g,"")
@@ -650,7 +696,7 @@ function rows(){const q=fold($("q").value.trim()),terms=q?q.split(" "):[];
   return D.alerts.filter(a=>(!FILTER||a.type===FILTER)&&(!terms.length||terms.every(w=>hay(a).includes(w))));}
 function chipsHTML(){return `<button class="chip" data-f="" aria-pressed="${!FILTER}">${t("all")} ${num(D.alerts.length)}</button>`+
   D.by_layer.map(b=>{const c=(D.alerts.find(a=>a.type===b.en)||{}).color||"#8a8f98";
-    return `<button class="chip" data-f="${esc(b.en)}" aria-pressed="${FILTER===b.en}"><i style="background:${esc(c)}" aria-hidden="true"></i>${esc(LANG==="fa"?b.fa:b.en)} ${num(b.n)}</button>`}).join("");}
+    return `<button class="chip" data-f="${esc(b.en)}" aria-pressed="${FILTER===b.en}"><i style="background:${esc(c)}" aria-hidden="true"></i>${esc(LANG==="fa"?b.fa:typeName({type:b.en}))} ${num(b.n)}</button>`}).join("");}
 function chips(){const h=chipsHTML();$("chips").innerHTML=h;$("mchips").innerHTML=h;}
 function feed(){
   const r=rows(),shown=r.slice(0,FEEDN);$("feedn").textContent=num(r.length);
@@ -671,9 +717,9 @@ function news(){
     kinds.map(k=>`<button class="chip" data-f="${k}" aria-pressed="${SFILTER===k}">${T[LANG].kind[k]} ${num(SS.filter(x=>x.kind===k).length)}</button>`).join(""):"";
   const sall=SS.filter(x=>!SFILTER||x.kind===SFILTER),srows=sall.slice(0,STN);$("stn").textContent=num(sall.length);
   $("stmore").hidden=sall.length<=STN;$("stmore").textContent=t("more",{n:num(sall.length-STN)});
-  $("st").innerHTML=srows.length?srows.map(n=>`<li><span class="tm">${(Date.now()-new Date(n.t))>864e5?fmtTime(n.t,{day:"numeric",month:"short"})+" ":""}${fmtTime(n.t,{hour:"2-digit",minute:"2-digit",hour12:false})}</span><div><a class="pt" href="${esc(n.link)}" target="_blank" rel="noopener" dir="${rtl(n.point)?"rtl":"ltr"}">${esc(n.point)}</a><div class="src"><span class="kd ${esc(n.kind)}">${T[LANG].kind[n.kind]||esc(n.kind)}</span>${esc(n.source)} · ${esc(n.affil)}${(n.topics||[]).length?" · "+n.topics.map(x=>T[LANG].topic[x]||x).join(LANG==="fa"?"، ":", "):""} · ${ago(n.t)}</div></div></li>`).join("")
+  $("st").innerHTML=srows.length?srows.map(n=>`<li><span class="tm">${(Date.now()-new Date(n.t))>864e5?fmtTime(n.t,{day:"numeric",month:"short"})+" ":""}${fmtTime(n.t,{hour:"2-digit",minute:"2-digit",hour12:false})}</span><div><a class="pt" href="${esc(n.link)}" target="_blank" rel="noopener" dir="${rtl(n.point)?"rtl":"ltr"}">${esc(n.point)}</a><div class="src"><span class="kd ${esc(n.kind)}">${T[LANG].kind[n.kind]||esc(n.kind)}</span>${esc(n.source)}${SEP()}${esc(n.affil)}${(n.topics||[]).length?SEP()+n.topics.map(x=>T[LANG].topic[x]||x).join(LANG==="fa"?"، ":", "):""}${SEP()}${ago(n.t)}</div></div></li>`).join("")
     :`<li class="empty">${t("st_none")}</li>`;
-  $("news").innerHTML=D.news.length?D.news.map(n=>`<li><span class="tm">${fmtTime(n.t,{hour:"2-digit",minute:"2-digit",hour12:false})}</span><div><a href="${esc(n.link)}" target="_blank" rel="noopener" dir="${rtl(n.title)?"rtl":"ltr"}">${esc(n.title)}</a><div class="src">${esc(n.source)}${n.esc?`<span class="tag">${t("esc")}</span>`:""} · ${ago(n.t)}</div></div></li>`).join("")
+  $("hl").innerHTML=D.news.length?D.news.map(n=>`<li><span class="tm">${fmtTime(n.t,{hour:"2-digit",minute:"2-digit",hour12:false})}</span><div><a href="${esc(n.link)}" target="_blank" rel="noopener" dir="${rtl(n.title)?"rtl":"ltr"}">${esc(n.title)}</a><div class="src">${esc(n.source)}${n.esc?`<span class="tag">${t("esc")}</span>`:""}${SEP()}${ago(n.t)}</div></div></li>`).join("")
     :`<li class="empty">${t("news_none")}</li>`;
 }
 function about(){
@@ -731,7 +777,7 @@ function initMap(){
   L_.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,minZoom:3,keepBuffer:2,updateWhenZooming:false,updateWhenIdle:true,detectRetina:false,
     attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(m);
   const layer=L_.layerGroup().addTo(m),byK={};
-  const pop=a=>`<div class="pop" dir="${LANG==="fa"?"rtl":"ltr"}"><b>${esc(LANG==="fa"&&a.type_fa?a.type_fa:a.type)}</b>${esc(a.place)}<div>${esc(LANG==="fa"&&a.fa?a.fa:a.en)}</div><div class="m">${fmtTime(a.t,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hour12:false})} ${t("irst")}${a.verified?" · "+t("verified"):""}</div></div>`;
+  const pop=a=>`<div class="pop" dir="${LANG==="fa"?"rtl":"ltr"}"><b>${esc(typeName(a))}</b>${esc(placeName(a.place,a.place_fa))}<div>${esc(LANG==="fa"&&a.fa?a.fa:a.en)}</div><div class="m">${fmtTime(a.t,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hour12:false})} ${t("irst")}${a.verified?SEP()+t("verified"):""}</div></div>`;
   D.alerts.forEach(a=>{if(a.lat==null)return;
     const g=[];
     if(a.r)g.push(L_.circle([a.lat,a.lon],{radius:a.r,color:a.color,weight:1,fillOpacity:.12,interactive:false,renderer:ren}));
@@ -780,7 +826,7 @@ function drawHist(){
   el.innerHTML="";
   const xs=d.days.map(hx),cols=HPAIRS.map(([,v])=>cssv(v)),grid=cssv("--line"),muted=cssv("--dim"),text=cssv("--text");
   const ys=HPAIRS.map(([p])=>(d.series[p]||{})[HC.h]||xs.map(()=>null));
-  const font=`12px ${cssv("--sans")||"system-ui"}`;
+  const font=`13px ${cssv("--sans")||"system-ui"}`;
   const axis={stroke:muted,font,grid:{stroke:grid,width:1},ticks:{stroke:grid,width:1,size:4}};
   const opts={
     width:el.clientWidth,height:el.clientHeight,
@@ -789,9 +835,9 @@ function drawHist(){
     legend:{show:false},
     focus:{alpha:.35},
     scales:{x:{time:true},y:{range:[0,100]}},
-    series:[{},...HPAIRS.map(([p],i)=>({label:p,stroke:cols[i],width:2,spanGaps:false,show:!HC.off[p],points:{show:false}}))],
+    series:[{},...HPAIRS.map(([p],i)=>({label:p,stroke:cols[i],width:2.25,spanGaps:false,show:!HC.off[p],points:{show:false}}))],
     axes:[
-      {...axis,space:70,values:(u,v)=>v.map(ts=>{const span=u.scales.x.max-u.scales.x.min;
+      {...axis,space:84,values:(u,v)=>v.map(ts=>{const span=u.scales.x.max-u.scales.x.min;
         return span>200*86400?hfmt(ts,{month:"short",year:"2-digit"}):hfmt(ts,{day:"numeric",month:"short"});})},
       {...axis,size:44,splits:()=>[0,25,50,75,100],values:(u,v)=>v.map(hpc)}
     ],
@@ -809,7 +855,9 @@ function drawHist(){
           c.save();c.setLineDash([]);c.fillStyle=text;c.globalAlpha=.75;c.font=lf;c.direction=LANG==="fa"?"rtl":"ltr";
           c.textAlign="left";const w=c.measureText(lab).width,right=x+6*pr+w<=u.bbox.left+u.bbox.width;
           c.textAlign=right?"left":"right";c.direction="ltr";
-          c.fillText(lab,right?x+6*pr:x-6*pr,u.bbox.top+(14+k*16)*pr);c.restore();});
+          const ly=u.bbox.top+(14+k*18)*pr;c.globalAlpha=1;c.fillStyle=cssv("--panel");
+          c.fillRect(right?x+3*pr:x-w-9*pr,ly-12*pr,w+6*pr,16*pr);
+          c.fillStyle=text;c.globalAlpha=.8;c.fillText(lab,right?x+6*pr:x-6*pr,ly);c.restore();});
         c.restore();}]
     }
   };

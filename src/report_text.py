@@ -87,8 +87,9 @@ def odds_inline_fa(odds):
 
 
 def indicators_fa(level, ind):
-    ratio = fa_num(f"{ind['ratio']:.1f}")
+    r = ind.get("ratio")
+    rel = fa_num(f"{r:.1f}") + " برابر میانگین ۶ روز قبل" if r else "میانگین پایه هنوز در حال شکل‌گیری است"
     return (f"فعالیت میدانی: {LEVEL_FA.get(level, level)}. "
             f"{fa_num(ind['kinetic24'])} گزارش درگیری در ۲۴ ساعت گذشته "
-            f"({ratio} برابر میانگین ۶ روز قبل)، "
+            f"({rel})، "
             f"{fa_num(ind['evac24'])} هشدار تخلیه، {fa_num(ind['notam24'])} اطلاعیه حریم هوایی.")

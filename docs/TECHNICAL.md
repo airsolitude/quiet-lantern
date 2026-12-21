@@ -57,7 +57,7 @@ An alternative that needs no long-running job is an external cron service (for e
 
 ### Ground activity indicator
 A rule-based, descriptive score. It is not a forecast.
-- Kinetic reports (attack, strike, field) in the last 24 hours against the daily mean of the previous 6 days: +1 at 1.5x, +2 at 3x.
+- Kinetic reports (attack, strike, field) in the last 24 hours against the daily mean of the previous 6 days: +1 at 1.5x, +2 at 3x. Both numbers count the same thing, the reports this page publishes, kept for 8 days in `data/report_history.json` (`src/report_history.py`; a short hash, the category and the time, no text or location). Until 3 days of baseline are recorded, the page and the brief say "baseline still building", give no ratio, and kinetic reports add at most +1, at 10 or more reports in 24 hours.
 - Evacuation notices in the window: +2.
 - Airspace notices in the window: +1.
 - Escalatory headlines: +1 at 5 or more, +2 at 15 or more. -1 when de-escalatory headlines are 5 or more and exceed half the escalatory count.

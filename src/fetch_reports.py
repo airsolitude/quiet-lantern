@@ -124,6 +124,8 @@ def to_zone(detail, layer):
         "lon": pt[1],
         "city": info.get("city:en") or info.get("city"),
         "province": info.get("province:en") or info.get("province"),
+        "city_fa": info.get("city") if info.get("city") != info.get("city:en") else None,
+        "province_fa": info.get("province") if info.get("province") != info.get("province:en") else None,
         "description_en": info.get("description:en"),
         "description_fa": info.get("description"),
         "verified": detail.get("verificationTag"),

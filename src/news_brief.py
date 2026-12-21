@@ -1,7 +1,8 @@
 """Daily situation brief and threshold alerts, posted to Telegram.
 
 Escalation level is NOT a prediction. It is a transparent score comparing the
-last 24h of location reports with the previous 6-day average, plus how often
+last 24h of published location reports with the previous 6-day average of the same
+(data/report_history.json; "baseline still building" until 3 days are recorded), plus how often
 trusted outlets are reporting escalation vs. de-escalation. Every input is shown
 in the post so readers can judge it themselves.
 
@@ -62,7 +63,8 @@ ESCALATION = re.compile(
 )
 DEESCALATION = re.compile(r"\b(ceasefire|truce|talks|negotiat\w+|de-?escalat\w+|diplomac\w+|agreement)\b|آتش.?بس|مذاکره|توافق", re.I)
 
-from feed import API as FEED_API, HEADERS as FEED_HEADERS, LAYERS as FEED_LAYERS, KINETIC, FORCES
+from feed import KINETIC, FORCES
+import report_history
 LEVELS = ["Low", "Elevated", "High", "Severe"]
 LEVELS_FA = {"Low": "پایین", "Elevated": "افزایش‌یافته", "High": "بالا", "Severe": "بحرانی"}
 
@@ -72,40 +74,6 @@ def _ts(v):
         return datetime.fromisoformat(str(v).replace("Z", "+00:00"))
     except ValueError:
         return None
-
-
-# ---------- Report activity ----------
-def report_counts(now):
-    s = requests.Session()
-    if not FEED_API:
-        raise RuntimeError("feed not configured")
-    s.headers.update(FEED_HEADERS)
-    layers = {l["id"]: l["key"] for l in s.get(f"{FEED_API}/layers", timeout=20).json().get("data", [])}
-    start = now - timedelta(days=7)
-    last24 = {}
-    prior = {}
-    cursor = None
-    for _ in range(40):  # hard cap on pages
-        params = {"limit": 50}
-        if cursor:
-            params["before"] = cursor
-        page = s.get(f"{FEED_API}/features/feed", params=params, timeout=20).json()
-        batch = page.get("data", [])
-        done = False
-        for it in batch:
-            t = _ts(it.get("createdAt"))
-            if not t or t < start:
-                done = True
-                break
-            key = layers.get(it.get("layerId"), "other")
-            if key not in FEED_LAYERS:
-                continue
-            bucket = last24 if t >= now - timedelta(hours=24) else prior
-            bucket[key] = bucket.get(key, 0) + 1
-        if done or not batch or not page.get("hasMore") or not page.get("nextCursor"):
-            break
-        cursor = page["nextCursor"]
-    return last24, prior
 
 
 # ---------- News ----------
@@ -147,21 +115,31 @@ def fetch_news(now):
 
 
 # ---------- Score ----------
-def score(last24, prior, news):
+def score(last24, prior, news, base_days=report_history.BASE_DAYS):
+    """last24 and prior count the same published reports (report_history). prior spans base_days days.
+    With under MIN_BASE_DAYS of history the baseline is still building: no ratio is given and kinetic
+    reports alone add at most one point, so they cannot lift the level past Elevated."""
     kin24 = sum(v for k, v in last24.items() if k in KINETIC)
-    kin_base = sum(v for k, v in prior.items() if k in KINETIC) / 6.0
+    ready = base_days >= report_history.MIN_BASE_DAYS
+    kin_base = sum(v for k, v in prior.items() if k in KINETIC) / base_days if ready else 0.0
     evac24 = last24.get("evacArea", 0)
     notam24 = last24.get("notam", 0)
     esc = sum(1 for n in news if n["escalation"])
     deesc = sum(1 for n in news if n["deescalation"])
-    ratio = (kin24 + 1) / (kin_base + 1)
+    ratio = (kin24 + 1) / (kin_base + 1) if ready else None
 
     pts, why = 0, []
-    if ratio >= 3:
-        pts += 2
-    elif ratio >= 1.5:
-        pts += 1
-    why.append(f"Kinetic reports (attack, strike, field): {kin24} in 24h; 6-day mean {kin_base:.0f}/day ({ratio:.1f}x)")
+    if ready:
+        if ratio >= 3:
+            pts += 2
+        elif ratio >= 1.5:
+            pts += 1
+        why.append(f"Kinetic reports (attack, strike, field): {kin24} in 24h; 6-day mean {kin_base:.0f}/day ({ratio:.1f}x)")
+    else:
+        if kin24 >= 10:
+            pts += 1
+        why.append(f"Kinetic reports (attack, strike, field): {kin24} in 24h; baseline still building "
+                   f"({base_days:.1f} of {report_history.BASE_DAYS} days)")
     if evac24:
         pts += 2
     why.append(f"Evacuation notices: {evac24}")
@@ -177,9 +155,18 @@ def score(last24, prior, news):
     why.append(f"Headline tone: {esc} escalatory, {deesc} de-escalatory (of {len(news)})")
 
     level = LEVELS[0 if pts <= 1 else 1 if pts <= 3 else 2 if pts <= 5 else 3]
-    ind = {"kinetic24": kin24, "kinetic_base": round(kin_base, 1), "ratio": round(ratio, 2),
+    ind = {"kinetic24": kin24, "kinetic_base": round(kin_base, 1) if ready else None,
+           "ratio": round(ratio, 2) if ready else None, "base_days": base_days, "base_ready": ready,
            "evac24": evac24, "notam24": notam24, "esc": esc, "deesc": deesc, "headlines": len(news)}
     return level, max(pts, 0), why, ind
+
+
+def kin_vs_base(ind, short=False):
+    if not ind.get("ratio"):
+        return "baseline still building"
+    if short:
+        return f"6-day mean {ind['kinetic_base']:.0f}/day, {ind['ratio']:.1f}x"
+    return f"{ind['ratio']:.1f}x the 6-day mean"
 
 
 def week_max(odds):
@@ -194,7 +181,7 @@ def build_message(level, ind, news, now, odds, trigger=None, max_news=8, stateme
 
     # Summary
     summary = (f"Ground activity {level}: {ind['kinetic24']} kinetic reports "
-               f"({ind['ratio']:.1f}x the 6-day mean), {ind['evac24']} evacuation notices, "
+               f"({kin_vs_base(ind)}), {ind['evac24']} evacuation notices, "
                f"{ind['notam24']} airspace notices.")
     lead = odds_inline(odds)
     if lead:
@@ -221,7 +208,7 @@ def build_message(level, ind, news, now, odds, trigger=None, max_news=8, stateme
     # Indicators
     rows = [
         f"{'Activity level':<20}{level}",
-        f"{'Kinetic reports':<20}{ind['kinetic24']}  (6-day mean {ind['kinetic_base']:.0f}/day, {ind['ratio']:.1f}x)",
+        f"{'Kinetic reports':<20}{ind['kinetic24']}  ({kin_vs_base(ind, short=True)})",
         f"{'Evacuation notices':<20}{ind['evac24']}",
         f"{'Airspace notices':<20}{ind['notam24']}",
         f"{'Headline tone':<20}{ind['esc']} escalatory, {ind['deesc']} de-escalatory (of {ind['headlines']})",
@@ -323,13 +310,10 @@ def post(msg):
 def main():
     now = datetime.now(timezone.utc)
     os.makedirs(DATA_DIR, exist_ok=True)
-    try:
-        last24, prior = report_counts(now)
-    except Exception as e:
-        print(f"Report feed unavailable: {type(e).__name__}")
-        last24, prior = {}, {}
+    hist = report_history.update(now)
+    last24, prior, base_days = report_history.counts(hist, now)
     news = fetch_news(now)
-    level, pts, why, ind = score(last24, prior, news)
+    level, pts, why, ind = score(last24, prior, news, base_days)
     odds = get_odds(now)
     try:
         statements, st_status = fetch_statements(now)
@@ -420,7 +404,7 @@ def alert_triggers(level, ind, odds, state, now):
     nt, last_nt = ind.get("notam24", 0), state.get("last_notam")
     if last_nt is not None and nt >= 3 and nt > last_nt:
         out.append(("airspace", f"Airspace notices over Iran: {nt} in the last 24 h"))
-    k, base, ratio = ind.get("kinetic24", 0), ind.get("kinetic_base", 0), ind.get("ratio", 1)
+    k, base, ratio = ind.get("kinetic24", 0), ind.get("kinetic_base") or 0, ind.get("ratio") or 1
     surge = ratio >= 3 and k >= 20
     if "last_kin_surge" in state and surge and not state["last_kin_surge"]:
         out.append(("kinetic", f"Kinetic reports surged to {k} in 24 h (6-day mean {base:.0f}/day)"))
@@ -448,7 +432,7 @@ def remember(state, level, ind, odds, now, posted, alerted):
         state.setdefault("alerted", {})[key] = now.isoformat()
     state["last_evac"] = ind.get("evac24", 0)
     state["last_notam"] = ind.get("notam24", 0)
-    state["last_kin_surge"] = bool(ind.get("ratio", 1) >= 3 and ind.get("kinetic24", 0) >= 20)
+    state["last_kin_surge"] = bool((ind.get("ratio") or 1) >= 3 and ind.get("kinetic24", 0) >= 20)
     state["updated_utc"] = now.isoformat()
 
 
