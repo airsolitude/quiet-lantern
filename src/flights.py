@@ -14,6 +14,7 @@ data/flights.json  (published, loaded with the Map tab)
      {"cs": callsign, "type": aircraft type, "alt": feet or null, "lat", "lon", "t": last seen (UTC ISO), "why": "emergency"|"state"}]}
 
 A failed or rate-limited run keeps the last data and its time, and marks it delayed.
+When the published history can't be fetched, the copy saved to the Actions cache (.hist-cache/) is used.
 Run: python src/flights.py          fetch (the hourly mode=full run)
      python src/flights.py --carry  no API calls: keep the published copy (other runs)
 """
@@ -30,6 +31,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(BASE_DIR, "data")
 HIST_PATH = os.path.join(DATA_DIR, "flight_history.json")
 NOW_PATH = os.path.join(DATA_DIR, "flights.json")
+CACHE_DIR = os.path.join(BASE_DIR, ".hist-cache")  # restored from the Actions cache by the workflow
 SITE = "https://airsolitude.github.io/quiet-lantern/data/"
 API = "https://api.adsb.lol"
 UA = {"User-Agent": "quiet-lantern/1.0 (+https://github.com/airsolitude/quiet-lantern)", "Accept": "application/json"}
@@ -78,6 +80,11 @@ def _published(name, tries=3):
             if i < tries - 1:
                 time.sleep(5 * (i + 1))
     return None
+
+
+def _cached(name):
+    """The copy a previous workflow run saved to the Actions cache, used when the published one can't be fetched."""
+    return _read(os.path.join(CACHE_DIR, name))
 
 
 def _save(path, obj):
@@ -181,7 +188,7 @@ def summary(hist, cur, now=None):
 def main(argv):
     now = datetime.now(timezone.utc).replace(microsecond=0)
     cur = _read(NOW_PATH) or _published("flights.json")
-    hist = _read(HIST_PATH) or _published("flight_history.json")
+    hist = _read(HIST_PATH) or _published("flight_history.json") or _cached("flight_history.json")
     if "--carry" in argv:
         # No API calls: publish the last fetched data unchanged (its own time shows how old it is)
         if cur:

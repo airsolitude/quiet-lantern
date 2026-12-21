@@ -42,6 +42,15 @@ jobs:
           key: brief-state-${{ github.run_id }}
           restore-keys: brief-state-
 
+      # Report history saved by the map runs, used only when the published copy can't be fetched
+      - name: Restore history cache
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: .hist-cache
+          key: hist-${{ github.run_id }}
+          restore-keys: hist-
+
       - name: Build and post brief
         env:
           BRIEF_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || (github.event.schedule == '30 4 * * *' && 'daily' || 'check') }}

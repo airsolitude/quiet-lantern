@@ -69,6 +69,23 @@ SHIP_LAYER = re.compile(r"ship|vessel|tanker|maritime|marine", re.I)
 SHIP_LAYER_SKIP = re.compile(r"nav(y|al)|war", re.I)
 SHIP_COLOR = "#00838f"
 
+# A published report about a ship (not a port or a city named "Bandar"): kept on the map and in the
+# feed, but left out of the kinetic count behind the ground activity level and signals.
+# Persian: kashti, naftkesh, tanker, shenavar, lenj.
+SHIP_REPORT = re.compile(
+    r"\u06a9\u0634\u062a\u06cc|\u0646\u0641\u062a\u06a9\u0634|\u062a\u0627\u0646\u06a9\u0631|\u0634\u0646\u0627\u0648\u0631|\u0644\u0646\u062c|"
+    r"\b(vessels?|ships?|shipping|tankers?|freighters?|container ship|bulk carrier|lng carrier|cargo ship|maritime|imo\s*\d{7})\b",
+    re.I,
+)
+
+
+def is_ship_report(zone):
+    """True for a published report about shipping: from a "Ships" layer, or whose text is about a vessel."""
+    if zone.get("color") == SHIP_COLOR or zone.get("zone_name") == "Ships" or zone.get("ship"):
+        return True
+    text = zone.get("description_en") or zone.get("description_fa") or ""
+    return bool(SHIP_REPORT.search(str(text)))
+
 
 def is_ship_layer(layer):
     name = " ".join(str(layer.get(k) or "") for k in ("key", "nameEn"))

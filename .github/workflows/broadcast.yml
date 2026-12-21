@@ -91,6 +91,16 @@ jobs:
       - name: Capture map snapshot
         run: python src/generate_snapshot.py
 
+      # Last saved copies of the report and flight histories, used only when the published copies
+      # can't be fetched, so a Pages outage does not reset the baselines
+      - name: Restore history cache
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: .hist-cache
+          key: hist-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: hist-
+
       - name: Build brief data for dashboard (no posting)
         continue-on-error: true
         env:
@@ -116,6 +126,23 @@ jobs:
 
       - name: Build dashboard
         run: python src/build_site.py
+
+      - name: Copy histories for the cache
+        continue-on-error: true
+        run: |
+          mkdir -p .hist-cache
+          for f in report_history.json flight_history.json; do
+            if [ -s "data/$f" ]; then cp "data/$f" .hist-cache/; fi
+          done
+          ls -l .hist-cache
+
+      - name: Save history cache
+        if: ${{ !inputs.dry_run && hashFiles('.hist-cache/*.json') != '' }}
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: .hist-cache
+          key: hist-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Screenshot Dashboard (for checking)
         continue-on-error: true
