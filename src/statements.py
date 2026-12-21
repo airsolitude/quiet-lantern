@@ -107,12 +107,12 @@ REGION = re.compile(
 CONFLICT = re.compile(
     r"\b(enrichment|uranium|nuclear|sanction\w*|ceasefire|truce|missile\w*|ballistic|"
     r"drone\w*|strike\w*|airstrike\w*|retaliat\w+|attack\w*|carrier|b-2|tanker\w*|"
-    r"escalat\w+|snapback|negotiat\w+|talks|war|blockade|seiz\w+|mines?|navy|naval|military)\b"
+    r"escalat\w+|snapback|negotiat\w+|talks|war|blockade|seiz\w+|mines?|navy|naval)\b"
     r"|موشک|پهپاد|حمله|آتش.?بس|مذاکره|تحریم|غنی.?سازی|هسته|انتقام|تلافی|جنگ", re.I)
 
 TOPICS = [
-    ("military", re.compile(r"\b(strike\w*|airstrike\w*|missile\w*|drone\w*|attack\w*|intercept\w*|"
-                            r"launch\w*|explosion\w*|bomb\w*|retaliat\w+|deploy\w*|carrier|troops|air ?defen[cs]e)\b"
+    ("conflict", re.compile(r"\b(strike\w*|airstrike\w*|missile\w*|drone\w*|attack\w*|intercept\w*|"
+                            r"launch\w*|explosion\w*|bomb\w*|retaliat\w+|deploy\w*|carrier|air ?defen[cs]e)\b"
                             r"|حمله|موشک|پهپاد|انفجار|رهگیری|پدافند|تلافی|انتقام", re.I)),
     ("diplomacy", re.compile(r"\b(talks|negotiat\w+|ceasefire|truce|agreement|deal|envoy|summit|"
                              r"meeting|call with|mediat\w+|security council|resolution)\b"
@@ -298,7 +298,7 @@ def fetch_statements(now, hours=24, official_hours=72, per_source=4):
             rel = relevance(plain)
             if not rel or len(plain) < 25:
                 continue
-            if FORCES.search(plain):
+            if FORCES.search(plain):  # security forces, unrest and armed-forces wording: dropped
                 continue
             kept.append({
                 "source": src["name"], "kind": src["kind"], "affil": src["affil"],

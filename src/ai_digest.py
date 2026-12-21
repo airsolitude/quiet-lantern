@@ -41,7 +41,7 @@ You receive numbered source items collected in the last 24-72 hours. Each item h
 source, the source type (wire, official, party media, osint) and its text.
 
 Task: identify the 3 to 6 developments most relevant to the risk of renewed or expanded
-hostilities involving Iran (military action, official statements of intent, diplomacy,
+hostilities involving Iran (strikes, official statements of intent, diplomacy,
 nuclear issues, sanctions and shipping). Merge items that report the same development.
 
 Rules:
@@ -50,17 +50,18 @@ Rules:
 - Attribute claims. Party media and official statements are claims of that party:
   write "Fars reports ...", "the White House said ...". OSINT posts
   are unverified: write "OSINT accounts report ...". Wire reports may be stated plainly.
-- Never mention Iranian security or armed forces, their sites, units or movements, domestic
-  security operations, protests, gatherings or arrests. Skip such items entirely.
+- Skip entirely any item about a country's own fighting services or police, their sites, units,
+  personnel or movements, or about domestic unrest or detentions. Do not name such services at all.
 - No predictions, no probabilities, no recommendations, no adjectives of alarm, no emoji.
 - Neutral, technical register. One sentence per point, at most 35 words.
 - Provide a faithful Persian translation of each point in formal news Persian (BBC Persian style).
   Standard renderings: Reuters = رویترز, AP = آسوشیتدپرس, naval blockade = محاصره دریایی,
-  militias = شبه‌نظامیان, regardless of = صرف‌نظر از.
+  regardless of = صرف‌نظر از.
 
 Return only JSON:
-{"points": [{"en": "...", "fa": "...", "cites": [1, 4], "topic": "military|diplomacy|nuclear|economic|other"}]}"""
+{"points": [{"en": "...", "fa": "...", "cites": [1, 4], "topic": "conflict|diplomacy|nuclear|economic|other"}]}"""
 
+TOPICS = {"conflict", "diplomacy", "nuclear", "economic", "other"}
 KIND_NAME = {"official": "official", "state_media": "party media", "osint": "osint", "wire": "wire"}
 
 
@@ -113,7 +114,9 @@ def _validate(data, items):
             continue  # uncited points are dropped
         if FORCES.search(en) or FORCES.search(fa):
             continue
-        out.append({"en": en, "fa": fa, "topic": p.get("topic") or "other",
+        topic = str(p.get("topic") or "other").lower()
+        topic = topic if topic in TOPICS else "other"
+        out.append({"en": en, "fa": fa, "topic": topic,
                     "sources": _dedupe([{"n": c, "source": items[c - 1]["source"], "kind": items[c - 1]["kind"],
                                  "link": items[c - 1]["link"]} for c in cites])})
     return out
