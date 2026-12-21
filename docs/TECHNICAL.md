@@ -16,6 +16,8 @@ Open-source situational awareness for Iran. The project aggregates geolocated ci
 | Party media | Positions of parties to the conflict: IRNA, Press TV, Fars News, Israel Defense Forces | RSS, Telegram public preview |
 | OSINT and analysis | CTP-ISW Iran Update, ISW, Bellingcat, Eliot Higgins, Christiaan Triebert, Aric Toler, GeoConfirmed, Amwaj.media, OSINTdefender; on X (best-effort): OSINTdefender, Aurora Intel, Faytuks News, GeoConfirmed | Bluesky public API, Telegram public preview, X public embed timeline |
 | Polymarket | US–Iran and Israel–Iran "ceasefire continues through <date>?" contracts | Public Gamma API, no key |
+| GDELT 2.0 DOC API | Daily volume and tone of Iran conflict coverage, for the escalation forecast | Public API, no key |
+| Brent oil price | FRED `DCOILBRENTEU` (mirror: github.com/datasets/oil-prices), for the escalation forecast | Public CSV, no key |
 
 Statements and OSINT posts are collected by `src/statements.py` with no account and no API key. A post is kept when it names Iran or a regional actor together with a conflict term, or a conflict-specific term on its own (Hormuz, Natanz, ...). The key point is the post's own lead text with links, hashtags and emoji removed; nothing is summarised by AI or rewritten. Window: 24 hours, 72 hours for official channels. Claims are the source's own and unverified; party media is labelled as such. X has no free API, so its public embed timeline is tried and skipped when rate-limited.
 
@@ -35,6 +37,12 @@ Safety filter (`src/feed.py`): only the categories above are republished, and a 
 8. `src/broadcast_telegram.py`: posts the snapshot and the offline map. The caption carries the date in both calendars, the Tehran and UTC time, report counts by type, the activity level and the probabilities.
 
 Schedule: dashboard refresh at minute 17 of every hour (`mode=full`, with the AI digest); it does not post. The Telegram map post runs once a day at 04:32 UTC, 08:02 Tehran (`mode=post`), right after the daily brief. The dashboard shows the age of its data and flags it as delayed after 2 hours.
+
+### Escalation forecast (`src/forecast.py`, `src/forecast_data.py`)
+
+The chance that a new round of strikes involving Iran starts within 24 hours, 7 days and 30 days, from market odds,
+news coverage volume and tone, and the oil price; refreshed by the hourly `mode=full` run and refitted weekly.
+Definition, inputs, model, walk-forward backtest and limits: [FORECAST.md](FORECAST.md).
 
 ### Scheduler (`.github/workflows/scheduler.yml`, `src/scheduler.py`)
 

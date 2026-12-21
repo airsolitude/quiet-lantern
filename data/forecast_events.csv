@@ -1,0 +1,135 @@
+# Days with a strike on Iranian territory by a state, or by Iran on another state (2024-01-01 to complete_through).
+# complete_through: 2026-12-17
+# round_start=1: an escalation event, the first strike day after at least 7 days with none. See docs/FORECAST.md.
+date,round_start,directions,source
+2024-01-15,1,Iran>Iraq,https://en.wikipedia.org/wiki/2024_Iranian_strikes_in_Iraq_and_Syria
+2024-01-16,0,Iran>Iraq;Iran>Pakistan,https://en.wikipedia.org/wiki/2024_Iran%E2%80%93Pakistan_border_skirmishes
+2024-01-18,0,Pakistan>Iran,https://en.wikipedia.org/wiki/2024_Iran%E2%80%93Pakistan_border_skirmishes
+2024-04-13,1,Iran>Israel,https://en.wikipedia.org/wiki/April_2024_Iranian_strikes_on_Israel
+2024-04-19,0,Israel>Iran,https://en.wikipedia.org/wiki/April_2024_Israeli_strikes_on_Iran
+2024-10-01,1,Iran>Israel,https://en.wikipedia.org/wiki/October_2024_Iranian_strikes_on_Israel
+2024-10-26,1,Israel>Iran,https://en.wikipedia.org/wiki/October_2024_Israeli_strikes_on_Iran
+2025-06-13,1,Iran>Israel;Iran>Jordan;Israel>Iran,https://en.wikipedia.org/wiki/Twelve-Day_War
+2025-06-14,0,Iran>Israel;Israel>Iran,https://www.ynetnews.com/article/sytea8cmge
+2025-06-15,0,Iran>Israel;Israel>Iran,https://www.timesofisrael.com/liveblog_entry/initial-reports-indicate-impacts-in-bat-yam-rehovot-ramat-gan-from-iran-missiles/
+2025-06-16,0,Iran>Israel;Israel>Iran,https://www.timesofisrael.com/liveblog_entry/loud-explosions-reported-near-irans-fordo-nuclear-facility/
+2025-06-17,0,Iran>Israel;Israel>Iran,https://www.aljazeera.com/news/liveblog/2025/6/17/live-israel-iran-trade-attacks-trump-orders-residents-of-tehran-to-flee?update=3780747
+2025-06-18,0,Iran>Israel;Israel>Iran,https://www.timesofisrael.com/liveblog_entry/medics-say-no-immediate-reports-of-impacts-in-urban-areas-idf-says-small-number-of-missiles-fired/
+2025-06-19,0,Iran>Israel;Israel>Iran,https://en.wikipedia.org/wiki/Twelve-Day_War
+2025-06-20,0,Iran>Israel;Israel>Iran,https://www.timesofisrael.com/for-second-day-in-row-iran-missile-hits-beersheba-damaging-buildings-wounding-7/
+2025-06-21,0,Iran>Israel;Israel>Iran;US/Israel>Iran;US>Iran,https://en.wikipedia.org/wiki/2025_United_States_strikes_on_Iranian_nuclear_sites
+2025-06-22,0,Iran>Israel;Israel>Iran;US>Iran,https://www.nytimes.com/live/2025/06/21/world/iran-israel-trump
+2025-06-23,0,Iran>Israel;Iran>Qatar;Israel>Iran,https://news.sky.com/story/iran-trump-us-strikes-israel-tehran-netanyahu-nuclear-fordow-latest-13382979
+2025-06-24,0,Iran>Israel;Israel>Iran,https://www.cnn.com/world/live-news/israel-iran-us-strikes-06-23-25-intl-hnk
+2026-02-28,1,Iran>Bahrain;Iran>Iraq;Iran>Israel;Iran>Jordan;Iran>Kuwait;Iran>Qatar;Iran>Saudi Arabia;Iran>UAE;US/Israel>Iran,https://www.aljazeera.com/amp/news/2026/2/28/multiple-gulf-arab-states-that-host-us-assets-targeted-in-iran-retaliation
+2026-03-01,0,Iran>Bahrain;Iran>Cyprus;Iran>Iraq;Iran>Israel;Iran>Jordan;Iran>Kuwait;Iran>Oman;Iran>Qatar;Iran>Saudi Arabia;Iran>Syria;Iran>UAE;Iran>US assets;Israel>Iran;US/Israel>Iran,https://apnews.com/live/us-israel-strikes-iran-khamenei-03-01-2026#0000019c-aa07-dfdf-a9df-be57029e0000
+2026-03-02,0,Iran>Bahrain;Iran>Cyprus;Iran>Iraq;Iran>Israel;Iran>Jordan;Iran>Kuwait;Iran>Qatar;Iran>Saudi Arabia;Iran>UAE;Israel>Iran;US/Israel>Iran,https://www.en-hrana.org/the-third-day-of-the-u-s-israel-war-on-iran-rising-casualties-and-intensified-strikes-in-tehran-and-western-provinces/
+2026-03-03,0,Iran>Bahrain;Iran>Iraq;Iran>Israel;Iran>Jordan;Iran>Oman;Iran>Qatar;Iran>Saudi Arabia;Iran>UAE;US/Israel>Iran,https://www.en-hrana.org/the-fourth-day-of-the-u-s-israel-war-on-iran-strikes-continue-in-western-regions-of-the-country/
+2026-03-04,0,Iran>Bahrain;Iran>Iraq;Iran>Israel;Iran>Kuwait;Iran>Qatar;Iran>Saudi Arabia;Iran>Syria;Iran>Turkey;Iran>UAE;Israel>Iran;US>Iran,https://www.timesofisrael.com/liveblog-march-04-2026/
+2026-03-05,0,Iran>Azerbaijan;Iran>Iraq;Iran>Israel;Iran>Kuwait;Iran>Qatar;Iran>Saudi Arabia;Iran>UAE;Israel>Iran;US/Israel>Iran;US>Iran,https://israelpalestine.liveuamap.com/en/2026/5-march-08-air-raids-sirens-sounding-across-tel-aviv
+2026-03-06,0,Iran>Bahrain;Iran>Iraq;Iran>Israel;Iran>Kuwait;Iran>Qatar;Iran>Saudi Arabia;Iran>UAE;US/Israel>Iran;US>Iran,https://iran.liveuamap.com/en/2026/6-march-08-iranian-television-the-intense-airstrikes-on-tehran
+2026-03-07,0,Iran>Iraq;Iran>Israel;Iran>Jordan;Iran>Kuwait;Iran>Qatar;Iran>Saudi Arabia;Iran>UAE;US/Israel>Iran;US>Iran,https://www.timesofisrael.com/liveblog-march-07-2026/
+2026-03-08,0,Iran>Iraq;Iran>Israel;Iran>Jordan;Iran>Kuwait;Iran>Qatar;Iran>Saudi Arabia;Iran>UAE;Israel>Iran;US/Israel>Iran,https://www.tabnak.ir/fa/news/1365707/%D8%AC%D8%B2%D8%A6%DB%8C%D8%A7%D8%AA%DB%8C-%D8%A7%D8%B2-%D8%A2%D8%B3%DB%8C%D8%A8%E2%80%8C%D9%87%D8%A7-%D9%88-%D8%AE%D8%B3%D8%A7%D8%B1%D8%A7%D8%AA-%D8%A8%D9%87-%D9%81%D8%AF%D8%B1%D8%A7%D8%B3%DB%8C%D9%88%D9%86%E2%80%8C%D9%87%D8%A7-%D9%88-%D8%A7%D9%85%D8%A7%DA%A9%D9%86-%D9%88%D8%B1%D8%B2%D8%B4%DB%8C-%D9%88%D8%B1%D8%B2%D8%B4-%D8%A7%DB%8C%D8%B1%D8%A7%D9%86-%D9%85%D8%AC%D8%B1%D9%88%D8%AD-%D8%B4%D8%AF
+2026-03-09,0,Iran>Bahrain;Iran>Israel;Iran>Kuwait;Iran>Qatar;Iran>Saudi Arabia;Iran>Turkey;Iran>UAE;US/Israel>Iran,https://www.israelhayom.co.il/news/local/article/20077999
+2026-03-10,0,Iran>Iraq;Iran>Israel;Iran>Kuwait;Iran>Qatar;Iran>Saudi Arabia;Iran>UAE;Israel>Iran;US/Israel>Iran,https://www.en-hrana.org/day-eleven-of-the-u-s-israeli-war-on-iran-tragedy-on-resalat-highway/
+2026-03-11,0,Iran>Bahrain;Iran>Israel;Iran>Kuwait;Iran>Oman;Iran>Qatar;Iran>Saudi Arabia;Iran>UAE;Israel>Iran;US/Israel>Iran,https://www.en-hrana.org/day-twelve-of-the-u-s-israeli-war-on-iran-39-percent-of-strikes-concentrated-in-tehran/
+2026-03-12,0,Iran>Bahrain;Iran>Iraq;Iran>Israel;Iran>Jordan;Iran>Kuwait;Iran>Oman;Iran>Qatar;Iran>Saudi Arabia;Iran>UAE;US/Israel>Iran,https://www.en-hrana.org/day-thirteen-of-the-u-s-israeli-war-on-iran-more-than-three-million-displaced/
+2026-03-13,0,Iran>Israel;Iran>Oman;Iran>Saudi Arabia;Iran>Turkey;Iran>UAE;US/Israel>Iran;US>Iran,https://www.jpost.com/israel-news/defense-news/article-889842
+2026-03-14,0,Iran>Iraq;Iran>Israel;Iran>Kuwait;Iran>Qatar;Iran>Saudi Arabia;Iran>UAE;US/Israel>Iran,https://www.en-hrana.org/day-15-of-the-u-s-israeli-war-on-iran-attacks-on-isfahan/
+2026-03-15,0,Iran>Israel;Iran>Kuwait;Iran>Qatar;Iran>Saudi Arabia;Iran>UAE;US/Israel>Iran;US>Iran,https://www.aljazeera.com/news/2026/3/15/iran-war-what-is-happening-on-day-16-of-us-israel-attacks
+2026-03-16,0,Iran>Iraq;Iran>Israel;Iran>Kuwait;Iran>Qatar;Iran>Saudi Arabia;Iran>UAE;US/Israel>Iran,https://www.en-hrana.org/day-17-of-the-u-s-israeli-war-on-iran-increase-in-civilian-casualties/
+2026-03-17,0,Iran>Israel;Iran>Kuwait;Iran>Qatar;Iran>Saudi Arabia;Iran>UAE;US/Israel>Iran,https://www.telegraph.co.uk/world-news/2026/03/18/iran-war-latest-news-ali-larijani-death-tel-aviv-strikes/
+2026-03-18,0,Iran>Israel;Iran>Qatar;Iran>UAE;Israel>Iran;US/Israel>Iran,https://www.timesofisrael.com/liveblog_entry/3-private-planes-at-ben-gurion-airport-damaged-by-debris-from-iranian-missile-attack/
+2026-03-19,0,Iran>Israel;Iran>Kuwait;Iran>Saudi Arabia;Iran>UAE;US/Israel>Iran,https://www.reuters.com/business/energy/israeli-refinery-owner-says-essential-infrastructure-damaged-iranian-strike-2026-03-20/
+2026-03-20,0,Iran>Israel;Iran>Kuwait;Iran>Saudi Arabia;Iran>UAE;US/Israel>Iran,https://www.en-hrana.org/day-21-of-the-u-s-israeli-war-on-iran-new-year-begins-with-640-strikes/
+2026-03-21,0,Iran>Israel;Iran>Kuwait;Iran>Saudi Arabia;Iran>UAE;Israel>Iran;US/Israel>Iran,https://www.en-hrana.org/day-22-of-the-u-s-israeli-war-on-iran-more-than-50-of-the-strikes-target-tehran/
+2026-03-22,0,Iran>Israel;Iran>Kuwait;Iran>Saudi Arabia;Iran>UAE;US/Israel>Iran,https://www.ynetnews.com/article/rk00skv6911e
+2026-03-23,0,Iran>Israel;Iran>Saudi Arabia;Iran>UAE;US/Israel>Iran,https://www.en-hrana.org/day-24-of-u-s-and-israeli-attacks-on-iran-a-deadly-day-for-civilians/
+2026-03-24,0,Iran>Bahrain;Iran>Israel;Iran>Kuwait;Iran>Saudi Arabia;Iran>UAE;US/Israel>Iran,https://www.bloomberg.com/news/articles/2026-03-24/iran-strikes-persist-even-as-trump-claims-talks-to-end-conflict
+2026-03-25,0,Iran>Israel;Iran>Jordan;Iran>Kuwait;Iran>US assets;US/Israel>Iran,https://economictimes.indiatimes.com/news/international/us/did-iranian-navy-cruise-missiles-hit-uss-abraham-lincoln-or-is-it-just-a-wild-claim-iran-strike-claim-us-response-west-asia-war-update/articleshow/129802009.cms?from=mdr
+2026-03-26,0,Iran>Israel;Iran>Jordan;Iran>Kuwait;Iran>Saudi Arabia;Iran>UAE;Israel>Iran;US/Israel>Iran;US>Iran,https://www.aljazeera.com/news/2026/3/26/us-israel-launch-extensive-strikes-on-central-iran-two-teenagers-killed
+2026-03-27,0,Iran>Israel;Iran>Kuwait;Iran>Saudi Arabia;Iran>UAE;Israel>Iran;US/Israel>Iran,https://www.al-monitor.com/originals/2026/03/one-killed-israel-army-reports-missiles-fired-iran
+2026-03-28,0,Iran>Israel;Iran>Jordan;Iran>Kuwait;Iran>Oman;Iran>Qatar;Iran>Saudi Arabia;Iran>UAE;Israel>Iran;US/Israel>Iran,https://www.timesofisrael.com/one-killed-several-wounded-in-iranian-ballistic-missile-attack-on-central-israel/
+2026-03-29,0,Iran>Iraq;Iran>Israel;Iran>Kuwait;Iran>Qatar;Iran>Saudi Arabia;Iran>UAE;Israel>Iran;US/Israel>Iran,https://english.alarabiya.net/News/middle-east/2026/03/30/iran-s-heavy-water-production-plant-no-longer-operational-iaea-says
+2026-03-30,0,Iran>Jordan;Iran>Kuwait;Iran>Qatar;Iran>Saudi Arabia;Iran>UAE;Israel>Iran,https://www.aljazeera.com/news/2026/3/31/drone-attack-sparks-fire-on-kuwaiti-tanker-in-uae-amid-irans-gulf-attacks
+2026-03-31,0,Iran>Israel;Iran>Jordan;Iran>Kuwait;Iran>Saudi Arabia;Iran>UAE;US/Israel>Iran;US>Iran,https://www.timesofisrael.com/8-lightly-hurt-by-cluster-bomb-in-central-israel-as-iranian-attacks-persist-across-region/
+2026-04-01,0,Iran>Bahrain;Iran>Israel;Iran>Jordan;Iran>Kuwait;Iran>Qatar;Iran>Saudi Arabia;US>Iran,https://www.timesofisrael.com/girl-critically-hurt-by-iranian-cluster-bomb-as-repeated-salvos-target-center/
+2026-04-02,0,Iran>Israel;Iran>Jordan;Iran>Kuwait;Iran>Qatar;Iran>Saudi Arabia;Iran>UAE;Israel>Iran;US/Israel>Iran;US>Iran,https://www.al-monitor.com/originals/2026/04/trump-announces-destruction-irans-tallest-bridge
+2026-04-03,0,Iran>Israel;Iran>Kuwait;Iran>Qatar;Iran>Saudi Arabia;Iran>UAE;Israel>Iran;US/Israel>Iran,https://www.timesofisrael.com/liveblog-april-3-2026/
+2026-04-04,0,Iran>Bahrain;Iran>Israel;Iran>Kuwait;Israel>Iran;US/Israel>Iran;US>Iran,https://www.cbc.ca/news/world/iran-bushehr-nuclear-struck-9.7153228
+2026-04-05,0,Iran>Bahrain;Iran>Israel;Iran>Jordan;Iran>Kuwait;Iran>Qatar;Iran>Saudi Arabia;Iran>UAE;US/Israel>Iran;US>Iran,https://www.timesofisrael.com/2-dead-pulled-from-wreckage-of-haifa-building-hit-by-missile-2-more-people-still-missing/
+2026-04-06,0,Iran>Iraq;Iran>Israel;Iran>Jordan;Iran>Kuwait;Iran>Qatar;Iran>Saudi Arabia;Iran>UAE;US/Israel>Iran,https://www.ynetnews.com/article/sjlkwhx2bl
+2026-04-07,0,Iran>Israel;Iran>Kuwait;Iran>Qatar;Iran>Saudi Arabia;Iran>UAE;US/Israel>Iran;US>Iran,https://manilastandard.net/news/world/314724059/iran-reports-strikes-on-bridges-key-highway-and-railway.html
+2026-04-08,0,Iran>Iraq;Iran>Israel;Iran>Jordan;Iran>Kuwait;Iran>Saudi Arabia;Iran>UAE;Israel>Iran;US>Iran,https://www.timesofisrael.com/liveblog-april-08-2026/
+2026-04-14,0,Iran>Iraq,https://www.nytimes.com/live/2026/04/14/world/iran-war-oil-hormuz/58538b22-d5f0-593b-915a-9739b4a8d4cf?smid=url-share
+2026-04-19,0,Iran>US assets,https://bbc.com/news/live/cly90l3ln30t?post=asset%3A9660c0c7-4181-454f-9002-6eca67eacf28
+2026-05-04,1,Iran>Oman;Iran>UAE,https://www.indiatoday.in/india/story/3-indian-nationals-injured-in-uaes-fujairah-as-iran-launches-fresh-missile-drone-attack-2906657-2026-05-04
+2026-05-07,0,Iran>UAE;Iran>US assets;US>Iran,https://en.wikipedia.org/wiki/7_May_2026_United_States_strikes_on_Iran
+2026-05-10,0,Iran>UAE,https://www.wam.ae/en/article/c0551n8-uae-air-defence-systems-successfully-engage-uavs
+2026-05-25,1,US>Iran,https://en.wikipedia.org/wiki/2026_Iran_war_ceasefire
+2026-05-27,0,US>Iran,https://mideastwarmap.com/en/archive/2026-05/
+2026-05-28,0,Iran>Kuwait,https://www.bloomberg.com/news/articles/2026-05-30/americans-hurt-in-kuwait-as-trump-sends-mixed-signals-on-war
+2026-05-30,0,US>Iran,https://mideastwarmap.com/en/archive/2026-05/
+2026-05-31,0,US>Iran,https://web.archive.org/web/20260601105528/https://www.centcom.mil/MEDIA/PUBLIC-RELEASES/Article/4504919/us-defends-disables-threats-in-response-to-iranian-aggression/
+2026-06-01,0,Iran>Kuwait;Iran>US assets,https://qna.org.qa/en/News-Area/News/2026-6/1/kuwait-air-defenses-repel-drone-missile-attacks
+2026-06-02,0,US>Iran,https://www.clickondetroit.com/news/world/2026/06/03/iran-and-the-us-trade-strikes-in-the-persian-gulf-further-testing-the-ceasefire/
+2026-06-03,0,Iran>Bahrain;Iran>Kuwait,https://www.clickondetroit.com/news/world/2026/06/03/iran-and-the-us-trade-strikes-in-the-persian-gulf-further-testing-the-ceasefire/
+2026-06-05,0,Iran>Bahrain;Iran>Kuwait;US>Iran,https://tribune.com.pk/story/2611728/iran-strikes-us-bases-in-kuwait-bahrain-after-drone-attacks-on-iranian-territory-report
+2026-06-07,0,Iran>Israel,https://www.newarab.com/news/israel-reports-iranian-missiles-first-mideast-ceasefire
+2026-06-08,0,Iran>Israel;Israel>Iran,https://www.timesofisrael.com/liveblog-june-8-2026/
+2026-06-10,0,Iran>Bahrain;Iran>Jordan;Iran>Kuwait;US>Iran,https://www.dawn.com/news/2006859
+2026-06-11,0,Iran>Bahrain;Iran>Jordan;Iran>Kuwait,https://m.economictimes.com/news/international/world-news/iran-closes-strait-of-hormuz-warns-it-will-shoot-vessels-strikes-us-fifth-fleet-in-bahrain-again/articleshow/131647059.cms
+2026-06-26,1,US>Iran,https://www.cnbc.com/2026/06/26/us-strikes-iran-strait-of-hormuz-ceasefire.html
+2026-06-27,0,Iran>Qatar;US>Iran,https://www.aljazeera.com/news/2026/6/27/us-launches-second-night-of-strikes-against-iran-after-ship-struck-by-drone
+2026-06-28,0,Iran>Bahrain;Iran>Kuwait,https://www.aljazeera.com/news/2026/6/28/iran-war-day-121-iran-attacks-bahrain-kuwait-as-us-strikes-near-hormuz
+2026-07-08,1,Iran>Bahrain;Iran>Kuwait;US>Iran,https://mideastwarmap.com/en/archive/2026-07/
+2026-07-09,0,Iran>Bahrain;Iran>Iraq;Iran>Jordan;Iran>Kuwait;US/Israel>Iran,https://www.bbc.com/news/live/c17y1vnn2qxt
+2026-07-11,0,US>Iran,https://mideastwarmap.com/en/archive/2026-07/
+2026-07-12,0,Iran>Bahrain;Iran>Jordan;Iran>Kuwait;Iran>Oman;Iran>Qatar;Iran>UAE;US>Iran,https://edition.cnn.com/2026/07/11/world/live-news/iran-war-trump
+2026-07-13,0,Iran>Bahrain;Iran>Jordan;Iran>Kuwait;US>Iran,https://aljazeera.com/news/2026/7/13/new-iran-strikes-on-gulf-as-us-attacks-escalate-what-we-know
+2026-07-14,0,Iran>Bahrain;Iran>Kuwait;US/Israel>Iran,https://www.middleeasteye.net/live-blog/live-blog-update/explosions-heard-irans-bandar-abbas
+2026-07-15,0,Iran>Bahrain;Iran>Iraq;Iran>Jordan;Iran>Kuwait;US>Iran,https://www.newarab.com/news/waves-strikes-continue-between-us-and-iran-fifth-night
+2026-07-16,0,Iran>Bahrain;Iran>Jordan;Iran>Kuwait;US/Israel>Iran,https://www.turkiyetoday.com/region/explosions-hit-qeshm-bushehr-bandar-abbas-as-us-opens-sixth-night-of-iran-strikes-3224049
+2026-07-17,0,Iran>Bahrain;Iran>Iraq;Iran>Jordan;Iran>Kuwait;Iran>Qatar;US>Iran,https://www.dvidshub.net/news/570254/centcom-finishes-latest-wave-strikes-against-iran
+2026-07-18,0,Iran>Bahrain;Iran>Iraq;Iran>Jordan;Iran>Kuwait;US>Iran,https://cbsnews.com/news/iran-war-us-soldier-killed-iraq-controlled-explosion-drone-michael-emmanuel-swinton
+2026-07-19,0,Iran>Bahrain;Iran>Jordan;Iran>Kuwait;US>Iran,https://www.cnbc.com/2026/07/20/us-iran-strait-of-hormuz-hostilities-casualties-.html
+2026-07-20,0,Iran>Bahrain;Iran>Kuwait;US>Iran,https://english.aawsat.com/node/5298348
+2026-07-21,0,Iran>Bahrain;Iran>Iraq;Iran>Jordan;Iran>Kuwait;US>Iran,https://qna.org.qa/en/News-Area/News/2026-7/21/kuwaiti-air-defenses-intercept-new-iranian-missile-and-drone-attack
+2026-07-22,0,Iran>Bahrain;Iran>Iraq;Iran>Jordan;US/Israel>Iran,https://www.timesofisrael.com/liveblog_entry/iran-media-reports-us-strike-on-larak-island-in-hormuz/
+2026-07-23,0,Iran>Bahrain;Iran>Jordan;Iran>Kuwait;US>Iran,https://tass.com/world/2164561
+2026-07-24,0,Iran>Bahrain;Iran>Jordan;Iran>Kuwait,https://www.bna.bh/en/ArchiveDetails.aspx?archiveId=845493
+2026-07-25,0,Iran>Bahrain,https://qna.org.qa/en/News-Area/News/2026-7/25/sirens-sound-again-in-bahrain
+2026-07-27,0,Iran>Iraq;Iran>Jordan,https://www.jordannews.jo/Section-109/News/Drone-Debris-Found-in-Karak-Home-Following-Interception-53550
+2026-07-28,0,Iran>Jordan,https://mideastwarmap.com/en/archive/2026-07/
+2026-07-29,0,Iran>Jordan,https://www.jordannews.jo/Section-109/News/Jordan-Intercepts-Five-Iranian-Missiles-53612
+2026-07-30,0,Iran>Jordan;Iran>Kuwait;US>Iran,https://www.aljazeera.com/news/2026/7/30/us-launches-another-round-of-attacks-on-iran
+2026-07-31,0,Iran>Kuwait,https://mideastwarmap.com/en/archive/2026-07/
+2026-08-01,0,Iran>Kuwait,https://qna.org.qa/en/News-Area/News/2026-8/1/kuwait-air-defenses-repel-iranian-drone-attacks
+2026-08-14,1,Iran>Iraq,https://www.kurdistan24.net/en/story/932400
+2026-08-17,0,Iran>Iraq,https://www.timesofisrael.com/liveblog_entry/iranian-drones-said-to-attack-kurdish-prime-ministers-office-in-iraq/
+2026-08-18,0,Iran>UAE,https://www.timesofisrael.com/liveblog_entry/uae-says-iran-launched-two-missiles-at-it/
+2026-08-30,1,Iran>Jordan;US>Iran,https://mideastwarmap.com/en/archive/2026-08/
+2026-08-31,0,Iran>Jordan;Iran>UAE,https://www.aljazeera.com/news/2026/8/31/iran-attacks-jordan-uae-after-us-bombs-larak-island-whats-the-latest
+2026-09-01,0,Iran>Bahrain;Iran>Iraq;Iran>Jordan;US/Israel>Iran;US>Iran,https://apnews.com/article/b7dea048552afc5a1e91c6a6b8adef65
+2026-09-02,0,Iran>Jordan;Iran>Kuwait;US>Iran,https://www.timesofisrael.com/liveblog_entry/iran-says-11-killed-in-us-strikes/
+2026-09-03,0,Iran>Kuwait,https://shafaq.com/en/Middle-East/Iran-strikes-US-bases-in-Kuwait-and-UAE
+2026-09-05,0,Iran>US assets,https://mideastwarmap.com/en/archive/2026-09/
+2026-09-08,0,Iran>US assets,https://www.cbsnews.com/live-updates/iran-war-us-strait-of-hormuz-oil-gas-price-strikes/
+2026-09-09,0,Iran>Jordan;Iran>Saudi Arabia,https://mideastwarmap.com/en/archive/2026-09/
+2026-09-14,0,Iran>Iraq,https://today.lorientlejour.com/article/1547447/meeting-scheduled-in-oman-on-strait-of-hormuz-postponed-houthis-report-around-fifty-saudi-airstrikes-live.html
+2026-09-24,1,Iran>Iraq,https://www.jpost.com/middle-east/iran-news/article-909586
+2026-10-25,1,Iran>Iraq,https://www.middleeasteye.net/live-blog/live-blog-update/tehran-strikes-iranian-kurdish-base-iraq-drones-iranian-media-says
+2026-10-26,0,Iran>Iraq,https://www.middleeasteye.net/live-blog/live-blog-update/tehran-strikes-iranian-kurdish-base-iraq-drones-iranian-media-says
+2026-11-02,0,US>Iran,https://www.nbcnews.com/world/iran/us-conducted-defensive-strikes-iranian-targets-strait-hormuz-us-offici-rcna607161
+2026-11-07,0,US>Iran,https://www.aljazeera.com/news/2026/11/17/is-the-us-israel-war-on-iran-turning-into-a-frozen-conflict
+2026-11-08,0,US/Israel>Iran,https://mideastwarmap.com/en/archive/2026-11/
+2026-11-11,0,Iran>Oman,https://www.reuters.com/world/middle-east/iran-attacks-shipping-navigation-systems-omans-didamar-island-sources-say-2026-11-11/
+2026-11-12,0,US/Israel>Iran,https://www.timesofisrael.com/liveblog_entry/tehran-says-city-in-southern-iran-hit-by-an-enemy-strike/
+2026-11-13,0,Iran>Bahrain,https://www.aljazeera.com/news/2026/11/13/iran-says-it-struck-us-radar-site-in-bahrain
+2026-11-15,0,Iran>Bahrain;US>Iran,https://www.euronews.com/2026/11/16/us-and-iran-slide-closer-to-fresh-all-out-war-as-new-exchange-of-fire-increases
+2026-11-17,0,Iran>Bahrain;Iran>Kuwait;US>Iran,https://www.bloomberg.com/news/articles/2026-11-17/iran-says-us-attacked-qeshm-island-in-latest-exchange-of-strikes
+2026-11-18,0,Iran>Bahrain;Iran>Kuwait,https://www.pbs.org/newshour/world/iran-fires-at-u-s-facility-in-bahrain-as-tehran-resumes-strikes-on-arab-neighbors
+2026-11-21,0,Iran>Bahrain,https://mideastwarmap.com/en/archive/2026-11/
+2026-11-26,0,Iran>Kuwait,https://qna.org.qa/en/News-Area/News/2026-11/26/kuwait-announces-death-of-two-people-of-wounds-sustained-in-iranian-attack
+2026-12-13,1,Iran>Iraq,https://www.shafaq.com/en/Kurdistan/Drone-targets-Iranian-Kurdish-opposition-party-near-Erbil
+2026-12-14,0,Iran>Kuwait,https://www.timesofisrael.com/liveblog_entry/iran-says-it-targeted-us-drone-communication-center-in-kuwait/

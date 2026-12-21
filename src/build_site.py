@@ -136,6 +136,19 @@ def make_signals(brief, hist, fl=None):
     return out
 
 
+def make_forecast(fc):
+    """Compact forecast for the status card (first paint) and the backtest for About (How accurate is this)."""
+    if not fc or not fc.get("horizons"):
+        return None, None
+    card = {"t": fc.get("generated"), "state": fc.get("state"), "missing": fc.get("missing") or [],
+            "h": {k: {x: v.get(x) for x in ("p", "low", "high")} for k, v in fc["horizons"].items()},
+            "dr": [{"id": d["id"], "dir": d["dir"]} for d in fc.get("top_drivers") or []]}
+    acc = {"backtest": fc.get("backtest"), "leads": fc.get("event_leads_7d"), "cal": fc.get("calibration_7d"),
+           "events": fc.get("events"), "trained": fc.get("model_trained"),
+           "methods": {k: v.get("method") for k, v in fc["horizons"].items()}}
+    return card, acc
+
+
 def minify(page):
     """Light, safe minification: drop CSS comments and indentation, and JS block comments on their own lines.
     String contents are untouched (no line is joined), so behaviour cannot change."""
@@ -168,7 +181,7 @@ def main():
     brief = load("brief.json", {})
 
     for name in ("active_zones.json", "scrape_meta.json", "brief.json", "odds_history.json", "report_history.json",
-                 "flights.json", "flight_history.json"):
+                 "flights.json", "flight_history.json", "forecast.json", "forecast_model.json", "forecast_features.json"):
         src = os.path.join(DATA, name)
         if os.path.exists(src):
             shutil.copy(src, os.path.join(PUB, "data", name))
@@ -189,6 +202,8 @@ def main():
     alerts = make_alerts(zones)
     fl_now = load("flights.json", None)
     signals = make_signals(brief, load("odds_history.json", {}), flights.summary(load("flight_history.json", None), fl_now))
+
+    fc_card, fc_acc = make_forecast(load("forecast.json", None))
 
     news = brief.get("news", [])
     picks = [n for n in news if n.get("escalation")][:8] + [n for n in news if not n.get("escalation")][:6]
@@ -219,12 +234,13 @@ def main():
         "ai_model": (brief.get("ai") or {}).get("model"),
         "has_map": has_map,
         "has_flights": bool(fl_now and fl_now.get("fetched_utc")),
+        "forecast": fc_acc,
         "telegram": TELEGRAM,
         "channel": CHANNEL,
     }
     # Small first-paint payload: the status card and the latest reports render from it before the rest arrives
     status = {k: payload[k] for k in ("generated", "live", "level", "ind", "signals")}
-    status.update(top=alerts[:5], count_alerts=len(alerts))
+    status.update(top=alerts[:5], count_alerts=len(alerts), fc=fc_card)
     enc = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     with open(os.path.join(SITE, "template.html"), encoding="utf-8") as f:
         page = minify(f.read()).replace("__STATUS__", enc(status)).replace("__DATA__", enc(payload))
