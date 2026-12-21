@@ -79,11 +79,13 @@ TEMPLATE = r"""<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#eeede9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1f22" media="(prefers-color-scheme: dark)">
 <title>Quiet Lantern · offline map</title>
 <style>__LEAFLET_CSS__</style>
 <style>
-:root{--bg:#f2f2f4;--land:#fbfbfc;--iran:#ffffff;--border:#b9bcc4;--prov:#d9dbe0;--water:#cfdce8;--text:#1d1d1f;--muted:#6e6e73;--panel:rgba(255,255,255,.86);--edge:rgba(0,0,0,.08)}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1114;--land:#1a1d22;--iran:#22262c;--border:#454a53;--prov:#2f343b;--water:#0b1a26;--text:#f5f5f7;--muted:#a1a1a6;--panel:rgba(28,30,34,.86);--edge:rgba(255,255,255,.1)}}
+:root{--bg:#eeede9;--land:#f2f1ed;--iran:#f6f5f2;--border:#b5b4ae;--prov:#d9d8d3;--water:#cfd8de;--text:#1d1d1f;--muted:#5a5a5e;--panel:rgba(246,245,242,.92);--edge:#d9d8d3}
+@media (prefers-color-scheme:dark){:root{--bg:#1e1f22;--land:#2a2b2f;--iran:#303136;--border:#55565c;--prov:#3a3b40;--water:#1a2129;--text:#e6e6e3;--muted:#a3a3a8;--panel:rgba(42,43,47,.94);--edge:#3a3b40}}
 html,body{margin:0;height:100%;background:var(--water);font:14px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Tahoma,sans-serif;color:var(--text)}
 #map{position:fixed;inset:0;background:var(--water)}
 .box{position:fixed;z-index:1000;background:var(--panel);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);
