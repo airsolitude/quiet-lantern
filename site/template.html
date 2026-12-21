@@ -35,7 +35,10 @@ var h=location.hash.slice(1);d.dataset.tab=TABS[h]?h:SUB[h]||(TABS[s.getItem("ut
 :root{
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,"UTM Fa",sans-serif;
   --r:12px;--r-s:8px;--bar:58px;
+  /* Type scale: meta (timestamps and badges only), small, body, heading, number */
+  --fs-m:13px;--fs-s:14px;--fs-b:16px;--fs-h:20px;--fs-n:32px;
 }
+@media (min-width:900px){:root{--fs-b:17px;--fs-h:22px;--fs-n:36px}}
 html[lang=fa]{--sans:-apple-system,BlinkMacSystemFont,"SF Arabic","UTM Fa","Segoe UI",Roboto,Tahoma,sans-serif}
 html[data-theme=light]{color-scheme:light;
   --bg:#f5f5f7;--panel:#fff;--panel2:#f5f5f7;--line:rgba(0,0,0,.1);--line2:rgba(0,0,0,.18);
@@ -49,11 +52,12 @@ html[data-theme=dark]{color-scheme:dark;
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-block:calc(var(--bar) + 64px) 90px}
 @media (pointer:fine){html{overscroll-behavior:none}}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--bg);color:var(--text);font:var(--fs-b)/1.55 var(--sans);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 html[lang=fa] body{line-height:1.75}
 html[lang=fa] *{letter-spacing:0!important}
 html[lang=fa] h1,html[lang=fa] h2,html[lang=fa] h3{line-height:1.45}
 a{color:inherit}
+b,strong{font-weight:600}
 button,input{font:inherit;color:inherit}
 button,a,summary,[role=tab]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
@@ -68,14 +72,14 @@ p,li{text-wrap:pretty}
 /* Header: one solid bar; on wide screens the section tabs sit inside it */
 .top{position:sticky;top:0;z-index:1000;background:var(--bg);border-block-end:1px solid var(--line);padding-top:env(safe-area-inset-top)}
 .bar{display:flex;align-items:center;gap:16px;min-height:var(--bar)}
-.brand{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em;line-height:1.15;white-space:nowrap;display:flex;align-items:center;gap:10px}
+.brand{margin:0;font-size:var(--fs-b);font-weight:600;letter-spacing:-.01em;line-height:1.15;white-space:nowrap;display:flex;align-items:center;gap:10px}
 .brand svg{width:22px;height:22px;flex:none}
-.brand small{display:block;font-weight:400;font-size:12px;color:var(--dim);letter-spacing:0}
-.clock{display:flex;gap:14px;font-size:13px;color:var(--dim);white-space:nowrap;margin-inline-start:auto}
-.clock>span{display:inline-flex;gap:5px;unicode-bidi:isolate}.clock b{font-weight:500;color:var(--text)}
+.brand small{display:block;font-weight:400;font-size:var(--fs-m);color:var(--dim);letter-spacing:0}
+.clock{display:flex;gap:14px;font-size:var(--fs-s);color:var(--dim);white-space:nowrap;margin-inline-start:auto}
+.clock>span{display:inline-flex;gap:5px;unicode-bidi:isolate}.clock b{font-weight:400;color:var(--text)}
 .ctrls{display:flex;gap:8px;align-items:center}
 .seg{display:inline-flex;border:1px solid var(--line2);border-radius:var(--r-s);overflow:hidden}
-.seg button{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:36px;padding:0 10px;font-size:13px;color:var(--dim);box-sizing:border-box}
+.seg button{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:36px;padding:0 10px;font-size:var(--fs-s);color:var(--dim);box-sizing:border-box}
 .seg button+button{border-inline-start:1px solid var(--line2)}
 .seg button[aria-pressed=true]{background:var(--text);color:var(--bg)}
 .seg button:focus-visible{outline-offset:-3px}
@@ -84,7 +88,7 @@ p,li{text-wrap:pretty}
 
 /* Section tabs. Wide: a row under the bar. Narrow: a bottom bar */
 .tabs{display:flex;gap:4px}
-.tab{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;text-decoration:none;color:var(--dim);font-size:14px;font-weight:500;white-space:nowrap;cursor:pointer}
+.tab{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;text-decoration:none;color:var(--dim);font-size:var(--fs-s);font-weight:600;white-space:nowrap;cursor:pointer}
 .tab svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;flex:none}
 .tab:hover{color:var(--text)}
 .tab[aria-selected=true]{color:var(--text)}
@@ -95,86 +99,88 @@ p,li{text-wrap:pretty}
 main{padding-block:16px 32px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;min-width:0}
 .ph{display:flex;align-items:baseline;justify-content:space-between;gap:6px 12px;margin-bottom:12px;flex-wrap:wrap}
-.ph h2{margin:0;font-size:19px;font-weight:600;letter-spacing:-.01em;line-height:1.3}
-.ph .sub{font-size:13px;color:var(--faint)}
-.note{font-size:13px;color:var(--faint);margin:12px 0 0;line-height:1.6;max-width:68ch}
+.ph h2{margin:0;font-size:var(--fs-h);font-weight:600;letter-spacing:-.01em;line-height:1.3}
+.ph .sub{font-size:var(--fs-s);color:var(--dim)}
+.note{font-size:var(--fs-s);color:var(--dim);margin:12px 0 0;line-height:1.6;max-width:68ch}
 html[lang=fa] .note{line-height:1.8}
-.empty{color:var(--faint);font-size:14px;padding:8px 0}
-.linkbtn{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-size:14px;font-weight:500;text-decoration:none}
+.empty{color:var(--dim);font-size:var(--fs-s);padding:8px 0}
+.linkbtn{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-size:var(--fs-b);font-weight:400;text-decoration:none}
 .linkbtn:hover{text-decoration:underline}
 
 /* Status card: the answer to "how is it right now". Overview: level and meaning, then the three counts that
    matter most. Wide screens put the counts in a column beside the level. Other sections: one compact line */
 .status{display:grid;gap:0 40px;grid-template-columns:minmax(0,1fr);align-items:start}
-.status .k{font-size:13px;color:var(--dim);font-weight:500;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.lvl{margin:4px 0 6px;font-size:clamp(32px,6vw,44px);font-weight:600;letter-spacing:-.02em;line-height:1.1;color:var(--lv,var(--text))}
+.status .k{font-size:var(--fs-s);color:var(--dim);font-weight:400;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lvl{margin:4px 0 6px;font-size:calc(var(--fs-n) + 8px);font-weight:600;letter-spacing:-.02em;line-height:1.1;color:var(--lv,var(--text))}
 html[lang=fa] .lvl{line-height:1.3;margin-block:2px 4px}
-.mean{margin:0;font-size:17px;max-width:56ch}
-.sigsum{margin:8px 0 0;font-size:14px;color:var(--dim);max-width:64ch}
+.mean{margin:0;font-size:var(--fs-b);max-width:56ch}
+.sigsum{display:none}
 .facts{margin:16px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--line)}
 .facts dl{display:contents}
-.facts h2{grid-column:1/-1;margin:0;padding:10px 0 0;font-size:13px;font-weight:500;color:var(--dim)}
+.facts h2{grid-column:1/-1;margin:0;padding:10px 0 0;font-size:var(--fs-s);font-weight:400;color:var(--dim)}
 .fact{padding:6px 0 12px;min-width:0;display:flex;flex-direction:column}
 .fact+.fact{padding-inline-start:12px;border-inline-start:1px solid var(--line)}
-.fact dt{font-size:13px;color:var(--dim);line-height:1.35;display:flex;align-items:flex-start;gap:6px}
+.fact dt{font-size:var(--fs-s);color:var(--dim);line-height:1.35;display:flex;align-items:flex-start;gap:6px}
 .fact dt i{width:8px;height:8px;flex:none;margin-top:.4em;background:var(--line2)}
 .fact.alert dt i{background:var(--red)}.fact.watch dt i{background:var(--amber)}
-.fact dd{margin:auto 0 0;padding-top:2px;font-size:26px;font-weight:600;line-height:1.2}
+.fact dd{margin:auto 0 0;padding-top:2px;font-size:var(--fs-n);font-weight:600;line-height:1.2}
 .fact.alert dd{color:var(--red)}
 .notices{display:none;flex-wrap:wrap;gap:8px}
-.ntc{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:2px 10px;border:1px solid var(--line2);border-radius:var(--r-s);font-size:13px;text-decoration:none}
+.ntc{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:2px 10px;border:1px solid var(--line2);border-radius:var(--r-s);font-size:var(--fs-s);text-decoration:none}
 .ntc i{width:8px;height:8px;flex:none;background:var(--faint)}
 .ntc.alert{border-color:var(--red)}.ntc.alert i{background:var(--red)}
 .ntc.watch{border-color:var(--amber)}.ntc.watch i{background:var(--amber)}
 .ntc.ok{color:var(--dim)}
-.meta{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;margin-top:8px;font-size:13px;color:var(--dim)}
-.meta .linkbtn{font-size:15px}
-.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 8px;border:1px solid var(--line2);border-radius:999px;color:var(--text)}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;margin-top:8px;font-size:var(--fs-m);color:var(--dim)}
+.meta .linkbtn{font-size:var(--fs-b)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-s);font-weight:600;padding:2px 8px;border:1px solid var(--line2);border-radius:999px;color:var(--text)}
 .pill .dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
 .pill.stale .dot{background:var(--amber)}.pill.off .dot{background:var(--red)}
-.newdata{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:var(--r-s);font-size:14px;font-weight:600;background:var(--accent);color:var(--on-accent)}
+.newdata{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:var(--r-s);font-size:var(--fs-s);font-weight:600;background:var(--accent);color:var(--on-accent)}
 @media (min-width:900px){
   html[data-tab=overview] .status{grid-template-columns:minmax(0,1fr) minmax(260px,340px);padding:24px 28px}
   html[data-tab=overview] .facts{grid-column:2;grid-row:1/span 2;margin:0;grid-template-columns:minmax(0,1fr);border-block:0;align-self:stretch;align-content:start}
   html[data-tab=overview] .facts h2{padding:0 0 4px}
   html[data-tab=overview] .fact{flex-direction:row;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
   html[data-tab=overview] .fact+.fact{padding-inline-start:0;border-inline-start:0}
-  html[data-tab=overview] .fact dt{font-size:14px;color:var(--text)}
-  html[data-tab=overview] .fact dd{margin:0;padding:0;font-size:24px}
+  html[data-tab=overview] .fact dt{font-size:var(--fs-b);color:var(--text)}
+  html[data-tab=overview] .fact dd{margin:0;padding:0;font-size:var(--fs-h)}
 }
-/* Escalation forecast, inside the status card: three numbers with their range, one plain line, the main inputs */
-.fc{grid-column:1/-1;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
-.fch{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
-.fc h2{margin:0;font-size:15px;font-weight:600}
-.fc .sub{font-size:13px;color:var(--dim)}
-.fc .q{margin:6px 0 0;font-size:13px;color:var(--dim)}
-.fcn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:6px 0 0}
+/* Escalation forecast, inside the status card: three numbers, one plain sentence, the main inputs on one line;
+   ranges and the method behind one "details" disclosure */
+.fc{grid-column:1/-1;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.fc h2{margin:0;font-size:var(--fs-b);font-weight:600}
+.fcn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:8px 0 0}
 .fcn>div{padding:2px 0;min-width:0}
 .fcn>div+div{padding-inline-start:12px;border-inline-start:1px solid var(--line)}
-.fcn dt{font-size:13px;color:var(--dim)}
+.fcn dt{font-size:var(--fs-s);color:var(--dim)}
 .fcn dd{margin:0}
-.fcn .p{display:block;font-size:28px;font-weight:600;line-height:1.25}
-.fcn .r{display:block;font-size:12px;color:var(--faint);line-height:1.4}
-.fc .line{margin:10px 0 0;font-size:15px;max-width:64ch}
-.drv{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;margin:8px 0 0;padding:0;list-style:none;font-size:13px;color:var(--dim)}
-.drv li b{font-weight:500;color:var(--text)}
-.fc .linkbtn{min-height:40px}
+.fcn .p{display:block;font-size:var(--fs-n);font-weight:600;line-height:1.2}
+.fc .line{margin:10px 0 0;font-size:var(--fs-b);max-width:64ch}
+.drv{margin:6px 0 0;font-size:var(--fs-s);color:var(--dim)}
+.drv b{font-weight:400;color:var(--text);white-space:nowrap}
+details.fcd{margin-top:6px}
+details.fcd>summary{padding:0;min-height:44px;font-size:var(--fs-s);font-weight:400;color:var(--accent);justify-content:flex-start}
+details.fcd>summary::after{border-color:var(--accent)}
+.fcd .body{font-size:var(--fs-s);color:var(--dim);padding:0 0 4px;max-width:64ch}
+.fcd .body p{margin:0 0 8px}
+.fcd .body a{color:var(--accent)}
 @media (min-width:900px){html[data-tab=overview] .fc{margin-top:20px}html[data-tab=overview] .fcn{max-width:620px}}
 html:not([data-tab=overview]) .fc{display:none}
 /* How accurate is this (About) */
-.acc table{border-collapse:collapse;width:100%;margin:6px 0 14px;font-size:14px;font-variant-numeric:tabular-nums}
+.acc table{border-collapse:collapse;width:100%;margin:6px 0 14px;font-size:var(--fs-s);font-variant-numeric:tabular-nums}
 .acc th,.acc td{padding:6px 10px 6px 0;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
 html[dir=rtl] .acc th,html[dir=rtl] .acc td{padding:6px 0 6px 10px}
-.acc th{font-weight:500;color:var(--dim);font-size:13px}
-.acc td small{display:block;color:var(--faint);font-size:12px}
-.acc h3{font-size:14px;margin:16px 0 4px;color:var(--text)}
+.acc th{font-weight:400;color:var(--dim);font-size:var(--fs-s)}
+.acc td small{display:block;color:var(--dim);font-size:var(--fs-s)}
+.acc h3{font-size:var(--fs-b);font-weight:600;margin:16px 0 4px;color:var(--text)}
 .acc .tw{overflow-x:auto}
 
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* Other sections: the card shrinks to one line so the section gets the space */
 html:not([data-tab=overview]) .status .mean,html:not([data-tab=overview]) .status .sigsum,html:not([data-tab=overview]) .facts,html:not([data-tab=overview]) .meta .linkbtn{display:none}
 html:not([data-tab=overview]) .status{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding-block:10px}
-html:not([data-tab=overview]) .lvl{font-size:22px;margin:0}
+html:not([data-tab=overview]) .lvl{font-size:var(--fs-h);margin:0}
 html:not([data-tab=overview]) .status>div:first-child{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
 html:not([data-tab=overview]) .notices{display:flex}
 html:not([data-tab=overview]) .meta{margin-top:0}
@@ -184,88 +190,85 @@ html:not([data-tab=overview]) .meta{margin-top:0}
 html[data-tab=overview] #p-overview,html[data-tab=map] #p-map,html[data-tab=reports] #p-reports,html[data-tab=news] #p-news,html[data-tab=about] #p-about{display:block}
 html[data-tab=map] footer{display:none}
 .grid{display:grid;gap:14px}
-.ov{align-items:start;grid-template-columns:minmax(0,1fr);grid-template-areas:"latest" "sig" "odds" "ind" "hist"}
-@media (min-width:1000px){.ov{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-areas:"sig latest" "odds ind" "hist hist"}}
+.ov{align-items:start;grid-template-columns:minmax(0,1fr);grid-template-areas:"latest" "sig" "odds" "hist"}
+@media (min-width:1000px){.ov{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-areas:"sig latest" "odds latest" "hist hist"}}
 .ov>[data-a]{grid-area:var(--a)}
 
 /* Signals: one row each (label and basis, value, state), no nested cards */
 .sigs{list-style:none;margin:0;padding:0}
-.sig{display:grid;grid-template-columns:minmax(0,1fr) auto 92px;gap:2px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.sig{display:grid;grid-template-columns:minmax(0,1fr) auto 104px;gap:2px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 .sig:first-child{border-top:0;padding-top:2px}
-.sig .t{font-size:14px;line-height:1.4}
-.sig .b{font-size:12px;color:var(--faint);line-height:1.5;margin-top:1px}
-.sig .v{font-size:20px;font-weight:600;text-align:end;white-space:nowrap;unicode-bidi:isolate}
-.sig .v small{font-size:13px;font-weight:400;color:var(--faint);margin-inline-start:4px}
-.sig .st{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--dim);white-space:nowrap}
+.sig .t{font-size:var(--fs-b);line-height:1.4}
+.sig .b{display:none}
+.sig .v{font-size:var(--fs-h);font-weight:600;text-align:end;white-space:nowrap;unicode-bidi:isolate}
+.sig .v small{font-size:var(--fs-s);font-weight:400;color:var(--dim);margin-inline-start:4px}
+.sig .st{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-s);color:var(--dim);white-space:nowrap}
 .sig .st i{width:8px;height:8px;flex:none;background:var(--green)}
 .sig.watch .st{color:var(--text)}.sig.watch .st i{background:var(--amber)}
 .sig.alert .st{color:var(--text);font-weight:600}.sig.alert .st i{background:var(--red)}
 .sig.alert .v{color:var(--red)}
 details.prep{margin-top:14px;border-top:1px solid var(--line)}
 details.prep>summary{min-height:48px}
-.prep .body{font-size:15px;line-height:1.65}
+.prep .body{font-size:var(--fs-b);line-height:1.65}
 .prep .body ol{margin:4px 0;padding-inline-start:22px}.prep .body li{margin:6px 0}
 .prep .body a{color:var(--accent)}
 
 /* Odds */
 .otable{width:100%;border-collapse:collapse}
-.otable th{font-size:12px;font-weight:500;color:var(--faint);text-align:start;padding:0 0 8px}
+.otable th{font-size:var(--fs-s);font-weight:400;color:var(--dim);text-align:start;padding:0 0 8px}
 .otable td{padding:12px 0;border-top:1px solid var(--line);vertical-align:middle}
 .otable td.p{width:36%;padding-inline-end:14px}
 .meter{display:flex;align-items:center;gap:10px;text-decoration:none;min-height:36px}
-.meter .n{font-size:20px;font-weight:650;min-width:3em}
+.meter .n{font-size:var(--fs-h);font-weight:600;min-width:3em}
 .meter .track{display:block;flex:1;min-width:40px;height:6px;background:var(--line2)}
 .meter .fill{display:block;height:100%}
 .meter:hover .n{text-decoration:underline}
-.od{font-size:12px;color:var(--faint);white-space:nowrap}
+.od{display:none}
 @media (max-width:560px){
   .otable,.otable tbody{display:block;width:100%}
   .otable tr:first-child{display:none}
   .otable tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;padding:12px 0;border-top:1px solid var(--line)}
   .otable td{display:block;border:0;padding:0}.otable td:first-child{grid-column:1/-1;font-weight:600}.otable td.p{width:auto;padding:0}
-  .otable td.p::before{content:attr(data-lab);display:block;font-size:12px;color:var(--faint)}
-  .meter .n{font-size:18px;min-width:2.6em}
+  .otable td.p::before{content:attr(data-lab);display:block;font-size:var(--fs-s);color:var(--dim)}
+  .meter .n{min-width:2.6em}
 }
-.irow{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
-.irow:first-child{border-top:0}
-.lvtag{font-weight:650}
 
 /* Odds history chart */
 .hctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
-.hreset{all:unset;cursor:pointer;font-size:14px;color:var(--accent);min-height:36px;padding:0 8px;margin-inline-start:auto}
-.hleg{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;font-size:13px;color:var(--dim);min-height:40px;margin-bottom:6px}
-.hleg .dt{color:var(--text);font-weight:500}
+.hreset{all:unset;cursor:pointer;font-size:var(--fs-s);color:var(--accent);min-height:36px;padding:0 8px;margin-inline-start:auto}
+.hleg{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;font-size:var(--fs-s);color:var(--dim);min-height:40px;margin-bottom:6px}
+.hleg .dt{color:var(--text);font-weight:600}
 .hleg button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--text);min-height:40px;padding:0 4px}
 .hleg button i{width:14px;height:3px;display:inline-block}
 .hleg button.off{opacity:.45;text-decoration:line-through}
-.hleg b{font-weight:650;min-width:3.2em}
+.hleg b{font-weight:600;min-width:3.2em}
 .hchart{position:relative;height:clamp(240px,40svh,400px);touch-action:pan-y}
 .hchart .u-select{background:color-mix(in srgb,var(--accent) 14%,transparent)}
-.msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:14px}
+.msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:var(--fs-s)}
 
 /* Reports */
 .feed{list-style:none;margin:0;padding:0}
-.rep{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:0 12px;padding:10px 0;border-top:1px solid var(--line)}
+.rep{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:0 12px;padding:12px 0;border-top:1px solid var(--line)}
 .rep:first-child{border-top:0;padding-top:4px}
 .rep[data-k]{cursor:pointer}
-.r1{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;font-size:13px;color:var(--dim)}
-.r1 time{color:var(--faint)}
+.r1{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;font-size:var(--fs-s);color:var(--dim)}
+.r1 time{color:var(--dim);font-size:var(--fs-m)}
 .r1 time bdi{unicode-bidi:isolate}
-.tp-l{display:inline-flex;align-items:center;gap:6px;font-weight:500}.tp-l i{width:8px;height:8px;border-radius:50%;flex:none}
-.ver{font-size:12px;font-weight:600;padding:0 6px;border:1px solid var(--green);color:var(--green);border-radius:4px}
-.place{font-weight:600;font-size:15px;margin-top:2px}
-.desc{color:var(--dim);font-size:14px;line-height:1.55}
+.tp-l{display:inline-flex;align-items:center;gap:6px;font-weight:400}.tp-l i{width:8px;height:8px;border-radius:50%;flex:none}
+.ver{font-size:var(--fs-m);font-weight:600;padding:0 6px;border:1px solid var(--green);color:var(--green);border-radius:4px}
+.place{font-weight:600;font-size:var(--fs-b);margin-top:2px}
+.desc{color:var(--dim);font-size:var(--fs-b);line-height:1.55}
 html[lang=fa] .desc{line-height:1.75}
 .onmap{all:unset;cursor:pointer;grid-row:1/4;grid-column:2;align-self:center;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--line);border-radius:var(--r-s);color:var(--dim);box-sizing:border-box}
 .onmap svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7}
 .onmap:hover,.rep[data-k]:hover .onmap{color:var(--text);border-color:var(--line2)}
-.more{all:unset;cursor:pointer;display:block;width:100%;box-sizing:border-box;text-align:center;margin-top:10px;min-height:44px;line-height:44px;border:1px solid var(--line2);border-radius:var(--r-s);font-size:14px;font-weight:500;color:var(--accent)}
+.more{all:unset;cursor:pointer;display:block;width:100%;box-sizing:border-box;text-align:center;margin-top:10px;min-height:44px;line-height:44px;border:1px solid var(--line2);border-radius:var(--r-s);font-size:var(--fs-s);font-weight:600;color:var(--accent)}
 .srch{display:block;margin-bottom:10px}
-.srch span{display:block;font-size:13px;color:var(--dim);margin-bottom:4px}
+.srch span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .search{width:100%;min-height:44px;font-size:16px;background:var(--panel2);border:1px solid var(--line2);border-radius:var(--r-s);padding:8px 12px;color:var(--text);-webkit-appearance:none;appearance:none}
 .search::placeholder{color:var(--faint)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.chip{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--line2);border-radius:999px;font-size:13px;color:var(--dim);box-sizing:border-box}
+.chip{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--line2);border-radius:999px;font-size:var(--fs-s);color:var(--dim);box-sizing:border-box}
 .chip i{width:8px;height:8px;border-radius:50%}
 .chip[aria-pressed=true]{background:var(--text);color:var(--bg);border-color:var(--text)}
 .col{max-width:880px}
@@ -273,66 +276,66 @@ html[lang=fa] .desc{line-height:1.75}
 
 /* Map */
 .mapbar{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin-bottom:8px}
-.mapbar h2{margin:0;font-size:19px;font-weight:600}
+.mapbar h2{margin:0;font-size:var(--fs-h);font-weight:600}
 .mapc{position:relative;height:clamp(320px,calc(100svh - 330px),1000px);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--panel2);contain:strict}
 .mapc.full{position:fixed;inset:0;z-index:2000;height:auto;border-radius:0;border:0}
 .mapbtn{all:unset;position:absolute;z-index:1001;top:104px;left:10px;cursor:pointer;width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--line2);border-radius:var(--r-s)}
 .mapbtn svg{width:18px;height:18px;stroke:var(--text);fill:none;stroke-width:1.7}
-.mapalt{font-size:13px;color:var(--faint);margin:6px 0 0}.mapalt .linkbtn{font-size:13px;min-height:40px}
+.mapalt{font-size:var(--fs-s);color:var(--dim);margin:6px 0 0}.mapalt .linkbtn{font-size:var(--fs-s);min-height:40px}
 html[data-theme=dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.6)}
-.leaflet-container{font:13px/1.5 var(--sans)!important;background:var(--panel2)!important}
+.leaflet-container{font:var(--fs-s)/1.5 var(--sans)!important;background:var(--panel2)!important}
 .leaflet-bar{border:1px solid var(--line2)!important;border-radius:var(--r-s)!important;overflow:hidden;box-shadow:none!important}
 .leaflet-bar a{background:var(--panel)!important;color:var(--text)!important;border-bottom:1px solid var(--line)!important;width:40px!important;height:40px!important;line-height:40px!important;font:400 20px/40px var(--sans)!important}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--panel)!important;color:var(--text)!important;box-shadow:none!important;border:1px solid var(--line2)}
 .leaflet-popup-content-wrapper{border-radius:var(--r-s)!important}
 .leaflet-popup-content{margin:12px 14px!important}
-.leaflet-control-attribution{background:var(--panel)!important;color:var(--dim)!important;font-size:11px!important}
+.leaflet-control-attribution{background:var(--panel)!important;color:var(--dim)!important;font-size:var(--fs-m)!important}
 .leaflet-control-attribution a{color:var(--dim)!important}
-.pop b{display:block;font-weight:650}
+.pop b{display:block;font-weight:600}
 .flm{width:10px;height:10px;box-sizing:border-box;transform:rotate(45deg);background:var(--panel);border:2px solid var(--text);box-shadow:0 0 0 1.5px var(--panel)}
 .fls{margin-top:14px}
 .fll{list-style:none;margin:0;padding:0}
-.fll li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.fll li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-top:1px solid var(--line);font-size:var(--fs-b)}
 .fll li:first-child{border-top:0}
-.fll .w{font-size:13px;color:var(--dim)}
-.fll .m{grid-column:1/-1;font-size:12px;color:var(--faint)}
-.fll button{all:unset;cursor:pointer;color:var(--accent);font-size:13px;min-height:32px;display:inline-flex;align-items:center}
+.fll .w{font-size:var(--fs-s);color:var(--dim)}
+.fll .m{grid-column:1/-1;font-size:var(--fs-m);color:var(--dim)}
+.fll button{all:unset;cursor:pointer;color:var(--accent);font-size:var(--fs-s);min-height:44px;display:inline-flex;align-items:center}
 .sig .b.dl{color:var(--amber)}
 .sig.info.ok .st i{background:var(--faint)}
-.flc{margin-inline-start:auto;align-self:center}.flc .chip{min-height:36px}.pop .m{color:var(--faint);font-size:12px;margin-top:4px}
+.flc{margin-inline-start:auto;align-self:center}.flc .chip{min-height:36px}.pop .m{color:var(--dim);font-size:var(--fs-m);margin-top:4px}
 
 /* News */
 .nw{grid-template-columns:minmax(0,1fr)}
 @media (min-width:1000px){.nw{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
 .news{list-style:none;margin:0;padding:0}
-.news li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.news li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .news li:first-child{border-top:0}.news li.empty{display:block}
 .news a{text-decoration:none}.news a:hover{text-decoration:underline}
-.news .src{font-size:12px;color:var(--faint);margin-top:2px}
-.news .tm{font-size:12px;color:var(--faint);padding-top:3px}
+.news .src{font-size:var(--fs-m);color:var(--dim);margin-top:2px}
+.news .tm{font-size:var(--fs-m);color:var(--dim);padding-top:3px}
 @media (max-width:560px){.news li{grid-template-columns:minmax(0,1fr);gap:2px}}
 .aip{margin:0;padding-inline-start:22px}.aip li{padding:9px 0;border-top:1px solid var(--line)}.aip li:first-child{border-top:0}
 .refs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.refs a{font-size:12px;color:var(--accent);text-decoration:none;border:1px solid var(--line2);border-radius:4px;padding:1px 8px}
-.kd{font-size:11px;font-weight:600;border-radius:4px;padding:0 6px;margin-inline-end:6px;color:var(--dim);border:1px solid var(--line2)}
+.refs a{font-size:var(--fs-m);color:var(--accent);text-decoration:none;border:1px solid var(--line2);border-radius:4px;padding:1px 8px}
+.kd{font-size:var(--fs-m);font-weight:600;border-radius:4px;padding:0 6px;margin-inline-end:6px;color:var(--dim);border:1px solid var(--line2)}
 .kd.official{color:var(--accent);border-color:var(--accent)}
 .kd.state_media{color:var(--amber);border-color:var(--amber)}
 .kd.osint{color:var(--green);border-color:var(--green)}
-.tag{font-size:11px;font-weight:600;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-inline-start:6px}
+.tag{font-size:var(--fs-m);font-weight:600;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-inline-start:6px}
 .st .pt{display:block}
 
 /* About */
 details.box{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);margin:0 0 10px}
-summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:0 20px;font-weight:650;font-size:16px}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:0 20px;font-weight:600;font-size:var(--fs-b)}
 details.prep>summary{padding:0}
 summary::-webkit-details-marker{display:none}
 summary::after{content:"";width:8px;height:8px;border-inline-end:2px solid var(--faint);border-bottom:2px solid var(--faint);transform:rotate(45deg);margin-inline-end:4px;flex:none}
 details[open]>summary::after{transform:rotate(-135deg)}
-details.box .body{padding:0 20px 16px;color:var(--dim);font-size:15px;max-width:80ch}
+details.box .body{padding:0 20px 16px;color:var(--dim);font-size:var(--fs-b);max-width:72ch}
 details .body p{margin:0 0 10px}details .body a{color:var(--accent)}
 .alinks{display:flex;flex-wrap:wrap;gap:4px 20px;margin:0 0 14px}
-.alinks a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-weight:500;text-decoration:none}
-footer{padding:8px 0 max(28px,env(safe-area-inset-bottom));font-size:13px;color:var(--faint)}
+.alinks a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-weight:400;text-decoration:none}
+footer{padding:8px 0 max(28px,env(safe-area-inset-bottom));font-size:var(--fs-s);color:var(--dim)}
 footer a{color:var(--dim)}
 
 /* Narrow screens: tabs become a bottom bar */
@@ -344,12 +347,12 @@ footer a{color:var(--dim)}
   html{scroll-padding-block:calc(var(--bar) + 12px) 96px}
   .bar{gap:10px}
   .brand small{display:none}
-  .clock{font-size:13px}
+  .clock{font-size:var(--fs-s)}
   .seg.th{display:none}.ib{display:inline-flex}
   .seg button{min-width:44px;min-height:44px}
   .tabrow{position:fixed;inset-inline:0;inset-block-end:0;z-index:1500;background:var(--panel);border-top:1px solid var(--line2);padding-bottom:env(safe-area-inset-bottom)}
   .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;width:100%;padding-inline:max(4px,env(safe-area-inset-left)) max(4px,env(safe-area-inset-right))}
-  .tab{flex-direction:column;justify-content:center;gap:3px;min-height:58px;padding:4px 2px;font-size:11.5px;font-weight:500;text-align:center}
+  .tab{flex-direction:column;justify-content:center;gap:3px;min-height:58px;padding:4px 2px;font-size:var(--fs-s);font-weight:600;text-align:center}
   .tab svg{width:22px;height:22px}
   .tab[aria-selected=true]{color:var(--accent)}
   .tab[aria-selected=true]::after{inset-inline:22%;inset-block:0 auto;border-block-end:0;border-block-start:3px solid var(--accent)}
@@ -357,7 +360,6 @@ footer a{color:var(--dim)}
   footer{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   .panel{padding:16px;border-radius:10px}
   .status{grid-template-columns:minmax(0,1fr)}
-  .mean{font-size:16px}.lvl{font-size:34px}
   .sig{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}
   .sig .st{grid-column:1;grid-row:2;order:3}
   .sig .v{grid-row:1/3;grid-column:2;align-self:center}
@@ -435,7 +437,8 @@ const T={
   facts_h:"Last 24 hours",f_evac:"Evacuation notices",f_air:"Airspace notices",f_rep:"Reports",
   s_odds_us:"Market odds, US–Iran, 7 days",s_odds_il:"Market odds, Israel–Iran, 7 days",s_kinetic:"Kinetic reports, 24 h",s_evac:"Evacuation notices, 24 h",s_airspace:"Airspace notices, 24 h",s_tone:"Escalatory headlines, 24 h",
   latest_h:"Latest reports",all_rep:"All reports ({n})",verified:"Verified",onmap:"Map",onmap_l:"Show on map: {p}",feed_none:"No reports match.",
-  fc_h:"Escalation forecast",fc_sub:"A statistical estimate, not a certainty",fc_q:"Chance that a new round of strikes involving Iran starts within",
+  fc_h:"Estimated chance of a new round of strikes",fcw:{"24h":"within 24 hours","7d":"within 7 days","30d":"within 30 days"},
+  fc_det:"Range and method",fc_est:"A statistical estimate from past patterns, not a certainty. Likely range: {r}.",
   fc_24h:"24 hours",fc_7d:"7 days",fc_30d:"30 days",fc_rng:"range {a}–{b}",fc_rng2:"{a}–{b}",fc_old:"estimated {a}",fc_lt1:"under 1%",
   fc_l1:"A new round of strikes in the next 7 days looks unlikely, but it cannot be ruled out.",
   fc_l2:"A new round of strikes in the next 7 days is possible but not expected: about 1 in {n}.",
@@ -443,8 +446,8 @@ const T={
   fc_l4:"A new round of strikes in the next 7 days is about as likely as not.",
   fc_l5:"A new round of strikes in the next 7 days is more likely than not.",
   fc_act:"Strikes were reported in the past 7 days. These figures are for a new round after a quiet week.",
-  fc_dr:"What is driving it:",fc_up:"raises it",fc_down:"lowers it",fc_acc:"How accurate is this?",fc_miss:"Not available today: {l}.",
-  dr:{market:"market odds",market_change:"change in market odds",coverage:"news coverage volume",coverage_jump:"news coverage volume",tone:"news tone",tone_change:"news tone",oil_change:"oil price"}},
+  fc_dr:"Driven by",fc_up:"raises it",fc_down:"lowers it",fc_acc:"How accurate is this?",fc_miss:"Not available today: {l}.",
+  dr:{market:"market odds",market_change:"change in market odds",coverage:"news coverage volume",coverage_jump:"news coverage volume",coverage_z30:"news coverage volume",tone:"news tone",tone_change:"news tone",oil_change:"oil price"}},
  fa:{brand:"سوسو",tagline:"پایش وضعیت ایران",irst:"تهران",skip:"رفتن به محتوا",
   tab_overview:"نمای کلی",tab_map:"نقشه",tab_reports:"گزارش‌ها",tab_news:"اخبار",tab_about:"درباره",tabs_aria:"بخش‌ها",lang_aria:"زبان",theme_aria:"پوسته",
   th:{light:"پوسته روشن",dark:"پوسته تیره",auto:"هماهنگ با سیستم"},
@@ -459,7 +462,8 @@ const T={
   facts_h:"۲۴ ساعت گذشته",f_evac:"هشدار تخلیه",f_air:"اطلاعیه حریم هوایی",f_rep:"گزارش",
   s_odds_us:"برآورد بازار، آمریکا–ایران، ۷ روز",s_odds_il:"برآورد بازار، اسرائیل–ایران، ۷ روز",s_kinetic:"گزارش‌های درگیری، ۲۴ ساعت",s_evac:"هشدارهای تخلیه، ۲۴ ساعت",s_airspace:"اطلاعیه‌های حریم هوایی، ۲۴ ساعت",s_tone:"سرخط‌های تنش‌زا، ۲۴ ساعت",
   latest_h:"آخرین گزارش‌ها",all_rep:"همه گزارش‌ها ({n})",verified:"تأییدشده",onmap:"نقشه",onmap_l:"نمایش روی نقشه: {p}",feed_none:"گزارشی یافت نشد.",
-  fc_h:"پیش‌بینی تشدید درگیری",fc_sub:"برآوردی آماری است، نه قطعی",fc_q:"احتمال آغاز دور تازه‌ای از حملات مرتبط با ایران در",
+  fc_h:"برآورد احتمال آغاز دور تازه‌ای از حملات",fcw:{"24h":"تا ۲۴ ساعت","7d":"تا ۷ روز","30d":"تا ۳۰ روز"},
+  fc_det:"بازه و روش",fc_est:"برآوردی آماری بر پایه الگوهای گذشته است، نه قطعی. بازه محتمل: {r}.",
   fc_24h:"۲۴ ساعت",fc_7d:"۷ روز",fc_30d:"۳۰ روز",fc_rng:"بازه {a} تا {b}",fc_rng2:"{a} تا {b}",fc_old:"برآورد {a}",fc_lt1:"کمتر از ۱٪",
   fc_l1:"آغاز دور تازه‌ای از حملات در ۷ روز آینده بعید به نظر می‌رسد، اما منتفی نیست.",
   fc_l2:"آغاز دور تازه‌ای از حملات در ۷ روز آینده ممکن است، اما انتظار نمی‌رود: حدود ۱ از {n}.",
@@ -467,8 +471,8 @@ const T={
   fc_l4:"آغاز دور تازه‌ای از حملات در ۷ روز آینده تقریباً به همان اندازه محتمل است که نامحتمل.",
   fc_l5:"آغاز دور تازه‌ای از حملات در ۷ روز آینده محتمل‌تر از رخ ندادن آن است.",
   fc_act:"در ۷ روز گذشته حملاتی گزارش شده است. این ارقام برای آغاز دور تازه پس از یک هفته آرام است.",
-  fc_dr:"عوامل مؤثر:",fc_up:"افزایش‌دهنده",fc_down:"کاهش‌دهنده",fc_acc:"این پیش‌بینی چقدر دقیق است؟",fc_miss:"امروز در دسترس نبود: {l}.",
-  dr:{market:"احتمال بازار پیش‌بینی",market_change:"تغییر احتمال بازار",coverage:"حجم پوشش خبری",coverage_jump:"حجم پوشش خبری",tone:"لحن اخبار",tone_change:"لحن اخبار",oil_change:"قیمت نفت"}}
+  fc_dr:"عوامل اصلی",fc_up:"افزایش‌دهنده",fc_down:"کاهش‌دهنده",fc_acc:"این پیش‌بینی چقدر دقیق است؟",fc_miss:"امروز در دسترس نبود: {l}.",
+  dr:{market:"احتمال بازار پیش‌بینی",market_change:"تغییر احتمال بازار",coverage:"حجم پوشش خبری",coverage_jump:"حجم پوشش خبری",coverage_z30:"حجم پوشش خبری",tone:"لحن اخبار",tone_change:"لحن اخبار",oil_change:"قیمت نفت"}}
 };
 const root=document.documentElement;
 let LANG=root.lang==="fa"?"fa":"en";
@@ -540,18 +544,18 @@ function renderStatus(){
 /* Escalation forecast (src/forecast.py): a statistical estimate, shown with its range and main inputs */
 const fcp=p=>p==null?"–":p<0.01?t("fc_lt1"):(LANG==="fa"?num(Math.round(p*100))+"٪":Math.round(p*100)+"%");
 function renderForecast(){const F=S.fc,el=$("forecast");el.hidden=!F||!F.h;if(el.hidden)return;
-  const H=F.h,w=(H["7d"]||{}).p,DR=T[LANG].dr;
+  const H=F.h,w=(H["7d"]||{}).p,DR=T[LANG].dr,L=LANG==="fa"?"، ":", ";
   const line=w==null?"":w<0.05?t("fc_l1"):w<0.15?t("fc_l2",{n:num(Math.max(2,Math.round(1/w)))}):w<0.35?t("fc_l3",{n:num(Math.max(2,Math.round(1/w)))}):w<0.65?t("fc_l4"):t("fc_l5");
-  const cell=k=>{const x=H[k]||{},rg=x.low!=null&&x.high!=null&&x.high-x.low>=0.01?`<span class="r">${esc(t("fc_rng",{a:fcp(x.low),b:fcp(x.high)}))}</span>`:"";
-    return `<div><dt>${t("fc_"+k)}</dt><dd><span class="p">${fcp(x.p)}</span>${rg}</dd></div>`;};
+  const K=["24h","7d","30d"],cell=k=>`<div><dt>${T[LANG].fcw[k]}</dt><dd><span class="p">${fcp((H[k]||{}).p)}</span></dd></div>`;
+  const rg=K.filter(k=>H[k]&&H[k].low!=null&&H[k].high!=null).map(k=>`${T[LANG].fcw[k]}: ${t("fc_rng2",{a:fcp(H[k].low),b:fcp(H[k].high)})}`).join(LANG==="fa"?"؛ ":"; ");
   const seen={},dr=(F.dr||[]).filter(d=>DR[d.id]&&!seen[DR[d.id]]&&(seen[DR[d.id]]=1));
-  const miss=(F.missing||[]).map(k=>DR[k]).filter(Boolean);
-  el.innerHTML=`<div class="fch"><h2 id="fc-h">${t("fc_h")}</h2><span class="sub">${t("fc_sub")}${F.t&&Date.now()-new Date(F.t)>3*3600e3?SEP()+esc(t("fc_old",{a:ago(F.t)})):""}</span></div>`+
-    `<p class="q">${t("fc_q")}</p><dl class="fcn" aria-labelledby="fc-h">${["24h","7d","30d"].map(cell).join("")}</dl>`+
+  const miss=(F.missing||[]).map(k=>DR[k]).filter(Boolean),old=F.t&&Date.now()-new Date(F.t)>3*3600e3;
+  el.innerHTML=`<h2 id="fc-h">${t("fc_h")}</h2><dl class="fcn" aria-labelledby="fc-h">${K.map(cell).join("")}</dl>`+
     `<p class="line">${esc(F.state==="active"?t("fc_act")+" "+line:line)}</p>`+
-    (dr.length?`<ul class="drv"><li>${t("fc_dr")}</li>${dr.map(d=>`<li><b>${esc(DR[d.id])}</b> ${d.dir==="up"?"↑":"↓"}<span class="vh"> ${t(d.dir==="up"?"fc_up":"fc_down")}</span></li>`).join("")}</ul>`:"")+
-    (miss.length?`<p class="sub">${esc(t("fc_miss",{l:miss.join(LANG==="fa"?"، ":", ")}))}</p>`:"")+
-    `<a class="linkbtn" href="#accuracy">${t("fc_acc")}</a>`;}
+    (dr.length?`<p class="drv">${t("fc_dr")}: ${dr.map(d=>`<b>${esc(DR[d.id])} ${d.dir==="up"?"↑":"↓"}</b><span class="vh"> ${t(d.dir==="up"?"fc_up":"fc_down")}</span>`).join(L)}</p>`:"")+
+    `<details class="fcd"><summary>${t("fc_det")}</summary><div class="body"><p>${esc(t("fc_est",{r:rg}))}</p>`+
+    (old||miss.length?`<p>${old?esc(t("fc_old",{a:ago(F.t)}))+(miss.length?SEP():""):""}${miss.length?esc(t("fc_miss",{l:miss.join(L)})):""}</p>`:"")+
+    `<p><a href="#accuracy">${t("fc_acc")}</a></p></div></details>`;}
 function item(a){const p=LANG==="fa"&&a.fa?a.fa:a.en,ty=typeName(a),pl=placeName(a.place,a.place_fa),has=a.lat!=null;
   return `<li class="rep"${has?` data-k="${a.k}"`:""}><div class="r1"><span class="tp-l"><i style="background:${esc(a.color)}"></i>${esc(ty)}</span>${a.verified?`<span class="ver">${t("verified")}</span>`:""}<time datetime="${esc(a.t)}"><bdi>${fmtTime(a.t,{hour:"2-digit",minute:"2-digit",hour12:false})}</bdi>${SEP()}<bdi>${ago(a.t)}</bdi></time></div>`+
    `<div class="place"><bdi>${esc(pl)}</bdi></div>`+(p?`<div class="desc" dir="${LANG==="fa"&&a.fa?"rtl":"auto"}">${esc(p)}</div>`:"")+
@@ -564,23 +568,16 @@ function boot(){texts();$("tabs").setAttribute("aria-label",t("tabs_aria"));tabs
 boot();
 </script>
       <section class="panel" data-a style="--a:sig" id="signals" aria-labelledby="sig-h">
-        <div class="ph"><h2 id="sig-h" data-i="sig_h"></h2><span class="sub" data-i="sig_src"></span></div>
+        <div class="ph"><h2 id="sig-h" data-i="sig_h"></h2></div>
         <ul class="sigs" id="sigs"></ul>
         <details class="prep" id="prepare"><summary data-i="prep_h"></summary><div class="body" data-h="prep"></div></details>
-        <p class="note" data-i="sig_note"></p>
       </section>
       <section class="panel lower" data-a style="--a:odds" aria-labelledby="odds-h">
-        <div class="ph"><h2 id="odds-h" data-i="odds_h"></h2><span class="sub" data-i="odds_src"></span></div>
+        <div class="ph"><h2 id="odds-h" data-i="odds_h"></h2></div>
         <div id="odds"></div>
-        <p class="note" data-i="odds_note"></p>
-      </section>
-      <section class="panel lower" data-a style="--a:ind" aria-labelledby="ind-h">
-        <div class="ph"><h2 id="ind-h" data-i="ind_h"></h2><span id="lvtag" class="lvtag"></span></div>
-        <div id="ind"></div>
-        <p class="note" data-i="ind_note"></p>
       </section>
       <section class="panel lower" data-a style="--a:hist" id="histp" aria-labelledby="hist-h">
-        <div class="ph"><h2 id="hist-h" data-i="hist_h"></h2><span class="sub" data-i="odds_src"></span></div>
+        <div class="ph"><h2 id="hist-h" data-i="hist_h"></h2></div>
         <div class="hctl">
           <div class="seg" role="group" id="hz"><button data-hz="week" data-i="d7"></button><button data-hz="month" data-i="d30"></button></div>
           <div class="seg" role="group" id="hr"><button data-r="30" data-i="r30"></button><button data-r="90" data-i="r90"></button><button data-r="180" data-i="r180"></button><button data-r="0" data-i="rall"></button></div>
@@ -588,7 +585,6 @@ boot();
         </div>
         <div class="hleg" id="hleg"></div>
         <div class="hchart" id="hchart" dir="ltr" role="img" tabindex="0"><div class="msg" data-i="loading"></div></div>
-        <p class="note" data-i="hist_note"></p>
       </section>
     </div>
   </section>
@@ -619,7 +615,7 @@ boot();
     <div class="grid nw">
       <div class="grid">
         <section class="panel" id="aibox" hidden aria-labelledby="ai-h">
-          <div class="ph"><h2 id="ai-h" data-i="ai_h"></h2><span class="sub" data-i="ai_src"></span></div>
+          <div class="ph"><h2 id="ai-h" data-i="ai_h"></h2></div>
           <ol class="aip" id="ai"></ol>
           <p class="note" id="ainote"></p>
         </section>
@@ -629,7 +625,6 @@ boot();
         <div class="ph"><h2 id="st-h" data-i="st_h"></h2><span class="sub" id="stn"></span></div>
         <div class="chips" id="stchips"></div>
         <ul class="news st" id="st"></ul><button class="more" id="stmore" hidden></button>
-        <p class="note" data-i="st_note"></p>
       </section>
     </div>
   </section>
@@ -652,13 +647,13 @@ const D=JSON.parse($("data").textContent);
 const REPO="https://github.com/airsolitude/quiet-lantern";
 const TM={
  en:{more:"Show more ({n})",
-  acc_h:"How accurate is this? (escalation forecast)",
+  acc_h:"How accurate is the escalation forecast?",
   acc_intro:"<p>The escalation forecast estimates the chance that a new round of strikes starts: the first day of strikes on Iranian territory by a state, or by Iran on another state, after at least 7 days with none. Since January 2024 there have been {n} such rounds. It uses market odds (Polymarket), news coverage volume and news tone (GDELT) and the oil price (Brent). It is a statistical estimate from a small number of past events, not a statement that something will or will not happen.</p><p>It was tested walk-forward: each past period was estimated by a model fitted only on data that ended before that period, as if it had been running at the time. {k} rounds from {from} onward were tested this way. Lower scores are better.</p>",
   acc_t1:"Scores by horizon (Brier score, log loss below it)",acc_hz:"Horizon",acc_fc:"This forecast",acc_mk:"Market odds alone",acc_base:"Long-run average",
   acc_t2:"Before past rounds: the 7-day figure (market odds alone in brackets)",acc_ev:"Round began",acc_b7:"7 days before",acc_b3:"3 days before",acc_b1:"1 day before",
   acc_t3:"Calibration, 7 days: how often a round began, by the figure given",acc_said:"Figure given",acc_avg:"Average figure",acc_obs:"Round began",acc_days:"Days",
   m_blend:"model with market odds",m_model:"model",m_market:"market odds as quoted",m_market_cal:"market odds, recalibrated",
-  acc_notes:"<p>With only {n} rounds these scores are uncertain, and they will change as new rounds happen. The model learned mostly from the frequent, smaller rounds of 2026. Before the largest and rarest rounds (October 2024, June 2025, February 2026) market odds sometimes rose earlier, so the published figure combines the model with market odds wherever that did as well in testing.</p><p>Airspace notices, field report counts and civilian flight counts are not used yet: their history only starts now. The model is refitted weekly. Method, inputs and the list of rounds with sources: <a href='https://github.com/airsolitude/quiet-lantern/blob/main/docs/FORECAST.md' target='_blank' rel='noopener'>FORECAST.md</a>.</p>",
+  acc_notes:"<p>With only {n} rounds these scores are uncertain, and they will change as new rounds happen. The model learned mostly from the frequent, smaller rounds of 2026. Before the largest and rarest rounds (October 2024, June 2025, February 2026) market odds sometimes rose earlier, so the published figure combines the model with market odds, recalibrated on earlier rounds only, and is never below market odds while they rise sharply.</p><p>Airspace notices, field report counts and civilian flight counts do not feed the estimate yet: their history only starts now. With headlines and market contracts they feed an hourly check that records a new strike day when at least two independent signals agree. Strike days are checked by hand through {v} and by the hourly check through {c}. The model is refitted weekly. Method, inputs and the list of rounds with sources: <a href='https://github.com/airsolitude/quiet-lantern/blob/main/docs/FORECAST.md' target='_blank' rel='noopener'>FORECAST.md</a>.</p>",
 
   hist_h:"Market-implied odds over time",r30:"1M",r90:"3M",r180:"6M",rall:"1Y",reset:"Reset zoom",loading:"Loading…",nodata:"No comparable contract",hist_none:"History unavailable.",
   sig_h:"Early-warning signals",sig_src:"Rule-based, updated hourly",
@@ -694,13 +689,13 @@ const TM={
   lic:"<p>The source code is released under the <a href='"+REPO+"/blob/main/LICENSE' target='_blank' rel='noopener'>MIT License</a>.</p><p>Data and text remain the property of their respective sources: field and citizen reports, news organisations, official channels and OSINT accounts (quoted under their own terms), Polymarket market data, flight data from <a href='https://www.adsb.lol/' target='_blank' rel='noopener'>adsb.lol</a> (ODbL 1.0), and map data © <a href='https://www.openstreetmap.org/copyright' target='_blank' rel='noopener'>OpenStreetMap contributors</a> (ODbL). Map rendering by Leaflet (BSD-2-Clause), charts by uPlot (MIT). The offline map uses Natural Earth (public domain) and geoBoundaries province outlines from OpenStreetMap (ODbL). Font: Vazirmatn (SIL OFL).</p>",
   foot:"Quiet Lantern · Updates on <a href='{tg}' target='_blank' rel='noopener'>Telegram {ch}</a> · <a href='"+REPO+"' target='_blank' rel='noopener'>Source code</a> · Raw data: <a href='data/active_zones.json'>reports</a>, <a href='data/brief.json'>brief</a> · <a href='#privacy'>Privacy</a>"},
  fa:{more:"نمایش بیشتر ({n})",
-  acc_h:"این پیش‌بینی چقدر دقیق است؟ (پیش‌بینی تشدید درگیری)",
+  acc_h:"پیش‌بینی تشدید درگیری چقدر دقیق است؟",
   acc_intro:"<p>پیش‌بینی تشدید درگیری احتمال آغاز دور تازه‌ای از حملات را برآورد می‌کند: نخستین روز حمله یک کشور به خاک ایران، یا حمله ایران به کشوری دیگر، پس از دست‌کم ۷ روز بدون چنین حمله‌ای. از ژانویه ۲۰۲۴ تاکنون {n} دور این‌چنینی رخ داده است. ورودی‌ها: احتمال بازار پیش‌بینی (پلی‌مارکت)، حجم پوشش خبری و لحن اخبار (GDELT) و قیمت نفت (برنت). این برآوردی آماری بر پایه شمار اندکی از رویدادهای گذشته است، نه گفتن اینکه چیزی رخ می‌دهد یا نمی‌دهد.</p><p>آزمون گام‌به‌گام رو به جلو انجام شد: هر دوره گذشته با مدلی برآورد شد که فقط با داده‌های پیش از آن دوره ساخته شده بود، گویی در همان زمان اجرا می‌شد. {k} دور از {from} به بعد به این روش آزموده شد. امتیاز کمتر بهتر است.</p>",
   acc_t1:"امتیاز بر حسب بازه (امتیاز بریر، و لگ‌لاس زیر آن)",acc_hz:"بازه",acc_fc:"این پیش‌بینی",acc_mk:"فقط احتمال بازار",acc_base:"میانگین بلندمدت",
   acc_t2:"پیش از دورهای گذشته: رقم ۷ روزه (احتمال بازار به‌تنهایی در پرانتز)",acc_ev:"آغاز دور",acc_b7:"۷ روز پیش",acc_b3:"۳ روز پیش",acc_b1:"۱ روز پیش",
   acc_t3:"کالیبراسیون ۷ روزه: با هر رقم اعلام‌شده، چند بار دوری آغاز شد",acc_said:"رقم اعلام‌شده",acc_avg:"میانگین رقم",acc_obs:"آغاز دور",acc_days:"روزها",
   m_blend:"مدل همراه با احتمال بازار",m_model:"مدل",m_market:"احتمال بازار بدون تغییر",m_market_cal:"احتمال بازار، بازتنظیم‌شده",
-  acc_notes:"<p>با تنها {n} دور، این امتیازها نامطمئن‌اند و با رخ دادن دورهای تازه تغییر می‌کنند. مدل بیشتر از دورهای کوچک‌تر و پرتکرار ۲۰۲۶ آموخته است. پیش از بزرگ‌ترین و نادرترین دورها (اکتبر ۲۰۲۴، ژوئن ۲۰۲۵، فوریه ۲۰۲۶) گاهی احتمال بازار زودتر بالا رفت؛ از این رو رقم منتشرشده، هر جا که در آزمون به همان خوبی عمل کرد، مدل را با احتمال بازار ترکیب می‌کند.</p><p>اطلاعیه‌های حریم هوایی، شمار گزارش‌های میدانی و شمار پروازهای مدنی هنوز به کار نمی‌روند، چون تاریخچه آن‌ها تازه آغاز شده است. مدل هر هفته دوباره برازش می‌شود. روش، ورودی‌ها و فهرست دورها با منابع: <a href='https://github.com/airsolitude/quiet-lantern/blob/main/docs/FORECAST.md' target='_blank' rel='noopener'>FORECAST.md</a>.</p>",
+  acc_notes:"<p>با تنها {n} دور، این امتیازها نامطمئن‌اند و با رخ دادن دورهای تازه تغییر می‌کنند. مدل بیشتر از دورهای کوچک‌تر و پرتکرار ۲۰۲۶ آموخته است. پیش از بزرگ‌ترین و نادرترین دورها (اکتبر ۲۰۲۴، ژوئن ۲۰۲۵، فوریه ۲۰۲۶) گاهی احتمال بازار زودتر بالا رفت؛ از این رو رقم منتشرشده مدل را با احتمال بازار ترکیب می‌کند، فقط بر پایه دورهای پیشین بازتنظیم می‌شود و تا وقتی احتمال بازار تند بالا می‌رود، هرگز کمتر از آن نیست.</p><p>اطلاعیه‌های حریم هوایی، شمار گزارش‌های میدانی و شمار پروازهای مدنی هنوز در برآورد به کار نمی‌روند، چون تاریخچه آن‌ها تازه آغاز شده است. این‌ها همراه با سرخط‌ها و قراردادهای بازار در بررسی ساعتی به کار می‌روند که روز حمله تازه را فقط وقتی ثبت می‌کند که دست‌کم دو نشانه مستقل هم‌خوان باشند. روزهای حمله تا {v} دستی و تا {c} با بررسی ساعتی وارسی شده‌اند. مدل هر هفته دوباره برازش می‌شود. روش، ورودی‌ها و فهرست دورها با منابع: <a href='https://github.com/airsolitude/quiet-lantern/blob/main/docs/FORECAST.md' target='_blank' rel='noopener'>FORECAST.md</a>.</p>",
 
   hist_h:"روند احتمال بر پایه بازار",r30:"۱ ماه",r90:"۳ ماه",r180:"۶ ماه",rall:"۱ سال",reset:"بازنشانی بزرگ‌نمایی",loading:"در حال بارگذاری…",nodata:"قرارداد قابل‌مقایسه‌ای نیست",hist_none:"تاریخچه در دسترس نیست.",
   sig_h:"نشانه‌های هشدار زودهنگام",sig_src:"قاعده‌محور، به‌روزرسانی ساعتی",
@@ -730,7 +725,7 @@ const TM={
   method_h:"روش‌شناسی و منابع",privacy_h:"حریم خصوصی",disc_h:"سلب مسئولیت",lic_h:"مجوز و منابع",
   l_tg:"کانال تلگرام",l_src:"کد منبع",l_raw:"داده خام",
   prep:"<ol><li>بدانید کجا پناه می‌گیرید: زیرزمین، یا اتاق یا راهروی داخلی بدون پنجره، پایین‌تر از طبقه آخر. از پنجره و شیشه دور بمانید.</li><li>آب دست‌کم برای ۳ روز (حدود ۴ لیتر برای هر نفر در روز)، غذای بی‌نیاز از پخت، داروهای همیشگی، جعبه کمک‌های اولیه، چراغ‌قوه، پاوربانک و رادیوی باتری‌دار نگه دارید.</li><li>کارت شناسایی، گذرنامه، مدارک مهم، پول نقد و عینک یدک را در یک کیف آماده بگذارید.</li><li>همین حالا <a href='map.html' download='quiet_lantern_map.html'>نقشه آفلاین</a> را دانلود کنید. بدون اینترنت هم کار می‌کند.</li><li>با خانواده یک محل دیدار و یک فرد رابط در شهری دیگر تعیین کنید، برای وقتی که تلفن یا اینترنت قطع شود.</li><li>باک خودرو را بیش از نیمه پر نگه دارید و دو مسیر خروج از محله‌تان را بشناسید.</li><li>اگر صدای انفجار شنیدید، به محل پناه بروید و تا آرام شدن اوضاع همان‌جا بمانید. برای فیلم‌برداری بیرون نروید و از مراکز نظامی، امنیتی و صنعتی دور بمانید.</li><li>از دستورهای رسمی پدافند غیرعامل و امدادگران پیروی کنید.</li></ol><p class='note'>بر پایه راهنمای آمادگی خانوار صلیب سرخ و پدافند غیرعامل.</p>",
-  method:"<p><b>نشانه‌های هشدار زودهنگام.</b> برآورد بازار (۷ روزه، از تاریخچه): ۵۰٪ یا بیشتر، یا ۱۵ واحد افزایش در ۷ روز، بالا؛ ۲۵٪ یا بیشتر، یا ۷ واحد افزایش، افزایش‌یافته. گزارش‌های درگیری: اگر ۲۴ ساعت اخیر دست‌کم ۳ برابر میانگین روزانه ۶ روز قبل و ۱۰ مورد یا بیشتر باشد، بالا؛ ۱٫۵ برابر و ۵ مورد یا بیشتر، افزایش‌یافته. هر دو عدد از همین گزارش‌های نمایش‌داده‌شده در این صفحه شمرده می‌شوند. تا وقتی ۳ روز داده جمع نشده، میانگین پایه در حال شکل‌گیری است: نسبتی نشان داده نمی‌شود و این نشانه حداکثر «افزایش‌یافته» است (۱۰ گزارش یا بیشتر). هشدار تخلیه: هر مورد، بالا. اطلاعیه حریم هوایی: ۱ یا ۲ مورد افزایش‌یافته، ۳ یا بیشتر بالا. سرخط‌های تنش‌زا: ۵ یا بیشتر افزایش‌یافته، ۱۵ یا بیشتر بالا، مگر آنکه سرخط‌های کاهش تنش دست‌کم ۵ و بیش از نصف آن‌ها باشند. این نشانه‌ها با هم ترکیب نمی‌شوند؛ پیش‌بینی تشدید درگیری در بالای نمای کلی برآورد آماری جداگانه‌ای است (بخش «این پیش‌بینی چقدر دقیق است؟»).</p><p><b>پروازها.</b> پروازهای مدنی بر فراز ایران: هواپیماهای در حال پرواز درون مرزهای ایران که هر ساعت از adsb.lol شمرده می‌شوند (۷ پرسش منطقه‌ای). پس از جمع شدن ۳ روز داده، این عدد با میانگین همان ساعت در حداکثر ۷ روز قبل مقایسه می‌شود؛ کاهش به نصف یا کمتر، از میانگین ۵ یا بیشتر، نشانه حریم هوایی را «افزایش‌یافته» می‌کند. این ردیف اطلاعات کمکی است و نشانه جداگانه‌ای شمرده نمی‌شود. پروازهای غیرعادی: هواپیماهایی تا حدود ۱۵۰ کیلومتری ایران که کد اضطراری مخابره می‌کنند یا در فهرست هواپیماهای دولتی adsb.lol هستند. موقعیت‌ها از گیرنده‌های داوطلبانه می‌آیند و پوشش بر فراز ایران ناقص است؛ پس شمارش‌ها حداقل تعداد واقعی‌اند. اگر adsb.lol در دسترس نباشد، آخرین داده با زمان خودش نگه داشته و «با تأخیر» علامت زده می‌شود. داده پرواز: <a href='https://www.adsb.lol/' target='_blank' rel='noopener'>adsb.lol</a> (ODbL).</p><p>گزارش‌ها هر ساعت از یک منبع گزارش‌های مکان‌دار دریافت می‌شوند. فقط اطلاعات عمومی ایمنی شهروندان نمایش داده می‌شود: انفجار و اصابت، توصیه به تخلیه، اطلاعیه‌های حریم هوایی، زلزله و گزارش‌های کشتیرانی (کشتی، نفتکش، بندر). بیشتر آن‌ها گزارش‌های شهروندی و میدانی‌اند و به‌طور مستقل تأیید نشده‌اند؛ موارد «تأییدشده» توسط خود منبع تأیید شده‌اند.</p><p>شاخص فعالیت میدانی تعداد گزارش‌های حمله، اصابت و میدانی در ۲۴ ساعت گذشته را با میانگین شش روز قبل مقایسه می‌کند، هشدارهای تخلیه و اطلاعیه‌های حریم هوایی را می‌افزاید و لحن سرخط‌های مرتبط با ایران را در نظر می‌گیرد. سطوح: پایین، افزایش‌یافته، بالا، بحرانی.</p><p>احتمال ازسرگیری درگیری از قراردادهای عمومی آتش‌بس در پلی‌مارکت (آمریکا–ایران و اسرائیل–ایران) خوانده می‌شود. این ارقام قیمت‌گذاری معامله‌گران است و ارزیابی این پروژه نیست.</p><p>بیانیه‌ها و اوسینت: کانال‌های رسمی (کاخ سفید، تروث سوشال از طریق آرشیو trumpstruth.org، وزارت جنگ آمریکا، کرملین، دولت بریتانیا، سازمان ملل، آژانس بین‌المللی انرژی اتمی)، رسانه‌های وابسته به طرفین (ایرنا، پرس‌تی‌وی، فارس، ارتش اسرائیل) و حساب‌های پایش منابع باز در تلگرام و بلواسکای. نکته کلیدی متن آغازین خود پست است.</p><p>«تحولات کلیدی» در صورت نمایش، توسط یک مدل زبانی از طریق OpenRouter و فقط بر اساس موارد گردآوری‌شده تهیه می‌شود. هر نکته باید به منابع خود ارجاع دهد؛ نکات بدون ارجاع حذف می‌شوند.</p>",
+  method:"<p><b>نشانه‌های هشدار زودهنگام.</b> برآورد بازار (۷ روزه، از تاریخچه): ۵۰٪ یا بیشتر، یا ۱۵ واحد افزایش در ۷ روز، بالا؛ ۲۵٪ یا بیشتر، یا ۷ واحد افزایش، افزایش‌یافته. گزارش‌های درگیری: اگر ۲۴ ساعت اخیر دست‌کم ۳ برابر میانگین روزانه ۶ روز قبل و ۱۰ مورد یا بیشتر باشد، بالا؛ ۱٫۵ برابر و ۵ مورد یا بیشتر، افزایش‌یافته. هر دو عدد از همین گزارش‌های نمایش‌داده‌شده در این صفحه شمرده می‌شوند. تا وقتی ۳ روز داده جمع نشده، میانگین پایه در حال شکل‌گیری است: نسبتی نشان داده نمی‌شود و این نشانه حداکثر «افزایش‌یافته» است (۱۰ گزارش یا بیشتر). هشدار تخلیه: هر مورد، بالا. اطلاعیه حریم هوایی: ۱ یا ۲ مورد افزایش‌یافته، ۳ یا بیشتر بالا. سرخط‌های تنش‌زا: ۵ یا بیشتر افزایش‌یافته، ۱۵ یا بیشتر بالا، مگر آنکه سرخط‌های کاهش تنش دست‌کم ۵ و بیش از نصف آن‌ها باشند. این نشانه‌ها با هم ترکیب نمی‌شوند؛ پیش‌بینی تشدید درگیری در بالای نمای کلی برآورد آماری جداگانه‌ای است (بخش «این پیش‌بینی چقدر دقیق است؟»).</p><p><b>پروازها.</b> پروازهای مدنی بر فراز ایران: هواپیماهای در حال پرواز درون مرزهای ایران که هر ساعت از adsb.lol شمرده می‌شوند (۷ پرسش منطقه‌ای). پس از جمع شدن ۳ روز داده، این عدد با میانگین همان ساعت در حداکثر ۷ روز قبل مقایسه می‌شود؛ کاهش به نصف یا کمتر، از میانگین ۵ یا بیشتر، نشانه حریم هوایی را «افزایش‌یافته» می‌کند. این ردیف اطلاعات کمکی است و نشانه جداگانه‌ای شمرده نمی‌شود. پروازهای غیرعادی: هواپیماهایی تا حدود ۱۵۰ کیلومتری ایران که کد اضطراری مخابره می‌کنند یا در فهرست هواپیماهای دولتی adsb.lol هستند. موقعیت‌ها از گیرنده‌های داوطلبانه می‌آیند و پوشش بر فراز ایران ناقص است؛ پس شمارش‌ها حداقل تعداد واقعی‌اند. اگر adsb.lol در دسترس نباشد، آخرین داده با زمان خودش نگه داشته و «با تأخیر» علامت زده می‌شود. داده پرواز: <a href='https://www.adsb.lol/' target='_blank' rel='noopener'>adsb.lol</a> (ODbL).</p><p>گزارش‌ها هر ساعت از یک منبع گزارش‌های مکان‌دار دریافت می‌شوند. فقط اطلاعات عمومی ایمنی شهروندان نمایش داده می‌شود: انفجار و اصابت، توصیه به تخلیه، اطلاعیه‌های حریم هوایی، زلزله و گزارش‌های کشتیرانی (کشتی، نفتکش، بندر). بیشتر آن‌ها گزارش‌های شهروندی و میدانی‌اند و به‌طور مستقل تأیید نشده‌اند؛ موارد «تأییدشده» توسط خود منبع تأیید شده‌اند.</p><p>شاخص فعالیت میدانی تعداد گزارش‌های حمله، اصابت و میدانی در ۲۴ ساعت گذشته را با میانگین شش روز قبل مقایسه می‌کند، هشدارهای تخلیه و اطلاعیه‌های حریم هوایی را می‌افزاید و لحن سرخط‌های مرتبط با ایران را در نظر می‌گیرد. سطوح: پایین، افزایش‌یافته، بالا، بحرانی.</p><p>احتمال ازسرگیری درگیری از قراردادهای عمومی آتش‌بس در پلی‌مارکت (آمریکا–ایران و اسرائیل–ایران) خوانده می‌شود. این ارقام قیمت‌گذاری معامله‌گران است و ارزیابی این پروژه نیست.</p><p>بیانیه‌ها و اوسینت: کانال‌های رسمی (کاخ سفید، تروث سوشال از طریق آرشیو trumpstruth.org، وزارت جنگ آمریکا، کرملین، دولت بریتانیا، سازمان ملل، آژانس بین‌المللی انرژی اتمی)، رسانه‌های وابسته به طرفین (ایرنا، پرس‌تی‌وی، فارس، کانال رسمی اسرائیل) و حساب‌های پایش منابع باز در تلگرام و بلواسکای. نکته کلیدی متن آغازین خود پست است.</p><p>«تحولات کلیدی» در صورت نمایش، توسط یک مدل زبانی از طریق OpenRouter و فقط بر اساس موارد گردآوری‌شده تهیه می‌شود. هر نکته باید به منابع خود ارجاع دهد؛ نکات بدون ارجاع حذف می‌شوند.</p>",
   privacy:"<p>این صفحه هیچ کوکی‌ای ذخیره نمی‌کند، هیچ ابزار آمار یا ردیابی ندارد و فاقد حساب کاربری، فرم یا بخش نظرات است. این پروژه هیچ داده شخصی‌ای جمع‌آوری، ذخیره یا فروش نمی‌کند.</p><p>انتخاب زبان، پوسته و آخرین بخش بازشده فقط در حافظه محلی مرورگر شما نگه داشته می‌شود و از دستگاه شما خارج نمی‌شود.</p><p>این صفحه روی GitHub Pages میزبانی می‌شود. گیت‌هاب ممکن است نشانی IP و جزئیات درخواست شما را طبق <a href='https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement' target='_blank' rel='noopener'>بیانیه حریم خصوصی گیت‌هاب</a> ثبت کند.</p><p>کاشی‌های نقشه فقط هنگام نمایش نقشه از سرورهای بنیاد اوپن‌استریت‌مپ دریافت می‌شوند. در این حالت نشانی IP شما و محدوده نقشه دیده‌شده طبق <a href='https://osmfoundation.org/wiki/Privacy_Policy' target='_blank' rel='noopener'>سیاست حریم خصوصی</a> این بنیاد در اختیار آن قرار می‌گیرد.</p><p>داده پرواز را کار ساعتی پروژه گردآوری می‌کند و همراه این صفحه منتشر می‌شود؛ مرورگر شما به adsb.lol وصل نمی‌شود.</p><p>پیوندهای منابع، سایت اصلی را باز می‌کنند که سیاست‌های خود را دارد. کانال تلگرام تابع قوانین تلگرام است؛ ربات پروژه فقط منتشر می‌کند و پیامی نمی‌خواند.</p><p>اگر در ایران هستید، دسترسی به سایت‌های خارجی ممکن است پایش شود. از ابزار عبور از فیلتر مطمئن استفاده کنید و صفحه را از حساب‌های مرتبط با هویت خود به اشتراک نگذارید.</p>",
   disc:"<p>اطلاعات به‌صورت خودکار از منابع عمومی گردآوری می‌شود و بیشتر آن تأییدنشده است. این اطلاعات «همان‌گونه که هست» و بدون هیچ تضمینی درباره درستی، کامل بودن یا به‌روز بودن ارائه می‌شود.</p><p>این صفحه خدمات اضطراری نیست و جایگزین دستورالعمل‌های رسمی پدافند غیرعامل نیست. برای تصمیم‌های مربوط به ایمنی شخصی فقط به آن تکیه نکنید.</p><p>احتمال‌های برآمده از بازار و شاخص فعالیت، سنجه‌هایی توصیفی‌اند، نه پیش‌بینی یا توصیه. بیانیه‌های دولت‌ها و رسانه‌های وابسته به‌عنوان ادعای گویندگان آن‌ها بازنشر می‌شوند. ذکر یک منبع به معنای تأیید آن نیست.</p>",
   lic:"<p>کد منبع با <a href='"+REPO+"/blob/main/LICENSE' target='_blank' rel='noopener'>مجوز MIT</a> منتشر شده است.</p><p>داده‌ها و متن‌ها متعلق به منابع خود هستند: گزارش‌های میدانی و مردمی، رسانه‌ها، کانال‌های رسمی و حساب‌های اوسینت (نقل‌شده طبق شرایط خودشان)، داده‌های بازار پلی‌مارکت، داده پرواز از <a href='https://www.adsb.lol/' target='_blank' rel='noopener'>adsb.lol</a> (ODbL 1.0)، و داده نقشه © <a href='https://www.openstreetmap.org/copyright' target='_blank' rel='noopener'>مشارکت‌کنندگان اوپن‌استریت‌مپ</a> (ODbL). نمایش نقشه با Leaflet (BSD-2-Clause) و نمودارها با uPlot (MIT). نقشه آفلاین از Natural Earth (مالکیت عمومی) و مرز استان‌های geoBoundaries برگرفته از اوپن‌استریت‌مپ (ODbL) استفاده می‌کند. قلم: Vazirmatn (SIL OFL).</p>",
@@ -758,7 +753,9 @@ mq.addEventListener?.("change",()=>{if(root.dataset.pref==="auto")setTheme("auto
 function chrome(){
   root.lang=LANG;root.dir=LANG==="fa"?"rtl":"ltr";
   boot();
-  document.querySelectorAll("[data-h]").forEach(e=>e.innerHTML=T[LANG][e.dataset.h]);
+  document.querySelectorAll("[data-h]").forEach(e=>e.innerHTML=T[LANG][e.dataset.h]+(e.dataset.h==="method"?
+    [["sig_h","sig_note"],["odds_h","odds_note"],["hist_h","hist_note"],["ind_h","ind_note"],["st_h","st_note"],["fl_h","fl_note"]]
+      .map(([h,n])=>`<p><b>${t(h)}.</b> ${t(n)}</p>`).join(""):""));
   document.querySelectorAll("[data-l]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===LANG));
   $("langg").setAttribute("aria-label",t("lang_aria"));$("themeg").setAttribute("aria-label",t("theme_aria"));
   document.querySelectorAll("#themeg [data-t]").forEach(b=>{b.setAttribute("aria-label",T[LANG].th[b.dataset.t]);b.title=T[LANG].th[b.dataset.t];});
@@ -771,7 +768,7 @@ function chrome(){
 
 /* Overview */
 function overview(){
-  const I=D.ind||{},SG=D.signals||[],sgn=v=>v==null?"–":(v>0?"+":v<0?"−":"")+num(Math.abs(v));
+  const SG=D.signals||[],sgn=v=>v==null?"–":(v>0?"+":v<0?"−":"")+num(Math.abs(v));
   const arrow={up:"↑",down:"↓",flat:""};
   const sv=g=>g.id.startsWith("odds")?pct(g.value):num(g.value);
   const hm=iso=>fmtTime(iso,{hour:"2-digit",minute:"2-digit",hour12:false})+" "+t("irst");
@@ -780,17 +777,12 @@ function overview(){
     :g.id==="evac"?t("b_evac"):g.id==="airspace"?t("b_air"):t("b_tone",{d:num(g.deesc),n:num(g.of)});
   $("signals").hidden=!SG.length;
   const stl=g=>g.id==="flights"&&g.delayed?t("st_late"):g.id==="flights"&&g.building&&g.state==="ok"?t("st_build"):t("st_"+g.state);
-  $("sigs").innerHTML=SG.map(g=>`<li class="sig ${g.state}${g.info?" info":""}"><div><div class="t">${t("s_"+g.id)}</div><div class="b${g.id==="flights"&&g.delayed?" dl":""}">${sb(g)}</div></div><div class="v">${sv(g)}${arrow[g.trend]?`<small aria-hidden="true">${arrow[g.trend]}</small>`:""}</div><span class="st"><i aria-hidden="true"></i>${stl(g)}</span></li>`).join("");
+  $("sigs").innerHTML=SG.map(g=>`<li class="sig ${g.state}${g.info?" info":""}" title="${esc(sb(g))}"><div><div class="t">${t("s_"+g.id)}</div></div><div class="v">${sv(g)}${arrow[g.trend]?`<small aria-hidden="true">${arrow[g.trend]}</small>`:""}</div><span class="st"><i aria-hidden="true"></i>${stl(g)}</span></li>`).join("");
   const pairs={};D.odds.forEach(r=>(pairs[r.pair]=pairs[r.pair]||{})[r.horizon]=r);
   const cell=r=>r?`<a class="meter" href="${esc(r.url)}" target="_blank" rel="noopener"><span class="n" style="color:${pcol(r.pct)}">${pct(r.pct)}</span><span class="track"><span class="fill" style="width:${r.pct}%;background:${pcol(r.pct)}"></span></span></a><div class="od">${t("by")} ${r.deadline_iso?fmtTime(r.deadline_iso,{day:"numeric",month:"short",year:"numeric"}):esc(r.deadline)}</div>`:"–";
   $("odds").innerHTML=Object.keys(pairs).length?`<table class="otable"><tr><th>${t("pair")}</th><th>${t("d7")}</th><th>${t("d30")}</th></tr>`+
     Object.entries(pairs).map(([p,h])=>`<tr><td>${pairName(p)}</td><td class="p" data-lab="${t("d7")}">${cell(h.week)}</td><td class="p" data-lab="${t("d30")}">${cell(h.month)}</td></tr>`).join("")+"</table>"
     :`<div class="empty">${t("odds_na")}</div>`;
-  $("lvtag").textContent=D.level?(T[LANG].lv[D.level]||D.level):"–";$("lvtag").style.color=LVC[D.level]||"var(--dim)";
-  const ir=(a,b)=>`<div class="irow"><span class="dim">${a}</span><span>${b}</span></div>`;
-  const ready=I.ratio!=null&&I.base_ready!==false;
-  $("ind").innerHTML=D.ind?ir(t("i_kin"),num(I.kinetic24))+ir(t("i_base"),ready?num(I.kinetic_base):t("i_building",{d:num(I.base_days||0)}))+ir(t("i_ratio"),ready?num(I.ratio)+"×":"–")
-    +ir(t("i_evac"),num(I.evac24))+ir(t("i_notam"),num(I.notam24))+ir(t("i_tone"),t("i_tone_v",{e:num(I.esc),d:num(I.deesc),n:num(I.headlines)})):`<div class="empty">–</div>`;
   if(HC.u)drawHist();
 }
 
@@ -831,7 +823,7 @@ function news(){
   $("stmore").hidden=sall.length<=STN;$("stmore").textContent=t("more",{n:num(sall.length-STN)});
   $("st").innerHTML=srows.length?srows.map(n=>`<li><span class="tm">${(Date.now()-new Date(n.t))>864e5?fmtTime(n.t,{day:"numeric",month:"short"})+" ":""}${fmtTime(n.t,{hour:"2-digit",minute:"2-digit",hour12:false})}</span><div><a class="pt" href="${esc(n.link)}" target="_blank" rel="noopener" dir="${rtl(n.point)?"rtl":"ltr"}">${esc(n.point)}</a><div class="src"><span class="kd ${esc(n.kind)}">${T[LANG].kind[n.kind]||esc(n.kind)}</span>${esc(n.source)}${SEP()}${esc(n.affil)}${(n.topics||[]).length?SEP()+n.topics.map(x=>T[LANG].topic[x]||x).join(LANG==="fa"?"، ":", "):""}${SEP()}${ago(n.t)}</div></div></li>`).join("")
     :`<li class="empty">${t("st_none")}</li>`;
-  $("hl").innerHTML=D.news.length?D.news.map(n=>`<li><span class="tm">${fmtTime(n.t,{hour:"2-digit",minute:"2-digit",hour12:false})}</span><div><a href="${esc(n.link)}" target="_blank" rel="noopener" dir="${rtl(n.title)?"rtl":"ltr"}">${esc(n.title)}</a><div class="src">${esc(n.source)}${n.esc?`<span class="tag">${t("esc")}</span>`:""}${SEP()}${ago(n.t)}</div></div></li>`).join("")
+  $("hl").innerHTML=D.news.length?D.news.map(n=>`<li><span class="tm">${fmtTime(n.t,{hour:"2-digit",minute:"2-digit",hour12:false})}</span><div><a href="${esc(n.link)}" target="_blank" rel="noopener" dir="${rtl(n.title)?"rtl":"ltr"}">${esc(n.title)}</a><div class="src">${esc(n.source)}${n.esc?`<span class="tag">${t("esc")}</span>`:""}</div></div></li>`).join("")
     :`<li class="empty">${t("news_none")}</li>`;
 }
 /* How accurate is this: the walk-forward backtest of the escalation forecast */
@@ -849,7 +841,7 @@ function accuracy(){const A=D.forecast,el=$("accb");$("accuracy").hidden=!A||!A.
   const C=A.cal||[];
   if(C.length)h+=`<h3>${t("acc_t3")}</h3><div class="tw"><table><thead><tr><th>${t("acc_said")}</th><th>${t("acc_avg")}</th><th>${t("acc_obs")}</th><th>${t("acc_days")}</th></tr></thead><tbody>`+
     C.map(c=>{const [a,b]=c.bin.split("-").map(Number);return `<tr><td>${t("fc_rng2",{a:pc(a),b:pc(Math.min(b,1))})}</td><td>${pc(c.pred)}</td><td>${pc(c.obs)}</td><td>${num(c.n)}</td></tr>`;}).join("")+"</tbody></table></div>";
-  el.innerHTML=h+t("acc_notes",{n:num(A.events||0)});}
+  el.innerHTML=h+t("acc_notes",{n:num(A.events||0),v:A.verified?dt(A.verified):"–",c:A.checked?dt(A.checked):"–"});}
 function about(){
   accuracy();
   $("alinks").innerHTML=`<a href="${esc(D.telegram)}" target="_blank" rel="noopener">${t("l_tg")} <span dir="ltr">&nbsp;${esc(D.channel)}</span></a><a href="${REPO}" target="_blank" rel="noopener">${t("l_src")}</a><a href="data/brief.json">${t("l_raw")}</a>`+
@@ -946,14 +938,14 @@ function flLayer(relang){if(!MAP||!FL.data)return;const L_=window.L,m=MAP.m;
 function flShow(i){const mk=FL.byI[i];if(!MAP||!mk)return;if(!FL.on){FL.on=true;chips();flLayer();}
   $("mapc").scrollIntoView({block:"nearest"});MAP.m.setView(mk.getLatLng(),Math.max(MAP.m.getZoom(),7));mk.openPopup();}
 function flList(){const d=FL.data,box=$("flp");if(!D.has_flights){box.hidden=true;return;}box.hidden=false;
-  if(!d){$("fll").innerHTML=`<li class="empty">${t(FL.failed?"fl_na":"loading")}</li>`;$("flsub").textContent="";$("flnote").innerHTML=t("fl_note")+" "+t("fl_credit")+".";return;}
+  if(!d){$("fll").innerHTML=`<li class="empty">${t(FL.failed?"fl_na":"loading")}</li>`;$("flsub").textContent="";$("flnote").innerHTML=t("fl_credit")+".";return;}
   const late=flLate(d),U=d.unusual||[];
   $("flsub").textContent=(late?t("fl_late")+SEP():"")+(d.fetched_utc?t("fl_upd",{t:fmtTime(d.fetched_utc,{hour:"2-digit",minute:"2-digit",hour12:false})+" "+t("irst")}):"");
   $("flsub").style.color=late?"var(--amber)":"";
   $("fll").innerHTML=U.length?U.slice(0,12).map((f,i)=>`<li><div><b><bdi>${esc(flName(f))}</bdi></b>${f.type?` <span class="w"><bdi>${esc(f.type)}</bdi></span>`:""}<div class="w">${esc(T[LANG].fl_why[f.why]||"")}${SEP()}${t("fl_alt")}: ${f.alt!=null?esc(t("fl_ft",{n:num(f.alt)})):"–"}</div></div>`+
     `<button data-fi="${i}" aria-label="${esc(t("onmap_l",{p:flName(f)}))}">${t("fl_show")}</button><div class="m">${t("fl_seen")}: ${flTime(f.t)}</div></li>`).join("")
     :`<li class="empty">${t("fl_none")}</li>`;
-  $("flnote").innerHTML=t("fl_note")+" "+t("fl_credit")+".";}
+  $("flnote").innerHTML=t("fl_credit")+".";}
 $("fll").addEventListener("click",e=>{const b=e.target.closest("[data-fi]");if(b)flShow(+b.dataset.fi);});
 /* The map takes the rest of the screen under the header, status line and filters */
 function fitMap(){const el=$("mapc");if(root.dataset.tab!=="map"||el.classList.contains("full"))return;

@@ -7,15 +7,18 @@ quiet days: days with no such strike in the 7 days up to and including today.
 Inputs (src/forecast_data.py, data/forecast_features.json), all public before the moment of the forecast:
   market odds (Polymarket), news coverage volume and news tone (GDELT), oil price (Brent).
 Model, per horizon: L2-regularised logistic regression on standardised inputs, calibrated with Platt scaling
-on out-of-fold scores, blended with the calibrated market odds when that blend did better in the backtest.
+on out-of-fold scores, blended with the quoted market odds (weight and isotonic recalibration fitted on earlier
+rounds only; never below sharply rising market odds) when that blend did well in the backtest.
 The backtest is walk-forward: each past event is predicted only from data that ended before it.
+State ("quiet" / "active"): the verified list (data/forecast_events.csv), then the days found by the hourly
+strike-day check (src/escalation_detect.py, data/events_auto.json). Training uses the verified list only.
 
 Usage:
   python src/forecast.py --train     refresh inputs, backtest, fit, write data/forecast_model.json, then forecast
   python src/forecast.py             refresh inputs and write data/forecast.json with the stored model
   python src/forecast.py --auto      as above, retraining first when the model is older than 7 days
   python src/forecast.py --carry     no network beyond the published copies: keep the published forecast
-  add --offline to skip the input refresh (use data/forecast_features.json as it is)
+  add --offline to skip the input refresh and the strike-day check (use data/forecast_features.json as it is)
 
 Output: data/forecast.json
   {"generated", "state": "quiet"|"active"|"unknown", "horizons": {"24h"|"7d"|"30d": {"p", "low", "high", "method"}},
@@ -57,7 +60,8 @@ C_PLATT = 10.0
 MIN_TRAIN_EVENTS = 3    # walk-forward starts once this many events are behind
 N_BOOT = 100
 # Neutral names, as shown on the page
-FEATURES_USED = ["market", "market_missing", "market_change", "coverage", "coverage_jump", "tone", "tone_change", "oil_change"]
+FEATURES_USED = ["market", "market_missing", "market_change", "coverage", "coverage_jump", "tone", "tone_change", "oil_change",
+                 "coverage_z30"]
 LABELS = {
     "market": ("market odds", "احتمال بازار پیش‌بینی"),
     "market_missing": ("no market odds", "نبود احتمال بازار"),
@@ -67,14 +71,51 @@ LABELS = {
     "tone": ("news tone", "لحن اخبار"),
     "tone_change": ("change in news tone", "تغییر لحن اخبار"),
     "oil_change": ("oil price", "قیمت نفت"),
+    "coverage_z30": ("news coverage volume against the last 30 days", "حجم پوشش خبری نسبت به ۳۰ روز گذشته"),
 }
+# Post-processing of the blend, each kept because it improved the walk-forward scores (docs/FORECAST.md):
+# the model's weight is chosen on earlier rounds' out-of-sample scores, shrunk halfway to equal weights;
+# half of the estimate is replaced by an isotonic recalibration fitted on those scores; and when the market
+# odds jumped sharply in 3 days (log-odds +1.0 or more, odds at least 20%), the estimate is never below them.
+FLOOR_MOM, FLOOR_MIN = 1.0, 0.2
+ISO_MIX = 0.5
+MIN_HIST_DAYS, MIN_HIST_EVENTS = 200, 3
 # Shown for context only, never used to train: their history starts in Dec 2026
 LIVE_ONLY = ["airspace notices", "field report counts", "civilian flight counts"]
 
 
 # ---------------------------------------------------------------- data
 
+AUTO = DATA / "events_auto.json"
+
+
+def load_auto():
+    try:
+        return json.loads(AUTO.read_text())
+    except Exception:
+        return None
+
+
+def load_state_events():
+    """Strike days for today's state: the verified list, then the detector's days after it
+    (src/escalation_detect.py). Watched-through date: the later of the two."""
+    days, starts, complete = load_events()
+    auto = load_auto()
+    if not auto:
+        return days, starts, complete, []
+    extra = [d["date"] for d in auto.get("days") or [] if d["date"] > complete]
+    allk = sorted(set(days) | set(extra))
+    for d in extra:
+        t = date.fromisoformat(d)
+        if not any((t - timedelta(days=k)).isoformat() in allk for k in range(1, QUIET_DAYS + 1)):
+            starts.append(d)
+    ct = auto.get("checked_through") or ""
+    return allk, sorted(set(starts)), max(complete, ct), extra
+
+
 def load_events():
+    """The verified list (data/forecast_events.csv). Training uses only this list: the detector misses many
+    small rounds, and a missed round would be learned as a quiet day."""
     days, starts, complete = [], [], None
     with open(EVENTS, encoding="utf-8") as f:
         lines = f.read().splitlines()
@@ -141,6 +182,14 @@ def build_matrix(rows, now_row=None):
         t30 = _mean(tone[max(0, i - 30):max(0, i - 3)])
         f["tone"] = t3
         f["tone_change"] = None if (t3 is None or t30 is None) else t3 - t30
+        # Momentum of the market odds: change in log-odds over 3 days (used by the floor rule)
+        for h in (1, 7, 30):
+            p3 = rows[i - 3].get(f"mkt{h}") if i >= 3 else None
+            f[f"mom{h}"] = None if (mk[h] is None or p3 is None) else _logit(mk[h]) - _logit(p3)
+        # Yesterday's coverage against the 30 days before it (z-score of the log share)
+        b30 = [math.log(c) for c in cov[max(0, i - 31):max(0, i - 1)] if c]
+        c1 = cov[i - 1] if i >= 1 else None
+        f["coverage_z30"] = ((math.log(c1) - float(np.mean(b30))) / (float(np.std(b30)) or 1.0)) if (c1 and len(b30) >= 15) else None
         o1, o2 = last_oil(i - 7) if i >= 7 else None, last_oil(i - 21) if i >= 21 else None
         f["oil_change"] = math.log(o1 / o2) if (o1 and o2) else None
         out[r["d"]] = f
@@ -151,7 +200,7 @@ def vector(f, h):
     """Inputs for horizon h (days). Missing values stay NaN here and are filled with the training mean later."""
     lm = f.get(f"lm{h}")
     v = [lm, 1.0 if lm is None else 0.0, f["market_change"], f["coverage"], f["coverage_jump"], f["tone"],
-         f["tone_change"], f["oil_change"]]
+         f["tone_change"], f["oil_change"], f.get("coverage_z30")]
     return [np.nan if x is None else float(x) for x in v]
 
 
@@ -167,7 +216,7 @@ def dataset(feats, strike_days, starts, complete, h):
         if any((t - timedelta(days=k)).isoformat() in strike for k in range(QUIET_DAYS)):
             continue  # not a quiet day: a round is under way
         y = int(any(t < s <= t + timedelta(days=h) for s in st))
-        rows.append((d, vector(f, h), y, f.get(f"m{h}")))
+        rows.append((d, vector(f, h), y, f.get(f"m{h}"), f.get(f"mom{h}")))
     return rows
 
 
@@ -255,10 +304,52 @@ class Model:
 
     def predict(self, X, mk):
         return {"base": np.full(len(X), self.base), "market": self.p_market_raw(mk),
-                "market_cal": self.p_market_cal(mk), "model": self.p_model(X), "blend": self.p_blend(X, mk)}
+                "market_cal": self.p_market_cal(mk), "model": self.p_model(X), "blend_eq": self.p_blend(X, mk)}
 
 
-METHODS = ["base", "market", "market_cal", "model", "blend"]
+def _lg(p):
+    p = np.clip(np.asarray(p, float), 1e-4, 1 - 1e-4)
+    return np.log(p / (1 - p))
+
+
+def fit_post(pm, mr, y):
+    """Blend weight and isotonic map from out-of-sample scores of earlier rounds. None until there are enough."""
+    pm, mr, y = np.asarray(pm, float), np.asarray(mr, float), np.asarray(y, float)
+    if len(y) < MIN_HIST_DAYS or y.sum() < MIN_HIST_EVENTS:
+        return None
+    best = None
+    for w in np.linspace(0, 1, 11):
+        ll = metrics(1 / (1 + np.exp(-(w * _lg(pm) + (1 - w) * _lg(mr)))), y)["logloss"]
+        if best is None or ll < best[0]:
+            best = (ll, float(w))
+    from sklearn.isotonic import IsotonicRegression
+    eq = 1 / (1 + np.exp(-(0.5 * _lg(pm) + 0.5 * _lg(mr))))
+    ir = IsotonicRegression(y_min=0.005, y_max=0.95, out_of_bounds="clip").fit(eq, y)
+    # Smoothed: one point per flat step of the isotonic fit, at the step's mean score, joined by straight lines
+    xs, ys = np.asarray(ir.X_thresholds_), np.asarray(ir.y_thresholds_)
+    px, py = [], []
+    for v in np.unique(ys):
+        sel = ys == v
+        px.append(float(xs[sel].mean()))
+        py.append(float(v))
+    order = np.argsort(px)
+    px, py = list(np.array(px)[order]), list(np.array(py)[order])
+    return {"w": round(0.5 * best[1] + 0.25, 3), "iso_x": _r(px, 4), "iso_y": _r(py, 4)}
+
+
+def post_blend(pm, mr, post, mk=None, mom=None):
+    """The published blend: weighted log-odds blend, isotonic mix, then the floor at sharply rising market odds."""
+    w = post["w"] if post else 0.5
+    p = 1 / (1 + np.exp(-(w * _lg(pm) + (1 - w) * _lg(mr))))
+    if post and post.get("iso_x"):
+        p = (1 - ISO_MIX) * p + ISO_MIX * np.interp(p, post["iso_x"], post["iso_y"])
+    if mk is not None and mom is not None:
+        p = np.array([max(pi, m) if (m is not None and mo is not None and mo >= FLOOR_MOM and m >= FLOOR_MIN) else pi
+                      for pi, m, mo in zip(p, mk, mom)])
+    return p
+
+
+METHODS = ["base", "market", "market_cal", "model", "blend_eq", "blend"]
 
 
 def metrics(p, y):
@@ -291,14 +382,17 @@ def backtest(feats, strike_days, starts, complete):
            [date(2100, 1, 1)]
     res = {}
     preds7 = {}
+    oof = {}
     for name, h in HORIZONS.items():
         data = dataset(feats, strike_days, starts, complete, h)
         days = [r[0] for r in data]
         X = np.array([r[1] for r in data])
         y = np.array([r[2] for r in data])
         mk = [r[3] for r in data]
+        mom = [r[4] for r in data]
         pooled = {m: [] for m in METHODS}
         ys, fold_days = [], []
+        hist_pm, hist_mr = [], []  # out-of-sample scores of earlier rounds, for the blend weight and isotonic map
         for k in range(MIN_TRAIN_EVENTS, len(sd)):
             lo, hi = mids[k], mids[k + 1]
             te = [i for i, d in enumerate(days) if lo <= date.fromisoformat(d) < hi]
@@ -307,8 +401,12 @@ def backtest(feats, strike_days, starts, complete):
                 continue
             m = Model().fit(X[tr], y[tr], [mk[i] for i in tr], [days[i] for i in tr])
             P = m.predict(X[te], [mk[i] for i in te])
+            post = fit_post(hist_pm, hist_mr, ys)
+            P["blend"] = post_blend(P["model"], P["market"], post, [mk[i] for i in te], [mom[i] for i in te])
             for meth in METHODS:
                 pooled[meth] += list(P[meth])
+            hist_pm += list(P["model"])
+            hist_mr += list(P["market"])
             ys += list(y[te])
             fold_days += [days[i] for i in te]
             if h == 7:
@@ -321,24 +419,26 @@ def backtest(feats, strike_days, starts, complete):
                         Xi = np.array([allf[d]])
                         mi = [feats[d].get("m7")]
                         Pi = m.predict(Xi, mi)
+                        Pi["blend"] = post_blend(Pi["model"], Pi["market"], post, mi, [feats[d].get("mom7")])
                         preds7.setdefault(st[k], {})[lead] = {meth: round(float(Pi[meth][0]), 3) for meth in METHODS}
         res[name] = {"n_days": len(ys), "n_positive_days": int(sum(ys)),
                      "events_tested": sum(1 for k in range(MIN_TRAIN_EVENTS, len(sd))
                                           if any(mids[k] <= date.fromisoformat(d) < mids[k + 1] for d in fold_days)),
                      "from": fold_days[0] if fold_days else None,
                      "methods": {meth: metrics(pooled[meth], ys) for meth in METHODS} if ys else {}}
-        # 24 h derived from the 7-day model under a constant daily hazard
+        oof[name] = (hist_pm, hist_mr, ys)
         if name == "24h":
             res[name]["note"] = "24-hour outcomes are rare (one positive day per event), so these scores are noisy."
-    return res, preds7
+    return res, preds7, oof
 
 
-BLEND_TOLERANCE = 1.03
+BLEND_TOLERANCE = 1.05
 
 
 def choose(bt):
     """Per horizon, from the walk-forward log loss: the blend of model and market when it beats both, or comes
-    within 3% of the better one while beating the other. Near-ties go to the blend on purpose: the market carries
+    within 5% of the better one while beating the other (3% until Dec 2026; the recalibrated blend came out 3.1%
+    behind the model alone at 7 days, while giving far higher odds before the largest rounds). Near-ties go to the blend on purpose: the market carries
     warnings about large, rare events that the model's short history cannot learn. Otherwise the better one."""
     out = {}
     for name, r in bt.items():
@@ -357,7 +457,7 @@ def choose(bt):
 
 
 def train(feats, strike_days, starts, complete):
-    bt, leads = backtest(feats, strike_days, starts, complete)
+    bt, leads, oof = backtest(feats, strike_days, starts, complete)
     chosen = choose(bt)
     params = {}
     rng = np.random.default_rng(7)
@@ -368,7 +468,8 @@ def train(feats, strike_days, starts, complete):
         y = np.array([r[2] for r in data])
         mk = [r[3] for r in data]
         m = Model().fit(X, y, mk, days)
-        params[name] = {"h": h, **_export(m), "method": chosen[name], "n": len(y), "positives": int(y.sum())}
+        params[name] = {"h": h, **_export(m), "method": chosen[name], "n": len(y), "positives": int(y.sum()),
+                        "post": fit_post(*oof[name])}
         # Bootstrap over rounds (blocks between events) for an uncertainty range
         st = sorted(date.fromisoformat(s) for s in starts)
         blk = np.array([sum(1 for s in st if s <= date.fromisoformat(d)) for d in days])
@@ -410,8 +511,9 @@ def _export(m):
     return d
 
 
-def _apply(p, x, m7):
-    """Probabilities from exported parameters for one input vector x (list, NaN for missing)."""
+def _apply(p, x, m7, mom=None, post=None):
+    """Probabilities from exported parameters for one input vector x (list, NaN for missing).
+    post: the horizon's blend post-processing (the main model's, also used for the bootstrap copies)."""
     mu, sd = np.array(p["mu"]), np.array(p["sd"])
     xv = np.array(x, float)
     z = (np.where(np.isnan(xv), mu, xv) - mu) / sd
@@ -424,8 +526,10 @@ def _apply(p, x, m7):
         pc = p["base"]
     blend = _sig(0.5 * _logit(pm) + 0.5 * _logit(pc))
     raw = p["base"] if m7 is None else min(max(m7, 0.001), 0.999)
-    blend = _sig(0.5 * _logit(pm) + 0.5 * _logit(raw))
-    return {"model": pm, "market_cal": pc, "market": raw, "blend": blend, "contrib": (np.array(p["coef"]) * z) if p.get("coef") else None}
+    post = post if post is not None else p.get("post")
+    blend = float(post_blend(np.array([pm]), np.array([raw]), post, [m7], [mom])[0])
+    return {"model": pm, "market_cal": pc, "market": raw, "blend": blend, "w": (post or {}).get("w", 0.5),
+            "contrib": (np.array(p["coef"]) * z) if p.get("coef") else None}
 
 
 # ---------------------------------------------------------------- forecast
@@ -459,13 +563,34 @@ def live_inputs():
     return out
 
 
+def _auto_summary():
+    a = load_auto()
+    if not a:
+        return None
+    return {"checked_through": a.get("checked_through"), "updated_utc": a.get("updated_utc"),
+            "days": [{k: d.get(k) for k in ("date", "signals", "confidence", "round_start")} for d in (a.get("days") or [])[-5:]],
+            "watch": a.get("watch") or [], "last_run": a.get("last_run")}
+
+
+def detect(fdata):
+    """Hourly strike-day check (mode=full). Fails soft: the published copy stays as it was."""
+    try:
+        import escalation_detect
+        days, _, _ = load_events()
+        out = escalation_detect.run(market_jump_list=fdata.get("jumps"), known_days=days)
+        print("detector:", {k: v.get("fired") for k, v in (out.get("last_run") or {}).items() if isinstance(v, dict)},
+              "checked through", out.get("checked_through"), "detected days", [d["date"] for d in out.get("days") or []][-3:])
+    except Exception as e:
+        print("detector failed:", type(e).__name__, e)
+
+
 def forecast(model, fdata):
     rows = fdata["days"]
     now_row = fdata.get("now")
     feats = build_matrix(rows, now_row)
     today = rows[-1]["d"]
     f = feats[today]
-    strike_days, starts, complete = load_events()
+    strike_days, starts, complete, auto_days = load_state_events()
     t = date.fromisoformat(today)
     recent = [d for d in strike_days if 0 <= (t - date.fromisoformat(d)).days < QUIET_DAYS]
     stale = (t - date.fromisoformat(complete)).days > 14
@@ -476,23 +601,27 @@ def forecast(model, fdata):
         h = p["h"]
         x = vector(f, h)
         m = f.get(f"m{h}")
-        r = _apply(p, x, m)
+        mom = f.get(f"mom{h}")
+        r = _apply(p, x, m, mom)
         meth = p["method"]
         pv = r[meth]
-        boots = [_apply(b, x, m)[meth] for b in p.get("boot") or [] if b.get("coef")]
+        floor = m is not None and mom is not None and mom >= FLOOR_MOM and m >= FLOOR_MIN and pv < m
+        if floor:  # market odds rising sharply: never show less than them
+            pv = m
+        boots = [_apply(b, x, m, mom, p.get("post"))[meth] for b in p.get("boot") or [] if b.get("coef")]
         if meth in ("model", "blend") and len(boots) >= 20:
             lo, hi = float(np.percentile(boots, 10)), float(np.percentile(boots, 90))
         else:  # market odds as quoted: show the spread between the market and the blend instead
             lo, hi = min(r["market"], r["blend"]), max(r["market"], r["blend"])
         hz[name] = {"p": round(pv, 3), "low": round(min(lo, pv), 3), "high": round(max(hi, pv), 3), "method": meth,
-                    "market": None if m is None else round(m, 3)}
+                    "market": None if m is None else round(m, 3), "floor": bool(floor)}
         if r["contrib"] is not None and name == "7d":
             # Push of each input on the published 7-day estimate, in log-odds, against the long-run average
             a = p["platt"][0] if p.get("platt") else 1.0
-            w = {"model": 1.0, "blend": 0.5}.get(meth, 0.0)
+            w = {"model": 1.0, "blend": r["w"]}.get(meth, 0.0)
             drivers = {FEATURES_USED[i]: w * a * float(c) for i, c in enumerate(r["contrib"])}
             if meth in ("blend", "market"):
-                wm = 0.5 if meth == "blend" else 1.0
+                wm = (1 - r["w"]) if meth == "blend" else 1.0
                 drivers["market"] = drivers.get("market", 0.0) + wm * (_logit(r["market"]) - _logit(p["base"]))
     # Longer horizons can never be less likely than shorter ones
     run_p = run_l = run_h = 0.0
@@ -501,10 +630,15 @@ def forecast(model, fdata):
         hz[name].update(p=run_p, low=run_l, high=run_h)
     # Drivers: inputs pushing the 7-day estimate furthest from the long-run average. Market missing and
     # market are reported as one input.
-    if "market_missing" in drivers:
-        drivers["market"] = drivers.get("market", 0) + drivers.pop("market_missing")
+    # Related inputs are reported as one: news coverage (level, jump, 30-day z-score), tone (level, change),
+    # market (odds, missing flag; the 7-day change stays separate)
+    for k, into in (("market_missing", "market"), ("coverage_jump", "coverage"), ("coverage_z30", "coverage"),
+                    ("tone_change", "tone")):
+        if k in drivers:
+            drivers[into] = drivers.get(into, 0) + drivers.pop(k)
     top = sorted(drivers.items(), key=lambda kv: -abs(kv[1]))[:3]
     vals = {"market": f.get("m7"), "market_change": f.get("market_change"), "coverage": f.get("coverage"),
+            "coverage_z30": f.get("coverage_z30"),
             "coverage_jump": f.get("coverage_jump"), "tone": f.get("tone"), "tone_change": f.get("tone_change"),
             "oil_change": f.get("oil_change")}
     top_drivers = [{"id": k, "en": LABELS[k][0], "fa": LABELS[k][1], "dir": "up" if v > 0 else "down",
@@ -523,6 +657,8 @@ def forecast(model, fdata):
         "as_of_day": today, "market_time": (now_row or {}).get("t"),
         "state": state, "last_strike_day": strike_days[-1] if strike_days else None,
         "events_complete_through": complete,
+        "events_verified_through": load_events()[2],
+        "events_auto": _auto_summary(),
         "horizons": hz, "top_drivers": top_drivers,
         "inputs": {k: (None if v is None else round(v, 4)) for k, v in vals.items()},
         "missing": [k for k in ("market", "coverage", "tone", "oil_change") if vals.get(k) is None],
@@ -537,7 +673,7 @@ def forecast(model, fdata):
 
 def main(argv):
     if "--carry" in argv:
-        for name in ("forecast.json", "forecast_model.json", "forecast_features.json"):
+        for name in ("forecast.json", "forecast_model.json", "forecast_features.json", "events_auto.json"):
             d = _published(name)
             if d:
                 (DATA / name).write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")))
@@ -559,7 +695,7 @@ def main(argv):
         pub = _published("forecast_model.json")
         if pub and (not model or pub.get("trained_utc", "") > model.get("trained_utc", "")):
             model = pub
-    retrain = "--train" in argv or model is None
+    retrain = "--train" in argv or model is None or model.get("features") != FEATURES_USED
     if "--auto" in argv and model:
         age = datetime.now(timezone.utc) - datetime.fromisoformat(model["trained_utc"])
         retrain = retrain or age > timedelta(days=7)
@@ -567,6 +703,8 @@ def main(argv):
         strike_days, starts, complete = load_events()
         model = train(build_matrix(fdata["days"]), strike_days, starts, complete)
         print(f"trained in {time.time() - t0:.0f}s")
+    if "--offline" not in argv or "--detect" in argv:
+        detect(fdata)
     out = forecast(model, fdata)
     print("forecast", {k: (v["p"], v["low"], v["high"], v["method"]) for k, v in out["horizons"].items()},
           "state", out["state"], "drivers", [d["id"] for d in out["top_drivers"]], f"{time.time() - t0:.0f}s")

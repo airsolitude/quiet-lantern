@@ -145,6 +145,7 @@ def make_forecast(fc):
             "dr": [{"id": d["id"], "dir": d["dir"]} for d in fc.get("top_drivers") or []]}
     acc = {"backtest": fc.get("backtest"), "leads": fc.get("event_leads_7d"), "cal": fc.get("calibration_7d"),
            "events": fc.get("events"), "trained": fc.get("model_trained"),
+           "verified": fc.get("events_verified_through"), "checked": (fc.get("events_auto") or {}).get("checked_through"),
            "methods": {k: v.get("method") for k, v in fc["horizons"].items()}}
     return card, acc
 
@@ -181,7 +182,7 @@ def main():
     brief = load("brief.json", {})
 
     for name in ("active_zones.json", "scrape_meta.json", "brief.json", "odds_history.json", "report_history.json",
-                 "flights.json", "flight_history.json", "forecast.json", "forecast_model.json", "forecast_features.json"):
+                 "flights.json", "flight_history.json", "forecast.json", "forecast_model.json", "forecast_features.json", "events_auto.json"):
         src = os.path.join(DATA, name)
         if os.path.exists(src):
             shutil.copy(src, os.path.join(PUB, "data", name))

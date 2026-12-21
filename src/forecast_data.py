@@ -302,6 +302,14 @@ def run(update=False):
     t_now = now.replace(second=0, microsecond=0)
     now_row = dict(market_rows(use, [t_now], hist, live_last=True)[0], t=t_now.isoformat(timespec="minutes"))
 
+    # Strike contracts that jumped in the last 24 hours (a signal for the strike-day detector)
+    try:
+        import escalation_detect
+        jumps = escalation_detect.market_jumps([m for m in use if m["token"] in set(fine)], hist, now)
+    except Exception as e:
+        print("market jumps unavailable:", e)
+        jumps = None
+
     nw = f_news.result()
     oil, oil_src = f_oil.result()
     side.shutdown()
@@ -327,6 +335,7 @@ def run(update=False):
         "days": keep + rows,
         "now": now_row,
         "markets": registry,
+        "jumps": jumps,
     }
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(data, separators=(",", ":")))

@@ -124,9 +124,10 @@ jobs:
         timeout-minutes: 4
         run: python src/flights.py ${{ inputs.mode != 'full' && '--carry' || '' }}
 
-      - name: Escalation forecast (Polymarket, GDELT, Brent; refitted weekly)
-        # Only the hourly mode=full run refreshes the inputs (one GDELT window, the open Polymarket contracts)
-        # and refits the model when it is more than 7 days old. Other runs publish the last forecast unchanged.
+      - name: Escalation forecast (Polymarket, GDELT, Brent; refitted weekly) and strike-day check
+        # Only the hourly mode=full run refreshes the inputs (one GDELT window, the open Polymarket contracts),
+        # runs the strike-day detector (data/events_auto.json) and refits the model when it is more than 7 days
+        # old. Other runs publish the last forecast unchanged.
         continue-on-error: true
         timeout-minutes: 4
         run: python src/forecast.py ${{ inputs.mode == 'full' && '--auto' || '--carry' }}
@@ -138,7 +139,7 @@ jobs:
         continue-on-error: true
         run: |
           mkdir -p .hist-cache
-          for f in report_history.json flight_history.json; do
+          for f in report_history.json flight_history.json events_auto.json; do
             if [ -s "data/$f" ]; then cp "data/$f" .hist-cache/; fi
           done
           ls -l .hist-cache

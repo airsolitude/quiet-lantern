@@ -38,11 +38,25 @@ Safety filter (`src/feed.py`): only the categories above are republished, and a 
 
 Schedule: dashboard refresh at minute 17 of every hour (`mode=full`, with the AI digest); it does not post. The Telegram map post runs once a day at 04:32 UTC, 08:02 Tehran (`mode=post`), right after the daily brief. The dashboard shows the age of its data and flags it as delayed after 2 hours.
 
-### Escalation forecast (`src/forecast.py`, `src/forecast_data.py`)
+### Escalation forecast (`src/forecast.py`, `src/forecast_data.py`, `src/escalation_detect.py`)
 
 The chance that a new round of strikes involving Iran starts within 24 hours, 7 days and 30 days, from market odds,
-news coverage volume and tone, and the oil price; refreshed by the hourly `mode=full` run and refitted weekly.
-Definition, inputs, model, walk-forward backtest and limits: [FORECAST.md](FORECAST.md).
+news coverage volume and tone, and the oil price. Definition, inputs, model, walk-forward backtest and limits:
+[FORECAST.md](FORECAST.md).
+
+- Hourly (`mode=full`, step "Escalation forecast"): `python src/forecast.py --auto` refreshes the last 21 days of
+  inputs, runs the strike-day check, refits when the model is more than 7 days old (about 7 s), and writes
+  `data/forecast.json`. Other modes run `--carry`: they copy the published `forecast.json`, `forecast_model.json`,
+  `forecast_features.json` and `events_auto.json` and publish them unchanged. The step is `continue-on-error` with a
+  4-minute limit; expected run time 30–70 s, most of it GDELT (given 50 s; the last reading is kept when it does
+  not answer).
+- Strike-day check (`src/escalation_detect.py`, `data/events_auto.json`): records a strike day only when at least
+  two independent signals agree (field reports on land in Iran, airspace notices, strike headlines from 2 or more
+  outlets in the news_brief feeds, a jump in a Polymarket strike contract), and otherwise moves `checked_through`
+  to yesterday, so the forecast's state never goes stale. The hand-kept `data/forecast_events.csv` stays the
+  verified layer and the only training labels. Stored: outlet names, counts and contract groups; no text or places.
+- Page: three numbers, one plain sentence and the main inputs in the status card; ranges and method behind
+  "Range and method"; the backtest under About ("How accurate is the escalation forecast?", `#accuracy`).
 
 ### Scheduler (`.github/workflows/scheduler.yml`, `src/scheduler.py`)
 
@@ -73,6 +87,12 @@ A rule-based, descriptive score. It is not a forecast.
 
 All inputs are published with every brief and in `data/brief.json`.
 
+History fallback (`.hist-cache/`): `data/report_history.json`, `data/flight_history.json` and `data/events_auto.json`
+continue from the copies published with the page. When the published copy cannot be fetched (3 tries), the copy the
+previous workflow run saved to the Actions cache is used instead: the workflow restores `.hist-cache/` (key
+`hist-<run_id>-<attempt>`, restore prefix `hist-`) before the brief step and saves it after the build, on every run
+that is not a dry run. Without either copy the report baseline starts again ("baseline still building" for 3 days).
+
 ### Flights over Iran (`src/flights.py`)
 - Source: [adsb.lol](https://www.adsb.lol/) API (`https://api.adsb.lol`), data under the Open Database License (ODbL 1.0), credited on the map and under About.
 - Only the hourly page run (`mode=full`) calls the API: 7 area queries (`/v2/point/{lat}/{lon}/250`) whose circles cover Iran, and the state-aircraft list (`/v2/mil`), 8 calls a run, about 200 a day against 500 a day per IP without a key. Other runs (`--carry`) publish the last data unchanged. Visitors' browsers never call adsb.lol.
@@ -89,13 +109,15 @@ All inputs are published with every brief and in `data/brief.json`.
 
 ## Dashboard
 - Single static page (`site/template.html`), data embedded at build time; no framework, no CDN, no third-party scripts. `build_site.py` strips comments and indentation from the inline CSS and JS.
-- Layout: a status card on top (activity level in plain words, what it means, the early-warning summary, evacuation and airspace notices, last update), then five sections as tabs: Overview, Map, Reports, News, About. On phones the tabs are a bottom bar; on wider screens they sit under the header. Tabs work with the keyboard (arrow keys follow the reading direction, Enter or Space opens), are deep-linkable (`#map`, `#reports`, `#news`, `#about`, and ids such as `#prepare` or `#privacy`) and the last one used is remembered in local storage.
+- Layout: a status card on top (activity level in plain words, what it means, the escalation forecast, evacuation and airspace notices, last update), then five sections as tabs: Overview, Map, Reports, News, About. On phones the tabs are a bottom bar; on wider screens they sit under the header. Tabs work with the keyboard (arrow keys follow the reading direction, Enter or Space opens), are deep-linkable (`#map`, `#reports`, `#news`, `#about`, and ids such as `#prepare` or `#privacy`) and the last one used is remembered in local storage.
 - Fast first paint: a small first-paint payload and script sit right after the status card, so the level, last update and latest reports render before the rest of the page arrives. Leaflet and map tiles load only when the Map tab is opened; uPlot and the odds history load only when the chart nears the screen. Inactive sections render in idle time.
 - English and Persian (RTL, Persian digits, Solar Hijri date); the date and clock follow the selected language. Layout uses logical CSS properties throughout.
+- Type scale (CSS variables): 13 px for timestamps and badges only, 14 px for labels and secondary lines, 16 px body (17 px from 900 px wide), 20 px headings (22 px wide), 32 px numbers (36 px wide; the level word is 8 px larger). Weights 400 and 600. Each card has one heading, its numbers and at most one supporting line; explanations of each card are under About → Methodology.
 - Light, dark and system themes, chosen before first paint. Declares `color-scheme` and `darkreader-lock`, so Dark Reader defers to the native dark theme. Solid surfaces and 1 px rules; no gradients or translucency.
 - Font: SF Pro and SF Arabic on Apple devices; elsewhere the system font for Latin text and self-hosted Vazirmatn (SIL OFL) for Persian, subset to Persian letters, digits and punctuation with weights 400 to 700 (`site/vendor/vazirmatn-fa.woff2`, about 30 KB), with `font-display: swap` so text never waits for it.
 - Accessibility: skip link, visible focus rings, targets of at least 44 px on touch screens, colour never the only cue (status words, underline on the selected tab), reduced-motion and forced-colours support, map region with a text summary that points to the Reports list.
 - Shipping reports (vessels, tankers, ports) are kept. If the feed has a shipping category, it is shown as "Ships"; otherwise these stay field reports.
+- Ship exclusion: a published report about a ship (from a "Ships" layer, or whose text names a vessel, tanker, freighter, cargo ship or IMO number; `feed.is_ship_report`) stays on the map and in the feed but is counted under `ship` in `data/report_history.json`, which is not a kinetic category. It never moves the ground activity level, the kinetic signal, the Telegram alerts or the strike-day check. The strike-day check also leaves out reports of explosions "from the direction of the sea" or offshore.
 - Interactive map: self-hosted Leaflet with a canvas renderer in its own tab, sized to the screen, with full-screen mode. Report filters apply to the map; "Map" on any report opens the Map tab and flies to it. The self-contained offline map remains available as a download.
 - Odds over time: daily market-implied chance of hostilities within 7 and 30 days for US–Iran and Israel–Iran since December 2025 (`src/odds_history.py`, self-hosted uPlot). Range buttons, drag to zoom, double-click to reset, touch readout on phones. Each day's value is interpolated between Polymarket contract deadlines (log survival) to exactly 7 or 30 days ahead; days with no comparable open contract are gaps.
 - Privacy, disclaimer and license sections under About. No cookies, analytics or tracking; language, theme and last-opened section are kept in local storage only.
