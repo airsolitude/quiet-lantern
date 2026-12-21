@@ -107,6 +107,13 @@ jobs:
         timeout-minutes: 5
         run: python src/odds_history.py --update
 
+      - name: Flights over Iran (adsb.lol, ODbL)
+        # Only the hourly mode=full run calls adsb.lol (8 calls; the API allows 500 a day without a key).
+        # Other runs publish the last fetched data unchanged. A failed or rate-limited fetch keeps the last data.
+        continue-on-error: true
+        timeout-minutes: 4
+        run: python src/flights.py ${{ inputs.mode != 'full' && '--carry' || '' }}
+
       - name: Build dashboard
         run: python src/build_site.py
 

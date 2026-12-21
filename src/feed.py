@@ -5,7 +5,8 @@ repository secrets, FEED_API (base URL of the API) and FEED_ORIGIN (site origin
 sent as Origin/Referer). Without them the run is marked as having no live data.
 
 Only civilian-safety categories are republished, and any report whose text
-goes beyond general civilian-safety information is dropped.
+goes beyond general civilian-safety information is dropped. Shipping reports
+(vessels, tankers, ports) are kept.
 """
 import os
 import re
@@ -48,8 +49,42 @@ def configured():
     return bool(API)
 
 
+# Shipping reports (vessels, tankers, ports) are kept. Their wording sometimes trips the filter on a
+# harmless phrase ("went off radar", "ship-tracking site"), so only in a text that is about shipping
+# are these exact phrases set aside before the check. Every other term above still applies to it.
+SHIP = re.compile(
+    r"\u06a9\u0634\u062a\u06cc|\u0646\u0641\u062a\u06a9\u0634|\u062a\u0627\u0646\u06a9\u0631|\u0634\u0646\u0627\u0648\u0631|\u0628\u0627\u0631\u0628\u0631\u06cc|\u0644\u0646\u06af\u0631|\u0627\u0633\u06a9\u0644\u0647|\u0628\u0646\u062f\u0631|"
+    r"\b(vessels?|ships?|shipping|tankers?|cargo|freighters?|container ship|bulk carrier|lng carrier|anchor(ed|age)?|moored|docked|berth(ed)?|ports?|harbou?r|imo)\b",
+    re.I,
+)
+SHIP_BENIGN = re.compile(
+    r"(\u0648\u0628[\s\u200c]*)?\u0633\u0627\u06cc\u062a(\s*|\u200c)(\u0647\u0627\u06cc)?\s*(\u0631\u062f\u06cc\u0627\u0628\u06cc|\u0631\u0635\u062f)|"
+    r"\u0627\u0632\s+(\u0635\u0641\u062d\u0647\s+)?\u0631\u0627\u062f\u0627\u0631\s+(\u062e\u0627\u0631\u062c|\u0645\u062d\u0648|\u0646\u0627\u067e\u062f\u06cc\u062f)|"
+    r"\b((went|goes|go|going|gone|dropped|disappeared|vanished)\s+(off|from)\s+(the\s+)?radars?|off[- ]radar|"
+    r"(vessel|ship|marine)[- ]tracking\s+(web)?sites?)\b",
+    re.I,
+)
+# Feed layers about shipping, when the feed has one, are shown as "Ships"
+SHIP_LAYER = re.compile(r"ship|vessel|tanker|maritime|marine", re.I)
+SHIP_LAYER_SKIP = re.compile(r"nav(y|al)|war", re.I)
+SHIP_COLOR = "#00838f"
+
+
+def is_ship_layer(layer):
+    name = " ".join(str(layer.get(k) or "") for k in ("key", "nameEn"))
+    return bool(SHIP_LAYER.search(name)) and not SHIP_LAYER_SKIP.search(name)
+
+
 def is_sensitive(*texts):
-    return any(t and SENSITIVE.search(str(t)) for t in texts)
+    for t in texts:
+        if not t:
+            continue
+        t = str(t)
+        if SHIP.search(t):
+            t = SHIP_BENIGN.sub(" ", t)
+        if SENSITIVE.search(t):
+            return True
+    return False
 
 # Headlines and statements touching these subjects are not republished either.
 FORCES = re.compile(

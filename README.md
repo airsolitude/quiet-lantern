@@ -22,6 +22,7 @@ The name comes from a lantern you keep low in the dark: enough light to see the 
 | **Live map** | Reports from the last 24 hours, such as strikes, explosions, evacuation notices and airspace warnings, placed on a map of Iran. Updated every hour. |
 | **Risk level** | One word that sums up ground activity today: Low, Elevated, High or Severe. |
 | **Chance of renewed fighting** | What betting markets currently estimate for the next 7 and 30 days. This is the market's guess, not ours. |
+| **Flights** | How many civilian flights are seen over Iran each hour, and unusual flights nearby (emergency codes, state aircraft) on the map. From adsb.lol; coverage over Iran is partial. |
 | **Morning brief** | One short summary on Telegram every day at 08:00 Tehran time, in Persian and English. |
 | **Urgent alerts** | Sent only when something changes sharply, for example a new evacuation notice or a sudden rise in attacks. |
 | **Offline map** | Every Telegram post includes a map file that opens without internet, even inside Telegram. |
@@ -77,6 +78,7 @@ No. Always follow instructions from local emergency services first.
 | **نقشه زنده** | گزارش‌های ۲۴ ساعت گذشته، مثل حمله، صدای انفجار، هشدار تخلیه و هشدار حریم هوایی، روی نقشه ایران. هر ساعت به‌روز می‌شود. |
 | **سطح خطر** | یک کلمه که وضعیت امروز را خلاصه می‌کند: کم، افزایش‌یافته، زیاد یا شدید. |
 | **احتمال از سرگیری درگیری** | برآورد بازارهای پیش‌بینی برای ۷ و ۳۰ روز آینده. این حدس بازار است، نه نظر ما. |
+| **پروازها** | تعداد پروازهای مدنی دیده‌شده بر فراز ایران در هر ساعت، و پروازهای غیرعادی نزدیک ایران (کد اضطراری، هواپیمای دولتی) روی نقشه. از adsb.lol؛ پوشش بر فراز ایران ناقص است. |
 | **خلاصه صبحگاهی** | هر روز ساعت ۸ صبح به وقت تهران، یک خلاصه کوتاه به فارسی و انگلیسی در تلگرام. |
 | **هشدار فوری** | فقط وقتی چیزی ناگهان تغییر کند، مثلاً هشدار تخلیه جدید یا افزایش ناگهانی حملات. |
 | **نقشه آفلاین** | هر پست تلگرام یک فایل نقشه دارد که بدون اینترنت، حتی داخل تلگرام، باز می‌شود. |
@@ -134,4 +136,4 @@ Contributions are welcome, especially new reliable sources, translation fixes an
 
 ## License
 
-Code: [MIT](LICENSE). Reports, text and map data belong to their original sources and follow their terms. Map data © OpenStreetMap contributors (ODbL).
+Code: [MIT](LICENSE). Reports, text and map data belong to their original sources and follow their terms. Map data © OpenStreetMap contributors (ODbL). Flight data: [adsb.lol](https://www.adsb.lol/) (ODbL).

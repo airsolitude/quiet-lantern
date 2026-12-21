@@ -3,7 +3,7 @@
 public/index.html  - dashboard (English / Persian, light / dark), rendered client-side from site/template.html
 public/vendor/     - self-hosted Leaflet (map), uPlot (chart) and the Persian font, all loaded on demand
 public/map.html    - the self-contained offline map (mesh_map_offline.html), download only
-public/data/*.json - the raw data behind the page
+public/data/*.json - the raw data behind the page (flights.json loads with the Map tab only)
 """
 import json
 import os
@@ -11,6 +11,7 @@ import re
 import shutil
 from datetime import datetime, timezone
 
+import flights
 from fmt import CHANNEL, parse_ts
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -85,7 +86,7 @@ def _pt(series, i):
         return None
 
 
-def make_signals(brief, hist):
+def make_signals(brief, hist, fl=None):
     """Early-warning signals: each source compared with its own recent normal, with fixed, published thresholds.
     States: ok, watch, alert. Trend: up, flat, down. No combined probability is produced."""
     out = []
@@ -114,13 +115,24 @@ def make_signals(brief, hist):
         ev = ind.get("evac24", 0)
         out.append({"id": "evac", "value": ev, "state": "alert" if ev else "ok", "trend": "up" if ev else "flat"})
         nt = ind.get("notam24", 0)
-        out.append({"id": "airspace", "value": nt, "state": "alert" if nt >= 3 else "watch" if nt else "ok",
-                    "trend": "up" if nt else "flat"})
+        air = {"id": "airspace", "value": nt, "state": "alert" if nt >= 3 else "watch" if nt else "ok",
+               "trend": "up" if nt else "flat"}
+        # Supporting information only: a big drop in civilian flights over Iran lifts airspace to Elevated
+        if fl and fl.get("drop") and not fl.get("delayed") and air["state"] == "ok":
+            air.update(state="watch", flights_drop=True)
+        out.append(air)
         esc, de = ind.get("esc", 0), ind.get("deesc", 0)
         calm = de >= 5 and de > esc / 2
         out.append({"id": "tone", "value": esc, "deesc": de, "of": ind.get("headlines", 0),
                     "state": "alert" if esc >= 15 and not calm else "watch" if esc >= 5 and not calm else "ok",
                     "trend": "up" if esc > de else "down" if de > esc else "flat"})
+    if fl:
+        # Shown as a row, not counted as a signal of its own (it feeds the airspace signal)
+        r = fl.get("ratio")
+        out.append({"id": "flights", "info": True, "value": fl["value"], "base": fl.get("base"), "ratio": r,
+                    "building": not fl.get("ready"), "base_days": fl.get("base_days"), "t": fl.get("t"),
+                    "delayed": fl.get("delayed"), "state": "watch" if fl.get("drop") and not fl.get("delayed") else "ok",
+                    "trend": "flat" if not r else "down" if r <= 0.67 else "up" if r >= 1.5 else "flat"})
     return out
 
 
@@ -155,7 +167,8 @@ def main():
     meta = load("scrape_meta.json", {})
     brief = load("brief.json", {})
 
-    for name in ("active_zones.json", "scrape_meta.json", "brief.json", "odds_history.json", "report_history.json"):
+    for name in ("active_zones.json", "scrape_meta.json", "brief.json", "odds_history.json", "report_history.json",
+                 "flights.json", "flight_history.json"):
         src = os.path.join(DATA, name)
         if os.path.exists(src):
             shutil.copy(src, os.path.join(PUB, "data", name))
@@ -174,7 +187,8 @@ def main():
             return None
 
     alerts = make_alerts(zones)
-    signals = make_signals(brief, load("odds_history.json", {}))
+    fl_now = load("flights.json", None)
+    signals = make_signals(brief, load("odds_history.json", {}), flights.summary(load("flight_history.json", None), fl_now))
 
     news = brief.get("news", [])
     picks = [n for n in news if n.get("escalation")][:8] + [n for n in news if not n.get("escalation")][:6]
@@ -204,6 +218,7 @@ def main():
         "ai": (brief.get("ai") or {}).get("points") or [],
         "ai_model": (brief.get("ai") or {}).get("model"),
         "has_map": has_map,
+        "has_flights": bool(fl_now and fl_now.get("fetched_utc")),
         "telegram": TELEGRAM,
         "channel": CHANNEL,
     }

@@ -65,6 +65,14 @@ A rule-based, descriptive score. It is not a forecast.
 
 All inputs are published with every brief and in `data/brief.json`.
 
+### Flights over Iran (`src/flights.py`)
+- Source: [adsb.lol](https://www.adsb.lol/) API (`https://api.adsb.lol`), data under the Open Database License (ODbL 1.0), credited on the map and under About.
+- Only the hourly page run (`mode=full`) calls the API: 7 area queries (`/v2/point/{lat}/{lon}/250`) whose circles cover Iran, and the state-aircraft list (`/v2/mil`), 8 calls a run, about 200 a day against 500 a day per IP without a key. Other runs (`--carry`) publish the last data unchanged. Visitors' browsers never call adsb.lol.
+- Civilian flights over Iran: aircraft in the air (not on the ground, position under 2 minutes old) inside a simplified outline of Iran (Natural Earth 1:50m), counted once per aircraft. One count per UTC hour is kept for 8 days in `data/flight_history.json` (counts only). Once 3 days exist, the count is compared with the mean at the same hour on up to 7 previous days. A fall to half or less, from a mean of 5 or more, lifts the airspace signal to Elevated; the row itself is supporting information and is not counted as a signal.
+- Unusual flights (`data/flights.json`, loaded with the Map tab): aircraft in the air within Iran's bounding box plus about 150 km that squawk 7500, 7600 or 7700 or report an emergency status ("Emergency code"), or that are on the adsb.lol state-aircraft list ("State aircraft"). Callsign, type, altitude, position and last-seen time as reported.
+- Coverage: positions come from volunteer receivers, and coverage over Iran is partial, so counts are a lower bound.
+- Fail soft: if adsb.lol errors or rate-limits, the last data is kept with its own time and marked delayed; the page shows "flight data delayed".
+
 ### Probability of renewed hostilities (`src/war_odds.py`)
 - Probability = 1 - price of Yes on the ceasefire contract whose resolution date is closest to 7 and 30 days ahead.
 - Window: within 4 days for the 7-day horizon and 18 days for the 30-day horizon. Contracts resolving on or after the horizon are preferred.
@@ -79,6 +87,7 @@ All inputs are published with every brief and in `data/brief.json`.
 - Light, dark and system themes, chosen before first paint. Declares `color-scheme` and `darkreader-lock`, so Dark Reader defers to the native dark theme. Solid surfaces and 1 px rules; no gradients or translucency.
 - Font: SF Pro and SF Arabic on Apple devices; elsewhere the system font for Latin text and self-hosted Vazirmatn (SIL OFL) for Persian, subset to Persian letters, digits and punctuation with weights 400 to 700 (`site/vendor/vazirmatn-fa.woff2`, about 30 KB), with `font-display: swap` so text never waits for it.
 - Accessibility: skip link, visible focus rings, targets of at least 44 px on touch screens, colour never the only cue (status words, underline on the selected tab), reduced-motion and forced-colours support, map region with a text summary that points to the Reports list.
+- Shipping reports (vessels, tankers, ports) are kept. If the feed has a shipping category, it is shown as "Ships"; otherwise these stay field reports.
 - Interactive map: self-hosted Leaflet with a canvas renderer in its own tab, sized to the screen, with full-screen mode. Report filters apply to the map; "Map" on any report opens the Map tab and flies to it. The self-contained offline map remains available as a download.
 - Odds over time: daily market-implied chance of hostilities within 7 and 30 days for US–Iran and Israel–Iran since December 2025 (`src/odds_history.py`, self-hosted uPlot). Range buttons, drag to zoom, double-click to reset, touch readout on phones. Each day's value is interpolated between Polymarket contract deadlines (log survival) to exactly 7 or 30 days ahead; days with no comparable open contract are gaps.
 - Privacy, disclaimer and license sections under About. No cookies, analytics or tracking; language, theme and last-opened section are kept in local storage only.
@@ -96,6 +105,7 @@ Actions > Hourly Map Update > Run workflow:
 
 ## Limitations
 - Report locations and content come from the source and are largely unverified.
+- Flight positions come from volunteer ADS-B receivers; coverage over Iran is partial and many aircraft are not seen.
 - The offline map's built-in base map is simplified (borders, provinces, major cities). Street detail needs a connection.
 - The odds history stitches many short contracts; contract wording changed over the year (strike, ceasefire continues, ceasefire broken), so the series is comparable in kind, not identical in definition.
 - Map marker sizes are drawn in screen pixels; danger radii, where the source gives one, are drawn in metres.

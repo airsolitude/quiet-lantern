@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 
 import requests
 
-from feed import API, HEADERS, LAYERS, configured, is_sensitive
+from feed import API, HEADERS, LAYERS, SHIP_COLOR, configured, is_sensitive, is_ship_layer
 
 LOOKBACK_HOURS = int(os.getenv("MESH_LOOKBACK_HOURS", "24"))
 MAX_ITEMS = int(os.getenv("MESH_MAX_ITEMS", "400"))
@@ -65,6 +65,8 @@ def load_layers():
     for layer in _get("/layers").get("data", []):
         if layer.get("key") in ALERT_LAYERS:
             layers[layer["id"]] = layer
+        elif is_ship_layer(layer):  # shipping reports, shown as "Ships"
+            layers[layer["id"]] = dict(layer, nameEn="Ships", title="\u06a9\u0634\u062a\u06cc\u200c\u0647\u0627", ship=True)
     return layers
 
 
@@ -133,7 +135,7 @@ def to_zone(detail, layer):
         "danger_radius_m": danger_m,
         "created_at": detail.get("createdAt"),
         "expires_at": detail.get("expirationDate"),
-        "color": ALERT_LAYERS.get(layer.get("key"), "red"),
+        "color": SHIP_COLOR if layer.get("ship") else ALERT_LAYERS.get(layer.get("key"), "red"),
         "radius_km": round(danger_m / 1000, 2) if danger_m else 5,
         "severity_index": 5 if detail.get("isDanger") else 3,
     }
