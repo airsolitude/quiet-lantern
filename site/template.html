@@ -400,8 +400,9 @@ footer a{color:var(--label-2)}
   .hscroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding:4px 16px}.hscroll::-webkit-scrollbar{display:none}.hscroll .chip{flex:none}
 }
 @media (max-width:440px){.clock [data-i=irst]{display:none}}
-/* Larger text on a narrow screen: the three-column figures stack, one row each, so nothing is cut */
-@media (max-width:26em){
+/* Larger text on a narrow screen (em media queries follow the reader's text size, so a 390 px phone
+   reaches this from about 125 % text): the three-column figures stack, one row each, so nothing is cut */
+@media (max-width:21em){
   .fcn,.facts{grid-template-columns:minmax(0,1fr)}
   .fcn>div,.fact{display:flex;flex-direction:row;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0}
   .fcn>div+div,.fact+.fact{padding-inline-start:0;border-inline-start:0;border-top:1px solid var(--separator)}
