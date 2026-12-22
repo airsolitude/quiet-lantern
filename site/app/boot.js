@@ -4,7 +4,8 @@ const T={
  en:{brand:"Quiet Lantern",tagline:"Iran situational awareness",irst:"Tehran",skip:"Skip to content",
   tab_overview:"Overview",tab_map:"Map",tab_reports:"Reports",tab_news:"News",tab_about:"About",tabs_aria:"Sections",lang_aria:"Language",
   live:"Live",stale:"Delayed",off:"No live feed",updated:"Data compiled",ago:"ago",min:"min",h:"h",d:"d",now:"just now",
-  lvl_k:"Ground activity level",prep_h:"Preparedness steps",newdata:"New data · Refresh",
+  lvl_k:"Ground activity level",prep_h:"Preparedness steps",newdata:"New data · Refresh",offline:"Offline (saved data)",
+  share:"Share link",copied:"Link copied",find_place:"Search reports by city or area",side_hide:"Hide sidebar",side_show:"Show sidebar",
   th_aria:"Appearance",th_auto:"Auto",th_light:"Light",th_dark:"Dark",info_l:"Details: {h}",close:"Close",data_h:"About this data",
   live_d:"The data was compiled in the last two hours.",stale_d:"The latest data is more than two hours old.",off_d:"The live sources did not answer in the last run; this is the last saved data.",
   lv:{Low:"Low",Elevated:"Elevated",High:"High",Severe:"Severe"},
@@ -30,7 +31,8 @@ const T={
  fa:{brand:"سوسو",tagline:"پایش وضعیت ایران",irst:"تهران",skip:"رفتن به محتوا",
   tab_overview:"نمای کلی",tab_map:"نقشه",tab_reports:"گزارش‌ها",tab_news:"اخبار",tab_about:"درباره",tabs_aria:"بخش‌ها",lang_aria:"زبان",
   live:"زنده",stale:"با تأخیر",off:"بدون داده زنده",updated:"به‌روزرسانی داده",ago:"پیش",min:"دقیقه",h:"ساعت",d:"روز",now:"لحظاتی پیش",
-  lvl_k:"سطح فعالیت میدانی",prep_h:"گام‌های آمادگی",newdata:"بارگذاری داده تازه",
+  lvl_k:"سطح فعالیت میدانی",prep_h:"گام‌های آمادگی",newdata:"بارگذاری داده تازه",offline:"آفلاین (داده ذخیره‌شده)",
+  share:"اشتراک‌گذاری پیوند",copied:"پیوند کپی شد",find_place:"جستجوی گزارش‌ها بر اساس شهر یا منطقه",side_hide:"پنهان کردن نوار کناری",side_show:"نمایش نوار کناری",
   th_aria:"ظاهر",th_auto:"خودکار",th_light:"روشن",th_dark:"تیره",info_l:"جزئیات: {h}",close:"بستن",data_h:"درباره این داده‌ها",
   live_d:"داده‌ها در دو ساعت گذشته گردآوری شده‌اند.",stale_d:"تازه‌ترین داده بیش از دو ساعت پیش گردآوری شده است.",off_d:"منابع زنده در آخرین اجرا پاسخ ندادند؛ این آخرین داده ذخیره‌شده است.",
   lv:{Low:"پایین",Elevated:"افزایش‌یافته",High:"بالا",Severe:"بحرانی"},
@@ -97,9 +99,11 @@ const dateNow=n=>LANG==="fa"
     ?dtf("fa-IR-u-ca-persian",{timeZone:"Asia/Tehran",weekday:"long",day:"numeric",month:"long"}).format(n).replace(/,/g,"،")
     :dtf("en-GB",{timeZone:"Asia/Tehran",weekday:"short",day:"numeric",month:"short"}).format(n);
 function clocks(){$("ct").textContent=clockAt("Asia/Tehran",new Date());}
+/* The pill says how fresh the data is at a glance: Live, Delayed or No live feed, and how long ago it was compiled.
+   Without a connection the page (from the saved copy) says so */
 function status(){
-  const mins=(Date.now()-new Date(S.generated))/60000,st=!S.live?"off":mins>120?"stale":"live";
-  $("pill").className="pill "+st;$("pillt").textContent=t(st);S.st=st;
+  const mins=(Date.now()-new Date(S.generated))/60000,st=!S.live?"off":mins>120?"stale":"live",net=navigator.onLine===false;
+  $("pill").className="pill "+(net&&st==="live"?"stale":st);$("pillt").textContent=(net?t("offline"):t(st))+SEP()+ago(S.generated);S.st=st;
 }
 function renderStatus(){
   const lv=S.level;$("status").style.setProperty("--lv",LVC[lv]||"var(--label-3)");
@@ -143,6 +147,6 @@ function item(a){const p=LANG==="fa"&&a.fa?a.fa:a.en,ty=typeName(a),pl=placeName
 function renderLatest(){const top=S.top||[];
   $("latest").innerHTML=top.length?top.map(item).join(""):`<li class="empty">${t("feed_none")}</li>`;
   $("allrep").textContent=t("all_rep",{n:num(S.count_alerts)});}
-function tabsSel(){const cur=root.dataset.tab;$("tabs").setAttribute("aria-orientation",matchMedia("(min-width:1000px)").matches?"vertical":"horizontal");document.querySelectorAll("[role=tab]").forEach(a=>{const on=a.dataset.tab===cur;a.setAttribute("aria-selected",on);a.tabIndex=on?0:-1;});}
+function tabsSel(){const cur=root.dataset.tab;$("tabs").setAttribute("aria-orientation",matchMedia("(min-width:1000px)").matches&&root.dataset.side!=="off"?"vertical":"horizontal");document.querySelectorAll("[role=tab]").forEach(a=>{const on=a.dataset.tab===cur;a.setAttribute("aria-selected",on);a.tabIndex=on?0:-1;});}
 function boot(){texts();$("tabs").setAttribute("aria-label",t("tabs_aria"));tabsSel();clocks();renderStatus();renderLatest();}
 boot();

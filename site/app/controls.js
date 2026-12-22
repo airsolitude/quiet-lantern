@@ -15,6 +15,20 @@ $("mapfull").onclick=()=>{const f=!$("mapc").classList.contains("full");
 addEventListener("popstate",()=>{if($("mapc").classList.contains("full"))setFull(false);});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&$("mapc").classList.contains("full"))$("mapfull").click();});
 
+/* Sidebar (wide screens): shown or hidden, kept in this browser; hidden, the sections sit in the header as a tab bar */
+function syncSide(){const off=root.dataset.side==="off",b=$("sbt"),l=t(off?"side_show":"side_hide");
+  b.setAttribute("aria-expanded",!off);b.setAttribute("aria-label",l);b.title=l;tabsSel();}
+$("sbt").onclick=()=>{if(root.dataset.side==="off"){delete root.dataset.side;localStorage.removeItem("utm_side");}
+  else{root.dataset.side="off";localStorage.setItem("utm_side","off");}syncSide();fitMap();};
+
+/* Share: the system share sheet where there is one, else copy the link; if that is not allowed, a sheet with the link */
+const shareURL=()=>location.origin+location.pathname+(root.dataset.tab==="overview"?"":"#"+root.dataset.tab);
+$("share").onclick=async()=>{const b=$("share"),url=shareURL();
+  if(navigator.share){try{await navigator.share({title:document.title,url});}catch(e){}return;}
+  try{await navigator.clipboard.writeText(url);b.textContent=t("copied");setTimeout(()=>b.textContent=t("share"),2500);}catch(e){openSheet("share");}};
+/* "Find reports near you" opens Reports with the search field ready */
+$("findplace").addEventListener("click",()=>requestAnimationFrame(()=>$("q").focus()));
+
 /* Appearance: Auto follows the system; Light or Dark is the reader's choice, kept in this browser.
    The script in the head applies it before the first paint */
 const THM=["auto","light","dark"],THC={light:"#ecebe7",dark:"#1c1d20"};
@@ -40,6 +54,7 @@ const INFO={
   sig:()=>({h:t("sig_h"),b:`<ul>${(D.signals||[]).map(g=>`<li><b>${t("s_"+g.id)}</b>: ${sv(g)}${SEP()}${stl(g)}<br><span class="dim">${esc(sb(g))}</span></li>`).join("")}</ul>`+P(t("sig_note"))+`<p class="dim">${t("sig_src")}</p>`}),
   odds:()=>({h:t("odds_h"),b:`<ul>${D.odds.map(r=>`<li><a href="${esc(r.url)}" target="_blank" rel="noopener">${pairName(r.pair)}, ${t(r.horizon==="week"?"d7":"d30")}: ${pct(r.pct)}</a><br><span class="dim">${t("by")} ${r.deadline_iso?fmtTime(r.deadline_iso,{day:"numeric",month:"short",year:"numeric"}):esc(r.deadline)}</span></li>`).join("")}</ul>`+P(t("odds_note"))+`<p class="dim">${t("odds_src")}</p>`}),
   hist:()=>({h:t("hist_h"),b:P(t("hist_note"))}),
+  share:()=>({h:t("share_h"),b:P(t("share_note"))+`<p><input class="search" readonly dir="ltr" value="${esc(shareURL())}" aria-label="${esc(t("share_h"))}" onfocus="this.select()"></p>`}),
   map:()=>({h:t("map_h"),b:P(esc($("mapalt").textContent))+(D.has_map?`<p><a href="map.html" download="quiet_lantern_map.html">${t("map_dl")}</a></p>`:"")}),
   fl:()=>({h:t("fl_h"),b:(FL.data&&FL.data.fetched_utc?P(t("fl_upd",{t:fmtTime(FL.data.fetched_utc,HM)+" "+t("irst")})):"")+P(t("fl_note"))+P(t("fl_credit")+".")}),
   ai:()=>({h:t("ai_h"),b:P(esc(t("ai_note",{m:D.ai_model||""})))+`<p class="dim">${t("ai_src")}</p>`}),

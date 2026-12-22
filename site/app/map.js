@@ -12,8 +12,12 @@ function initMap(){
   const m=L_.map(el,{preferCanvas:true,renderer:ren,zoomSnap:1,zoomDelta:1,attributionControl:true,fadeAnimation:false,markerZoomAnimation:false})
     .setView([32.4,53.7],5);
   m.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+  /* On a slow or filtered connection the street tiles may not arrive: after a few failures say so, and point to the offline map */
+  let terr=0;
   L_.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,minZoom:3,keepBuffer:2,updateWhenZooming:false,updateWhenIdle:true,detectRetina:false,
-    attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(m);
+    attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(m)
+    .on("tileerror",()=>{if(++terr!==4)return;const n=document.createElement("p");n.className="maperr lg float";n.setAttribute("role","status");
+      n.innerHTML=esc(t("map_tiles"))+(D.has_map?` <a href="map.html" download="quiet_lantern_map.html">${t("map_dl")}</a>`:"");el.appendChild(n);baseMap(m);});
   const layer=L_.layerGroup().addTo(m),byK={};
   const pop=a=>`<div class="pop" dir="${LANG==="fa"?"rtl":"ltr"}"><b>${esc(typeName(a))}</b>${esc(placeName(a.place,a.place_fa))}<div>${esc(LANG==="fa"&&a.fa?a.fa:a.en)}</div><div class="m">${fmtTime(a.t,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hour12:false})} ${t("irst")}${a.verified?SEP()+t("verified"):""}</div></div>`;
   D.alerts.forEach(a=>{if(a.lat==null)return;
@@ -33,6 +37,13 @@ function initMap(){
   if(PENDING!=null){const k=PENDING;PENDING=null;MAP.show(k);}
 }
 let PENDING=null;
+/* Without street tiles: the self-hosted outline map (countries, Iran's provinces, lakes; the offline map's base layer),
+   drawn under the report points so they still have a place */
+function baseMap(m){fetch("vendor/basemap.json").then(r=>r.ok?r.json():null).catch(()=>null).then(b=>{if(!b)return;const L_=window.L,
+    line=cssv("--separator-2"),land=cssv("--bg-cell"),water=cssv("--bg-2"),pane=m.createPane("base");pane.style.zIndex=250;
+  const g=(fs,st)=>L_.geoJSON({type:"FeatureCollection",features:fs},{pane:"base",interactive:false,style:st}).addTo(m);
+  g(b.countries,f=>({color:line,weight:1,fillColor:f.properties.iso==="IRN"?land:water,fillOpacity:1}));
+  g(b.provinces,()=>({color:line,weight:.8,fill:false,dashArray:"3 3"}));g(b.lakes,()=>({stroke:false,fillColor:water,fillOpacity:1}));});}
 /* Unusual flights: data/flights.json, published by the hourly job (the browser never calls adsb.lol), loaded with the Map tab */
 const FL={data:null,on:true,loading:false,failed:false,group:null,byI:[]};
 const flTime=iso=>fmtTime(iso,{hour:"2-digit",minute:"2-digit",hour12:false})+" "+t("irst")+SEP()+dtf(LANG==="fa"?"fa-IR":"en-GB",{timeZone:"UTC",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(iso))+" UTC";
@@ -65,7 +76,7 @@ function flList(){const d=FL.data,box=$("flp");if(!D.has_flights){box.hidden=tru
 $("fll").addEventListener("click",e=>{const b=e.target.closest("[data-fi]");if(b)flShow(+b.dataset.fi);});
 /* The map takes the rest of the screen under the header, status line and filters */
 function fitMap(){const el=$("mapc");if(root.dataset.tab!=="map"||el.classList.contains("full"))return;
-  const top=el.getBoundingClientRect().top+scrollY,tr=$("tabs").closest(".tabrow"),below=getComputedStyle(tr).position==="fixed"?tr.offsetHeight:0;
+  const top=el.getBoundingClientRect().top+scrollY,tr=$("tabrow"),tb=tr.getBoundingClientRect(),below=getComputedStyle(tr).position==="fixed"&&tb.top>innerHeight/2?innerHeight-tb.top:0;
   el.style.height=Math.max(320,Math.min(1000,innerHeight-top-below-44))+"px";if(MAP)MAP.m.invalidateSize();}
 addEventListener("resize",()=>fitMap());
 function showOnMap(k){selectTab("map",{top:true});if(MAP)MAP.show(k);else PENDING=k;}

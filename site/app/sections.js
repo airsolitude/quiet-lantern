@@ -3,6 +3,8 @@ const DONE=new Set();
 const pct=p=>LANG==="fa"?num(p)+"٪":p+"%";
 const pcol=p=>p>=50?"var(--red)":p>=25?"var(--amber)":"var(--label)";
 const rtl=s=>/[\u0600-\u06FF]/.test(s||"");
+/* A theme token's current value (the chart and the outline map draw on canvas with the theme's colours) */
+const cssv=n=>getComputedStyle(root).getPropertyValue(n).trim();
 
 /* Light and dark follow the system; the chart redraws with the new colors */
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{if(HC.u)drawHist();});
@@ -18,7 +20,7 @@ function chrome(){
   $("langg").setAttribute("aria-label",t("lang_aria"));
   $("mapfull").setAttribute("aria-label",t("full"));
   $("q").placeholder=t("search");
-  syncTheme();if(SHEET)fillSheet();
+  syncTheme();syncSide();if(SHEET)fillSheet();
   document.title=LANG==="fa"?"سوسو | پایش وضعیت ایران":"Quiet Lantern | Iran situational awareness";
 }
 
@@ -78,9 +80,9 @@ function news(){
     kinds.map(k=>`<button class="chip" data-f="${k}" aria-pressed="${SFILTER===k}">${T[LANG].kind[k]} ${num(SS.filter(x=>x.kind===k).length)}</button>`).join(""):"";
   const sall=SS.filter(x=>!SFILTER||x.kind===SFILTER),srows=sall.slice(0,STN);
   $("stmore").hidden=sall.length<=STN;$("stmore").textContent=t("more",{n:num(sall.length-STN)});
-  $("st").innerHTML=srows.length?srows.map(n=>`<li><span class="tm">${(Date.now()-new Date(n.t))>864e5?fmtTime(n.t,{day:"numeric",month:"short"})+" ":""}${fmtTime(n.t,{hour:"2-digit",minute:"2-digit",hour12:false})}</span><div><span class="kd ${esc(n.kind)}">${T[LANG].kind[n.kind]||esc(n.kind)}</span><a class="pt" href="${esc(n.link)}" target="_blank" rel="noopener" dir="${rtl(n.point)?"rtl":"ltr"}">${esc(n.point)}</a><div class="src">${esc(n.source)}${SEP()}${esc(n.affil)}${(n.topics||[]).length?SEP()+n.topics.map(x=>T[LANG].topic[x]||x).join(LANG==="fa"?"، ":", "):""}${SEP()}${ago(n.t)}</div></div></li>`).join("")
+  $("st").innerHTML=srows.length?srows.map(n=>`<li><span class="tm">${(Date.now()-new Date(n.t))>864e5?fmtTime(n.t,{day:"numeric",month:"short"})+" ":""}${fmtTime(n.t,{hour:"2-digit",minute:"2-digit",hour12:false})}</span><div dir="${rtl(n.point)?"rtl":"ltr"}"><span class="kd ${esc(n.kind)}">${T[LANG].kind[n.kind]||esc(n.kind)}</span><a class="pt" href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.point)}</a><div class="src">${esc(n.source)}${SEP()}${esc(n.affil)}${(n.topics||[]).length?SEP()+n.topics.map(x=>T[LANG].topic[x]||x).join(LANG==="fa"?"، ":", "):""}${SEP()}${ago(n.t)}</div></div></li>`).join("")
     :`<li class="empty">${t("st_none")}</li>`;
-  $("hl").innerHTML=D.news.length?D.news.map(n=>`<li><span class="tm">${fmtTime(n.t,{hour:"2-digit",minute:"2-digit",hour12:false})}</span><div><a href="${esc(n.link)}" target="_blank" rel="noopener" dir="${rtl(n.title)?"rtl":"ltr"}">${esc(n.title)}</a><div class="src">${esc(n.source)}${n.esc?`<span class="tag">${t("esc")}</span>`:""}</div></div></li>`).join("")
+  $("hl").innerHTML=D.news.length?D.news.map(n=>`<li><span class="tm">${fmtTime(n.t,{hour:"2-digit",minute:"2-digit",hour12:false})}</span><div dir="${rtl(n.title)?"rtl":"ltr"}"><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a><div class="src">${esc(n.source)}${n.esc?`<span class="tag">${t("esc")}</span>`:""}</div></div></li>`).join("")
     :`<li class="empty">${t("news_none")}</li>`;
 }
 /* How accurate is this: the walk-forward backtest of the escalation forecast */

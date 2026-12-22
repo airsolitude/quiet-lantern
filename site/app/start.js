@@ -2,6 +2,9 @@
 chrome();
 route(location.hash,false);
 setInterval(clocks,30000);setInterval(status,60000);
+addEventListener("online",status);addEventListener("offline",status);
+/* Offline copy (sw.js): the page and its latest data stay in this browser, so it opens without internet */
+if("serviceWorker" in navigator&&window.isSecureContext)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 /* Render the other sections in idle time, so switching is instant and find-in-page reaches them */
 (window.requestIdleCallback||(f=>setTimeout(f,300)))(()=>["overview","reports","news","about"].forEach(ensure));
 /* New data: check every 5 min and when the tab becomes visible. Reload by itself only when the reader is idle

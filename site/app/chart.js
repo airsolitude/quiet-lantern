@@ -1,6 +1,9 @@
 /* Odds history chart: uPlot (self-hosted), data from data/odds_history.json, loaded when the chart nears the screen */
 const HC={data:null,h:localStorage.getItem("utm_hz")||"week",range:0,off:{},u:null,io:null,loaded:false};
+/* Data Saver: the chart (uPlot and its history, about 60 KB) waits for a tap */
 function watchHist(){if(HC.loaded||HC.io)return;
+  if(navigator.connection&&navigator.connection.saveData){const el=$("hchart");if(!el.querySelector("[data-chart]"))el.innerHTML=`<div class="msg"><button class="more" data-chart>${t("chart_show")}</button></div>`;
+    el.querySelector("[data-chart]").onclick=()=>{el.innerHTML=`<div class="msg">${t("loading")}</div>`;loadHist();};HC.io=1;return;}
   if(!("IntersectionObserver" in window))return loadHist();
   HC.io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){HC.io.disconnect();loadHist();}},{rootMargin:"200px"});HC.io.observe($("histp"));}
 function loadHist(){
@@ -13,8 +16,8 @@ function loadHist(){
   document.head.appendChild(s);
 }
 const hx=d=>Date.parse(d.length===10?d+"T12:00:00Z":d)/1000;
-const cssv=n=>getComputedStyle(root).getPropertyValue(n).trim();
-const HPAIRS=[["US–Iran","--label"],["Israel–Iran","--label-2"]];
+/* Series colours (--chart-1 blue, --chart-2 plum) are told apart by every colour vision type and also by line: solid, dashed */
+const HPAIRS=[["US–Iran","--chart-1"],["Israel–Iran","--chart-2"]];
 function hfmt(ts,opt){return dtf(loc(),{timeZone:"Asia/Tehran",...opt}).format(new Date(ts*1000));}
 const hpc=v=>v==null?"–":num(Math.round(v))+(LANG==="fa"?"٪":"%");
 function drawHist(){
@@ -32,7 +35,7 @@ function drawHist(){
     legend:{show:false},
     focus:{alpha:.35},
     scales:{x:{time:true},y:{range:[0,100]}},
-    series:[{},...HPAIRS.map(([p],i)=>({label:p,stroke:cols[i],width:2.25,dash:i?[7,5]:undefined,spanGaps:false,show:!HC.off[p],points:{show:false}}))],
+    series:[{},...HPAIRS.map(([p],i)=>({label:p,stroke:cols[i],width:2.5,dash:i?[7,5]:undefined,spanGaps:false,show:!HC.off[p],points:{show:false}}))],
     axes:[
       {...axis,space:84,values:(u,v)=>v.map(ts=>{const span=u.scales.x.max-u.scales.x.min;
         return span>200*86400?hfmt(ts,{month:"short",year:"2-digit"}):hfmt(ts,{day:"numeric",month:"short"});})},

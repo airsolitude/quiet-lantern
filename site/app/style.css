@@ -5,7 +5,7 @@
 :root{
   color-scheme:light dark;
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,"UTM Fa",sans-serif;
-  --r:14px;--r-s:10px;--bar:56px;--side:232px;
+  --r:20px;--r-s:12px;--bar:56px;--side:232px;
   /* Type roles from the iOS default text styles, in rem so text follows the reader's size setting:
      footnote 13, subhead 15, body 17, title 3 20 (title 2 22 wide), title 1 28, the level word larger */
   --fs-m:.8125rem;--fs-s:.9375rem;--fs-b:1.0625rem;--fs-h:1.25rem;--fs-n:1.75rem;--fs-lt:2.5rem;--fs-tab:.75rem;
@@ -18,8 +18,17 @@
   /* Navigation accent (sidebar, tab bar, appearance): orange, kept apart from the amber of the Elevated state */
   --nav:#994400;
   --amber:#8c5f0e;--red:#b8001a;--green:#1b6e30;
-  /* Liquid Glass on the navigation and controls layer: translucent fill, blur, saturation, a specular rim */
-  --glass:rgba(248,247,244,0.82);--glass-thick:rgba(248,247,244,0.9);--glass-hi:rgba(255,255,255,0.85);--glass-hi-2:rgba(255,255,255,0.4);--glass-edge:rgba(0,0,0,0.08);--glass-shadow:0 8px 24px rgba(0,0,0,0.12);
+  /* Liquid Glass (after liquid-glass-studio): cards and boxes take --glass, the header and tab bar --glass-bar, the sheet and
+     popups --glass-thick; controls inside a card are a lighter lens (--glass-ctl) with no backdrop of their own.
+     --rim-* light the specular rim (top left strong, bottom right at 80 %, the sides faint); --fresnel brightens the edge */
+  --glass:rgba(248,247,244,0.66);--glass-bar:rgba(248,247,244,0.8);--glass-thick:rgba(248,247,244,0.9);--glass-ctl:rgba(255,255,255,0.55);
+  --glass-hi:rgba(255,255,255,0.85);--glass-hi-2:rgba(255,255,255,0.4);--glass-edge:rgba(0,0,0,0.08);
+  --rim-a:rgba(255,255,255,0.95);--rim-a2:rgba(255,255,255,0.76);--rim-b:rgba(255,255,255,0.22);--fresnel:rgba(255,255,255,0.32);
+  --glass-shadow:0 8px 24px rgba(0,0,0,0.12);--card-shadow:0 1px 2px rgba(0,0,0,0.04),0 6px 20px rgba(60,50,30,0.06);
+  /* Page background the glass refracts: contour lines of Iran in a tone of the page colour */
+  --topo:rgba(74,66,52,0.15);
+  /* Odds chart series: blue and plum, told apart by colour vision types and by line (solid, dashed) */
+  --chart-1:#2f7fd0;--chart-2:#8e1c5e;
 }
 :root[data-theme="light"]{color-scheme:light}
 /* Dark: charcoal night. Follows the system appearance (Auto), or the reader's choice of Dark */
@@ -32,7 +41,12 @@
     --accent:#4ea3ff;--accent-fill:#0a68c8;--accent-text:#64b1ff;
     --nav:#ff9955;
     --amber:#ebb34b;--red:#ff7468;--green:#4cc96a;
-    --glass:rgba(42,43,47,0.82);--glass-thick:rgba(42,43,47,0.9);--glass-hi:rgba(255,255,255,0.24);--glass-hi-2:rgba(255,255,255,0.1);--glass-edge:rgba(255,255,255,0.06);--glass-shadow:0 8px 24px rgba(0,0,0,0.4);
+    --glass:rgba(42,43,47,0.68);--glass-bar:rgba(42,43,47,0.86);--glass-thick:rgba(42,43,47,0.9);--glass-ctl:rgba(255,255,255,0.07);
+    --glass-hi:rgba(255,255,255,0.24);--glass-hi-2:rgba(255,255,255,0.1);--glass-edge:rgba(255,255,255,0.06);
+    --rim-a:rgba(255,255,255,0.3);--rim-a2:rgba(255,255,255,0.22);--rim-b:rgba(255,255,255,0.05);--fresnel:rgba(255,255,255,0.05);
+    --glass-shadow:0 8px 24px rgba(0,0,0,0.4);--card-shadow:0 1px 2px rgba(0,0,0,0.2),0 8px 24px rgba(0,0,0,0.22);
+    --topo:rgba(222,224,232,0.085);
+    --chart-1:#8cc4ff;--chart-2:#e0559f;
   }
 }
 :root[data-theme="dark"]{
@@ -44,7 +58,12 @@
     --accent:#4ea3ff;--accent-fill:#0a68c8;--accent-text:#64b1ff;
     --nav:#ff9955;
     --amber:#ebb34b;--red:#ff7468;--green:#4cc96a;
-    --glass:rgba(42,43,47,0.82);--glass-thick:rgba(42,43,47,0.9);--glass-hi:rgba(255,255,255,0.24);--glass-hi-2:rgba(255,255,255,0.1);--glass-edge:rgba(255,255,255,0.06);--glass-shadow:0 8px 24px rgba(0,0,0,0.4);
+    --glass:rgba(42,43,47,0.68);--glass-bar:rgba(42,43,47,0.86);--glass-thick:rgba(42,43,47,0.9);--glass-ctl:rgba(255,255,255,0.07);
+    --glass-hi:rgba(255,255,255,0.24);--glass-hi-2:rgba(255,255,255,0.1);--glass-edge:rgba(255,255,255,0.06);
+    --rim-a:rgba(255,255,255,0.3);--rim-a2:rgba(255,255,255,0.22);--rim-b:rgba(255,255,255,0.05);--fresnel:rgba(255,255,255,0.05);
+    --glass-shadow:0 8px 24px rgba(0,0,0,0.4);--card-shadow:0 1px 2px rgba(0,0,0,0.2),0 8px 24px rgba(0,0,0,0.22);
+    --topo:rgba(222,224,232,0.085);
+    --chart-1:#8cc4ff;--chart-2:#e0559f;
 }
 /* Increase Contrast */
 @media (prefers-contrast: more){:root{--label-2:#3f3f43;--label-3:#46464a;--placeholder:#46464a;--separator:#a9a8a2;--separator-2:#8d8c86;--nav:#7a3600}}
@@ -56,6 +75,10 @@ html[lang=fa]{--sans:-apple-system,BlinkMacSystemFont,"SF Arabic","UTM Fa","Sego
 *{box-sizing:border-box}
 html{font-size:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-block:calc(var(--bar) + 64px) 90px}
 @media (pointer:fine){html{overscroll-behavior:none}}
+/* The page background: a calm contour field of Iran (lines and a faint fill, one SVG used as a mask so it takes the
+   theme colour). It gives the glass something to bend; Reduce Transparency and Increase Contrast leave the plain colour */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--topo);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600' fill='none' stroke='%23000' stroke-width='1'%3E%3Cpath d='M114 141l5 14 2 12-3 8 6 5 1 6 3 4 3 10 2 3 1 5 4 3 2 7 4 1 7 5 3 10-1 5-10 12-2 4 2 5-2 5 6 8 6 6 1 9 6 1 19 13 8 13-2 9 0 9 5 2 1 10 6 4 2 6 2 2 12-6 8 4 5-2 4 1 11 14 1 7 3 2 1 5 3 3 5 13 6 7 8 1 8 4 5 7 14 8 6 5 10 1 8 4 2 0 9-5 4 0 5-6 11-4 9 2 5 5 2 12 5 13 6 1 3 2 19 2 5 3 7-1 4 2 18 2 16 5 4-3 1-11 5-12 6-3 5-5 13-2 3-10-3-3-4-1-2-3-2-19-4-1-4-3-9-4-5-5-5-13-8-10 1-4 16-21-1-9-2-2-12-2-3-3-1-15-4-18 0-4 6-7-5-1-2-2-1-10 3-4 4-1 0-5 4-7 1-9 3-6-3-26-15-1-6-6-11-7-3-6-10-4-10 0-6-3-10-3-5-6-14-1-6 4-11-1-4 2-9 6-5 7-9 3-5 0 0 6-3 3-30 7-9 0-12-3-11-5-8-10-14-2-6-3-3-9-1-9-6-1-7-6 0-3 1-4-1-5 2-3-6-7-5 1-17 11-6 6-6 1-15-4-6-5-7-9-4-3-2 3-3 5z' fill='%23000' fill-opacity='.45' stroke-width='1.6'/%3E%3Cpath d='M134 161l1 9 6 15 2 8 8 14 12 10 5 14-1 11-10 15 0 6 7 7 4 7 18 12 5 5 9 16 1 7-2 8 4 5 2 8 9-1 8 2 8 0 9 3 14 19 14 30 17 7 9 10 13 9 14 3 13-8 13-5 11-1 11 4 7 7 4 10 3 13 58 10 8-17 16-12-3-16-10-5-8-7-17-31 2-11 10-15-9-6-4-8-7-59 2-9 10-15 2-11-1-10-11-4-7-7-10-6-5-6-14-1-26-13-7 4-14 1-9 10-10 5-5 5-6 4-33 8-14 0-16-4-13-7-7-8-12-2-8-5-5-6-4-11-10-9-5-9-10 7-8 2-10 1zM163 198l7 6 6 7 6 19-1 16-8 13 7 10 15 9 8 9 11 18 1 17 21 4 14 7 16 21 11 25 16 8 9 10 11 6 6 1 10-6 20-6 11 0 11 4 9 6 6 7 8 20 37 5 6-11 11-8-8-5-9-10-18-33-1-15 6-13-5-8-3-8-7-60 3-12 10-16 1-6-13-11-13-9-12-2-22-10-13 2-7 8-25 17-35 8-17 1-21-6-14-7-9-8-10-2-8-5-8-7-8-15-7-6-19 4 1 6zM194 219l2 22-5 18 12 7 10 10 12 20 4 14 19 5 15 11 15 21 11 21 12 7 15 13 20-8 12-2 10 0 15 4 10 5 10 8 7 9 5 11 18 3 2-3-21-32-6-17 0-13 3-14-5-16-7-60 2-14 8-15-4-4-10-7-31-10-3 0-25 19-9 5-38 9-16 1-27-6-18-9-9-7zM209 253l15 14 12 19 5 11 14 5 14 11 19 23 11 21 19 15 22-7 13-2 13 2 18 6-1-14 3-17-4-15-1-14-4-19-2-29 5-26-24-9-23 16-10 6-47 11-19 0-20-4-27-13zM252 286l15 7 12 9 19 24 11 21 12 7 25-5 23 2 2-10-8-47-2-31 2-16-2-1-4-1-22 15-22 7-36 8-19 0-13-2zM96 142l6 24-1 15 6 8 18 38 8 7-9 17-1 15 2 8 11 13 5 13 12 6 15 12 0 21 8 15 10 12 12 8 15-3 9 2 17 34 10 12 15 4 7 8 24 16 28 6 19-8 7-5 6 20 8 8 37 10 30 3 18 4 9-1 9-7 7-22 6-5 12-2 6-5 7-23-3-8-8-8-1-15-7-8-16-7-8-15 12-16 2-9-4-18-7-6-8-4-3-16 5-13-3-11 10-37-3-28-8-12-17-3-18-17-13-5-13-2-20-11-19-2-29 7-17 14-14 3-6 9-20 5-8-2-10-4-9-10-14-5-4-13-9-7 0-8-2-7-11-11-8-3-14 2-24 15-5-1-8-10-8-6-8-2-7 1-21 17zM79 142l5 44 26 51-5 28 5 17 18 30 20 13 4 22 20 31 18 12 21 1 14 28 15 15 14 6 36 24 27 7 21-4 12 14 18 8 79 14 14-2 13-7 10-11 4-16 14-5 10-10 7-17 2-20-16-39-9-9-13-7 9-18-1-21-5-14-14-15 3-13-1-17 8-29-2-32-6-15-10-11-19-7-17-14-15-7-15-2-21-11-22-2-36 7-21 14-12 5-10 8-11 2-24-16-9-15-5-15-12-13-10-7-13-3-18 3-17 10-24-14-13-1-12 4-19 15-7 10zM61 135l6 57 23 47-2 30 7 23 18 30 18 14 6 21 22 33 20 15 22 5 11 21 19 18 53 32 27 7 20 0 15 11 21 8 80 14 19-3 18-10 12-11 8-15 13-9 11-12 9-23 1-26-15-41-16-18 3-17-2-21-5-15-11-14 0-21 8-32-3-37-9-22-15-15-22-8-21-16-28-8-17-9-15-3-23-1-31 7-47 27-15-11-17-31-24-20-28-5-27 9-17-8-17-3-25 7-28 24zM44 132l6 65 22 45-2 28 4 20 23 39 18 19 17 36 28 30 29 13 12 18 14 14 47 31 39 14 24 2 37 18 93 14 20-4 20-11 48-54 11-26 2-29-16-47-13-20-2-38-14-29 7-47-4-41-11-28-22-21-21-8-23-16-62-22-28 0-29 5-49 24-19-32-15-15-16-9-28-6-33 5-36-7-33 9-33 30zM26 128l7 74 20 42 0 30 5 24 23 40 19 20 18 37 27 30 32 17 27 31 53 34 38 14 24 3 40 17 77 14 22 1 25-6 22-13 55-60 12-32 2-32-6-24-23-47-3-38-14-29 7-47-4-41-14-33-29-27-41-23-59-23-50-1-34 8-27 13-25-31-31-19-30-5-32 5-21-6-22-1-38 13-37 34zM9 124l7 82 19 41 0 30 7 27 24 42 18 22 19 37 26 30 36 22 28 30 56 36 23 10 42 9 41 16 80 15 27 0 27-7 27-15 60-68 13-35 3-36-7-28-21-47-5-38-12-29 6-42-6-53-12-25-17-22-58-37-56-23-26-6-42 0-52 15-33-30-32-15-24-4-34 4-28-6-26 2-42 16-39 38zM-8 121l7 89 18 41 1 31 7 29 63 103 30 34 35 23 29 30 61 39 109 36 82 15 32 0 31-9 29-16 50-51 16-24 15-44 2-36-6-30-22-51-5-34-11-29 6-39-8-59-13-29-20-26-68-42-55-22-27-6-42 0-50 12-35-29-42-15-112-1-45 20-27 22-17 21zM-25 117l7 98 17 38 1 32 8 30 66 109 32 38 36 24 29 28 65 42 114 38 83 14 39 0 34-10 30-18 54-55 19-28 16-46 2-42-7-34-21-49-15-60 5-39-9-64-14-32-23-28-73-47-57-23-32-6-42-1-46 10-38-28-41-13-89-4-33 4-49 22-28 23-20 24zM-43 116l8 104 16 38 12 66 67 112 34 39 37 25 28 28 72 46 142 43 65 10 40-3 40-12 36-23 52-55 20-32 17-51 2-44-42-144 3-46-10-61-15-34-25-32-78-50-60-23-35-8-42-1-43 8-40-26-43-13-92-4-39 5-31 12-30 19-45 49zM-59 183l35 147 70 116 37 42 67 55 77 48 143 43 69 10 47-3 43-15 39-26 53-57 23-37 16-53 2-47-40-143 1-51-10-61-17-38-28-35-82-54-91-31-42-3-50 6-41-24-45-13-96-4-46 7-63 34-49 53-24 64zM-77 185l37 152 72 121 39 44 68 55 83 52 147 43 72 10 53-5 45-17 43-29 54-58 27-46 15-52 2-51-40-144 0-55-11-64-24-46-26-32-32-24-62-35-88-29-44-3-46 5-44-24-45-11-100-4-52 9-65 35-54 59-25 69z'/%3E%3C/svg%3E") 50% 45%/cover no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600' fill='none' stroke='%23000' stroke-width='1'%3E%3Cpath d='M114 141l5 14 2 12-3 8 6 5 1 6 3 4 3 10 2 3 1 5 4 3 2 7 4 1 7 5 3 10-1 5-10 12-2 4 2 5-2 5 6 8 6 6 1 9 6 1 19 13 8 13-2 9 0 9 5 2 1 10 6 4 2 6 2 2 12-6 8 4 5-2 4 1 11 14 1 7 3 2 1 5 3 3 5 13 6 7 8 1 8 4 5 7 14 8 6 5 10 1 8 4 2 0 9-5 4 0 5-6 11-4 9 2 5 5 2 12 5 13 6 1 3 2 19 2 5 3 7-1 4 2 18 2 16 5 4-3 1-11 5-12 6-3 5-5 13-2 3-10-3-3-4-1-2-3-2-19-4-1-4-3-9-4-5-5-5-13-8-10 1-4 16-21-1-9-2-2-12-2-3-3-1-15-4-18 0-4 6-7-5-1-2-2-1-10 3-4 4-1 0-5 4-7 1-9 3-6-3-26-15-1-6-6-11-7-3-6-10-4-10 0-6-3-10-3-5-6-14-1-6 4-11-1-4 2-9 6-5 7-9 3-5 0 0 6-3 3-30 7-9 0-12-3-11-5-8-10-14-2-6-3-3-9-1-9-6-1-7-6 0-3 1-4-1-5 2-3-6-7-5 1-17 11-6 6-6 1-15-4-6-5-7-9-4-3-2 3-3 5z' fill='%23000' fill-opacity='.45' stroke-width='1.6'/%3E%3Cpath d='M134 161l1 9 6 15 2 8 8 14 12 10 5 14-1 11-10 15 0 6 7 7 4 7 18 12 5 5 9 16 1 7-2 8 4 5 2 8 9-1 8 2 8 0 9 3 14 19 14 30 17 7 9 10 13 9 14 3 13-8 13-5 11-1 11 4 7 7 4 10 3 13 58 10 8-17 16-12-3-16-10-5-8-7-17-31 2-11 10-15-9-6-4-8-7-59 2-9 10-15 2-11-1-10-11-4-7-7-10-6-5-6-14-1-26-13-7 4-14 1-9 10-10 5-5 5-6 4-33 8-14 0-16-4-13-7-7-8-12-2-8-5-5-6-4-11-10-9-5-9-10 7-8 2-10 1zM163 198l7 6 6 7 6 19-1 16-8 13 7 10 15 9 8 9 11 18 1 17 21 4 14 7 16 21 11 25 16 8 9 10 11 6 6 1 10-6 20-6 11 0 11 4 9 6 6 7 8 20 37 5 6-11 11-8-8-5-9-10-18-33-1-15 6-13-5-8-3-8-7-60 3-12 10-16 1-6-13-11-13-9-12-2-22-10-13 2-7 8-25 17-35 8-17 1-21-6-14-7-9-8-10-2-8-5-8-7-8-15-7-6-19 4 1 6zM194 219l2 22-5 18 12 7 10 10 12 20 4 14 19 5 15 11 15 21 11 21 12 7 15 13 20-8 12-2 10 0 15 4 10 5 10 8 7 9 5 11 18 3 2-3-21-32-6-17 0-13 3-14-5-16-7-60 2-14 8-15-4-4-10-7-31-10-3 0-25 19-9 5-38 9-16 1-27-6-18-9-9-7zM209 253l15 14 12 19 5 11 14 5 14 11 19 23 11 21 19 15 22-7 13-2 13 2 18 6-1-14 3-17-4-15-1-14-4-19-2-29 5-26-24-9-23 16-10 6-47 11-19 0-20-4-27-13zM252 286l15 7 12 9 19 24 11 21 12 7 25-5 23 2 2-10-8-47-2-31 2-16-2-1-4-1-22 15-22 7-36 8-19 0-13-2zM96 142l6 24-1 15 6 8 18 38 8 7-9 17-1 15 2 8 11 13 5 13 12 6 15 12 0 21 8 15 10 12 12 8 15-3 9 2 17 34 10 12 15 4 7 8 24 16 28 6 19-8 7-5 6 20 8 8 37 10 30 3 18 4 9-1 9-7 7-22 6-5 12-2 6-5 7-23-3-8-8-8-1-15-7-8-16-7-8-15 12-16 2-9-4-18-7-6-8-4-3-16 5-13-3-11 10-37-3-28-8-12-17-3-18-17-13-5-13-2-20-11-19-2-29 7-17 14-14 3-6 9-20 5-8-2-10-4-9-10-14-5-4-13-9-7 0-8-2-7-11-11-8-3-14 2-24 15-5-1-8-10-8-6-8-2-7 1-21 17zM79 142l5 44 26 51-5 28 5 17 18 30 20 13 4 22 20 31 18 12 21 1 14 28 15 15 14 6 36 24 27 7 21-4 12 14 18 8 79 14 14-2 13-7 10-11 4-16 14-5 10-10 7-17 2-20-16-39-9-9-13-7 9-18-1-21-5-14-14-15 3-13-1-17 8-29-2-32-6-15-10-11-19-7-17-14-15-7-15-2-21-11-22-2-36 7-21 14-12 5-10 8-11 2-24-16-9-15-5-15-12-13-10-7-13-3-18 3-17 10-24-14-13-1-12 4-19 15-7 10zM61 135l6 57 23 47-2 30 7 23 18 30 18 14 6 21 22 33 20 15 22 5 11 21 19 18 53 32 27 7 20 0 15 11 21 8 80 14 19-3 18-10 12-11 8-15 13-9 11-12 9-23 1-26-15-41-16-18 3-17-2-21-5-15-11-14 0-21 8-32-3-37-9-22-15-15-22-8-21-16-28-8-17-9-15-3-23-1-31 7-47 27-15-11-17-31-24-20-28-5-27 9-17-8-17-3-25 7-28 24zM44 132l6 65 22 45-2 28 4 20 23 39 18 19 17 36 28 30 29 13 12 18 14 14 47 31 39 14 24 2 37 18 93 14 20-4 20-11 48-54 11-26 2-29-16-47-13-20-2-38-14-29 7-47-4-41-11-28-22-21-21-8-23-16-62-22-28 0-29 5-49 24-19-32-15-15-16-9-28-6-33 5-36-7-33 9-33 30zM26 128l7 74 20 42 0 30 5 24 23 40 19 20 18 37 27 30 32 17 27 31 53 34 38 14 24 3 40 17 77 14 22 1 25-6 22-13 55-60 12-32 2-32-6-24-23-47-3-38-14-29 7-47-4-41-14-33-29-27-41-23-59-23-50-1-34 8-27 13-25-31-31-19-30-5-32 5-21-6-22-1-38 13-37 34zM9 124l7 82 19 41 0 30 7 27 24 42 18 22 19 37 26 30 36 22 28 30 56 36 23 10 42 9 41 16 80 15 27 0 27-7 27-15 60-68 13-35 3-36-7-28-21-47-5-38-12-29 6-42-6-53-12-25-17-22-58-37-56-23-26-6-42 0-52 15-33-30-32-15-24-4-34 4-28-6-26 2-42 16-39 38zM-8 121l7 89 18 41 1 31 7 29 63 103 30 34 35 23 29 30 61 39 109 36 82 15 32 0 31-9 29-16 50-51 16-24 15-44 2-36-6-30-22-51-5-34-11-29 6-39-8-59-13-29-20-26-68-42-55-22-27-6-42 0-50 12-35-29-42-15-112-1-45 20-27 22-17 21zM-25 117l7 98 17 38 1 32 8 30 66 109 32 38 36 24 29 28 65 42 114 38 83 14 39 0 34-10 30-18 54-55 19-28 16-46 2-42-7-34-21-49-15-60 5-39-9-64-14-32-23-28-73-47-57-23-32-6-42-1-46 10-38-28-41-13-89-4-33 4-49 22-28 23-20 24zM-43 116l8 104 16 38 12 66 67 112 34 39 37 25 28 28 72 46 142 43 65 10 40-3 40-12 36-23 52-55 20-32 17-51 2-44-42-144 3-46-10-61-15-34-25-32-78-50-60-23-35-8-42-1-43 8-40-26-43-13-92-4-39 5-31 12-30 19-45 49zM-59 183l35 147 70 116 37 42 67 55 77 48 143 43 69 10 47-3 43-15 39-26 53-57 23-37 16-53 2-47-40-143 1-51-10-61-17-38-28-35-82-54-91-31-42-3-50 6-41-24-45-13-96-4-46 7-63 34-49 53-24 64zM-77 185l37 152 72 121 39 44 68 55 83 52 147 43 72 10 53-5 45-17 43-29 54-58 27-46 15-52 2-51-40-144 0-55-11-64-24-46-26-32-32-24-62-35-88-29-44-3-46 5-44-24-45-11-100-4-52 9-65 35-54 59-25 69z'/%3E%3C/svg%3E") 50% 45%/cover no-repeat}
 body{margin:0;background:var(--bg-grouped);color:var(--label);font:var(--fs-b)/1.55 var(--sans);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 html[lang=fa] body{line-height:1.75}
 html[lang=fa] *{letter-spacing:0!important}
@@ -76,15 +99,21 @@ p,li{text-wrap:pretty}
 /* Header: brand, Tehran time and language on a bar of material over the content.
    Sections: a floating tab bar at the bottom on phones, a tab bar at the top on tablets, a sidebar on wide screens */
 .top{position:sticky;top:0;z-index:1000;padding-top:env(safe-area-inset-top)}
-/* Liquid Glass (after iyinchao/liquid-glass-studio): on the navigation and controls layer only, never on content.
-   Every browser gets the frosted base: translucent fill, blur, saturation and a specular rim lit from the top left,
-   with the far edge catching a weaker highlight. Chromium also gets edge refraction with a slight colour split,
-   from a displacement map drawn by the script below. Reduce Transparency and Increase Contrast make it solid */
-.lg{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);
-  box-shadow:inset 1px 1px 0 var(--glass-hi),inset -1px -1px 0 var(--glass-hi-2),0 0 0 .5px var(--glass-edge)}
-.lg.float{box-shadow:inset 1px 1px 0 var(--glass-hi),inset -1px -1px 0 var(--glass-hi-2),0 0 0 .5px var(--glass-edge),var(--glass-shadow)}
+/* Liquid Glass (after liquid-glass-studio) on cards, boxes, bars, the sheet and map controls. Every browser gets the
+   frosted base: translucent fill, blur, saturation, a Fresnel brightening at the edge and a specular rim. Chromium also
+   gets edge refraction with a slight colour split (glass.js). Reduce Transparency and Increase Contrast make it solid */
+.lg,.panel,details.box{background:var(--glass);-webkit-backdrop-filter:blur(var(--lg-blur,1.5px)) saturate(170%);backdrop-filter:blur(var(--lg-blur,1.5px)) saturate(170%);
+  box-shadow:inset 0 0 16px var(--fresnel),0 0 0 .5px var(--glass-edge)}
+.panel,details.box{position:relative;box-shadow:inset 0 0 16px var(--fresnel),0 0 0 .5px var(--glass-edge),var(--card-shadow)}
+.lg.float{--lg-blur:20px;box-shadow:inset 0 0 16px var(--fresnel),0 0 0 .5px var(--glass-edge),var(--glass-shadow)}
+/* Specular rim: the studio's glare, strongest at the top left, 80 % at the opposite corner, faint on the sides; a 1 px ring */
+.lg::after,.panel::after,details.box::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:conic-gradient(from -45deg,var(--rim-a),var(--rim-b) 90deg,var(--rim-a2) 180deg,var(--rim-b) 270deg,var(--rim-a));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+
 /* The header's glass sits on a layer of its own, so the fixed tab bar and sidebar inside the header stay fixed to the window */
-.topbg{position:absolute;inset:0;z-index:-1;box-shadow:inset 0 -1px 0 var(--glass-edge),inset 0 1px 0 var(--glass-hi-2)}
+.topbg{position:absolute;inset:0;z-index:-1;--lg-blur:20px;background:var(--glass-bar);box-shadow:inset 0 -1px 0 var(--glass-edge),inset 0 1px 0 var(--glass-hi-2)}
+.topbg::after{display:none}
 .bar{display:flex;align-items:center;gap:16px;min-height:var(--bar)}
 .brand{margin:0;font-size:min(var(--fs-b),24px);font-weight:600;letter-spacing:-.01em;line-height:1.15;white-space:nowrap;display:flex;align-items:center;gap:10px}
 .brand svg{width:24px;height:24px;flex:none}
@@ -96,12 +125,11 @@ p,li{text-wrap:pretty}
 .hbtn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7}
 .hbtn svg path{fill:currentColor;stroke:none}
 /* Segmented control: a tinted track with the chosen segment raised; each segment keeps a 44 pt hit region */
-.seg{display:inline-flex;gap:2px;padding:2px;border-radius:10px;background:var(--fill-2)}
-.seg button{all:unset;position:relative;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:32px;padding:0 12px;border-radius:8px;font-size:min(var(--fs-s),20px);font-weight:500;color:var(--label);box-sizing:border-box}
+.seg{display:inline-flex;gap:2px;padding:2px;border-radius:12px;background:var(--glass-ctl);box-shadow:inset 0 1px 1px rgba(0,0,0,.06),0 0 0 .5px var(--glass-edge)}
+.seg button{all:unset;position:relative;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:32px;padding:0 12px;border-radius:10px;font-size:min(var(--fs-s),20px);font-weight:500;color:var(--label);box-sizing:border-box}
 .seg button::before{content:"";position:absolute;inset:-6px -1px}
-.seg button[aria-pressed=true]{background:var(--seg-on);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.14)}
-/* On the glass header the chosen segment is a small lens: the same specular rim as the glass around it */
-.top .seg button[aria-pressed=true]{box-shadow:inset 1px 1px 0 var(--glass-hi),inset -1px -1px 0 var(--glass-hi-2),0 1px 2px rgba(0,0,0,.14)}
+/* The chosen segment is a small lens: the same specular rim as the glass around it */
+.seg button[aria-pressed=true]{background:var(--seg-on);font-weight:600;box-shadow:inset 1px 1px 0 var(--glass-hi),inset -1px -1px 0 var(--glass-hi-2),0 1px 3px rgba(0,0,0,.16)}
 .seg button:focus-visible{outline-offset:1px}
 
 /* Tabs: labels stay a fixed size when text is enlarged, as the tab titles of a tabbed window do */
@@ -110,23 +138,21 @@ p,li{text-wrap:pretty}
 .tab{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;text-decoration:none;color:var(--label-2);font-size:min(var(--fs-s),17px);font-weight:600;white-space:nowrap;cursor:pointer}
 .tab svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;flex:none}
 .tab:hover{color:var(--label)}
-.tab[aria-selected=true]{color:var(--nav);background:var(--fill-2);box-shadow:inset 0 1px 0 var(--glass-hi-2)}
+.tab[aria-selected=true]{color:var(--nav);background:var(--glass-ctl);box-shadow:inset 1px 1px 0 var(--glass-hi),inset -1px -1px 0 var(--glass-hi-2),0 0 0 .5px var(--glass-edge)}
 .tab[aria-selected=true] svg{fill:currentColor;fill-opacity:.22;stroke-width:1.9}
 .tab:focus-visible{outline-offset:-3px;outline-color:var(--nav)}
 
 main{padding-block:16px 32px}
-.panel{background:var(--bg-cell);border-radius:var(--r);padding:20px;min-width:0}
+.panel{border-radius:var(--r);padding:20px;min-width:0}
 .ph{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;margin-bottom:12px;flex-wrap:wrap}
 /* Secondary text lives behind an explicit tap: an info button opens a sheet, a Sources toggle shows the source lines */
 .pa{display:inline-flex;align-items:center;gap:10px;margin-inline-start:auto}
-.ib{all:unset;position:relative;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--fill-2);color:var(--accent-text);box-sizing:border-box}
+.ib{all:unset;position:relative;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;border-radius:50%;color:var(--accent-text);box-sizing:border-box}
 .ib::before{content:"";position:absolute;inset:-8px}
 .ib svg{width:18px;height:18px;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;fill:none}
 .ib svg circle{fill:currentColor;stroke:none}
-.ib:hover{background:var(--separator)}
-.srct{all:unset;position:relative;cursor:pointer;display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:999px;background:var(--fill-2);color:var(--accent-text);font-size:var(--fs-s);font-weight:500;box-sizing:border-box;white-space:nowrap}
+.srct{all:unset;position:relative;cursor:pointer;display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:999px;color:var(--accent-text);font-size:var(--fs-s);font-weight:500;box-sizing:border-box;white-space:nowrap}
 .srct::before{content:"";position:absolute;inset:-6px 0}
-.srct[aria-pressed=true]{background:var(--accent-fill);color:#fff;font-weight:600}
 .panel:not(.src-on) .src,.panel:not(.src-on) .refs{display:none}
 .ph h2{margin:0;font-size:var(--fs-h);font-weight:600;letter-spacing:-.01em;line-height:1.3}
 .ph .sub{font-size:var(--fs-s);color:var(--amber);font-weight:600}.ph .sub:empty{display:none}
@@ -265,11 +291,11 @@ details.prep>summary{min-height:48px}
 
 /* Odds history chart */
 .hctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
-.hreset{all:unset;cursor:pointer;display:inline-flex;align-items:center;font-size:var(--fs-s);color:var(--accent-text);min-height:44px;padding:0 8px;margin-inline-start:auto}
+.hreset{all:unset;cursor:pointer;display:inline-flex;align-items:center;font-size:var(--fs-s);color:var(--accent-text);min-height:36px;padding:0 14px;border-radius:999px;margin-inline-start:auto}
 .hleg{display:flex;flex-wrap:wrap;gap:0 16px;align-items:center;font-size:var(--fs-s);color:var(--label-2);min-height:44px;margin-bottom:6px}
 .hleg .dt{color:var(--label);font-weight:600}
 .hleg button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--label);min-height:44px;padding:0 4px}
-.hleg button i{width:16px;height:0;border-top:3px solid;display:inline-block}
+.hleg button i{width:20px;height:0;border-top:3px solid;display:inline-block;border-radius:2px}
 .hleg button.off{opacity:.45;text-decoration:line-through}
 .hleg b{font-weight:600;min-width:3.2em}
 .hchart{position:relative;height:clamp(240px,40svh,400px);touch-action:pan-y}
@@ -289,19 +315,18 @@ details.prep>summary{min-height:48px}
 .place{font-weight:600;font-size:var(--fs-b);margin-top:2px}
 .desc{color:var(--label-2);font-size:var(--fs-b);line-height:1.55}
 html[lang=fa] .desc{line-height:1.75}
-.onmap{all:unset;cursor:pointer;grid-row:1/4;grid-column:2;align-self:center;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--fill-2);color:var(--accent-text);box-sizing:border-box}
+.onmap{all:unset;cursor:pointer;grid-row:1/4;grid-column:2;align-self:center;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;color:var(--accent-text);box-sizing:border-box}
 .onmap svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7}
-.onmap:hover,.rep[data-k]:hover .onmap{background:var(--separator)}
-.more{all:unset;cursor:pointer;display:block;width:100%;box-sizing:border-box;text-align:center;margin-top:10px;min-height:44px;line-height:44px;background:var(--fill-2);border-radius:var(--r-s);font-size:var(--fs-s);font-weight:600;color:var(--accent-text)}
+.more{all:unset;cursor:pointer;display:block;width:100%;box-sizing:border-box;text-align:center;margin-top:10px;min-height:44px;line-height:44px;border-radius:999px;font-size:var(--fs-s);font-weight:600;color:var(--accent-text)}
 .srch{display:block;margin-bottom:10px}
 .srch span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.search{width:100%;min-height:44px;font-size:var(--fs-b);background:var(--fill-2);border:0;border-radius:var(--r-s);padding:8px 12px;color:var(--label);-webkit-appearance:none;appearance:none}
+.search{width:100%;min-height:44px;font-size:var(--fs-b);background:var(--glass-ctl);box-shadow:inset 0 1px 2px rgba(0,0,0,.08),0 0 0 .5px var(--glass-edge);border:0;border-radius:999px;padding-inline:16px!important;padding:8px 12px;color:var(--label);-webkit-appearance:none;appearance:none}
 .search::placeholder{color:var(--placeholder)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.chip{all:unset;position:relative;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;background:var(--fill-2);font-size:var(--fs-s);color:var(--label);box-sizing:border-box}
+.chip{all:unset;position:relative;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;font-size:var(--fs-s);color:var(--label);box-sizing:border-box}
 .chip::before{content:"";position:absolute;inset:-4px 0}
 .chip i{width:8px;height:8px;border-radius:50%}
-.chip[aria-pressed=true]{background:var(--accent-fill);color:#fff;font-weight:600}
+.chip[aria-pressed=true],.srct[aria-pressed=true]{background:var(--accent-fill);color:#fff;font-weight:600;box-shadow:inset 1px 1px 0 rgba(255,255,255,.35),inset -1px -1px 0 rgba(255,255,255,.12),0 1px 3px rgba(0,0,0,.18)}
 .chip[aria-pressed=true] i{box-shadow:0 0 0 1.5px #fff}
 .col{max-width:880px}
 .feed .rep{content-visibility:auto;contain-intrinsic-size:auto 96px}
@@ -309,22 +334,23 @@ html[lang=fa] .desc{line-height:1.75}
 /* Map */
 .mapbar{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin-bottom:8px}
 .mapbar h2{margin:0;font-size:var(--fs-h);font-weight:600}
-.mapc{position:relative;height:clamp(320px,calc(100svh - 330px),1000px);border:1px solid var(--separator);border-radius:var(--r);overflow:hidden;background:var(--bg-2);contain:strict}
+.mapc{position:relative;height:clamp(320px,calc(100svh - 330px),1000px);border-radius:var(--r);overflow:hidden;background:var(--bg-2);contain:strict;box-shadow:0 0 0 .5px var(--glass-edge),var(--card-shadow)}
 .mapc.full{position:fixed;inset:0;z-index:2000;height:auto;border-radius:0;border:0}
 .mapbtn{all:unset;position:absolute;z-index:1001;top:118px;left:10px;cursor:pointer;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:14px}
-.mapbtn.lg{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);
-  box-shadow:inset 1px 1px 0 var(--glass-hi),inset -1px -1px 0 var(--glass-hi-2),0 0 0 .5px var(--glass-edge),var(--glass-shadow)}
+.mapbtn.lg{background:var(--glass-bar)}
 .mapbtn svg{width:18px;height:18px;stroke:var(--label);fill:none;stroke-width:1.7}
+.maperr{position:absolute;z-index:1001;inset-inline:10px;bottom:28px;margin:0;padding:10px 14px;border-radius:16px;font-size:var(--fs-s);line-height:1.5;color:var(--label);background:var(--glass-thick)}
+.maperr a{color:var(--accent-text)}
 .mapalt{font-size:var(--fs-s);color:var(--label-2);margin:6px 0 0}.mapalt .linkbtn{font-size:var(--fs-s);min-height:40px}
 .leaflet-tile-pane{filter:brightness(.95) saturate(.85)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .leaflet-tile-pane{filter:invert(.88) hue-rotate(180deg) contrast(.92) saturate(.55)}}
 [data-theme="dark"] .leaflet-tile-pane{filter:invert(.88) hue-rotate(180deg) contrast(.92) saturate(.55)}
 .leaflet-container{font:var(--fs-s)/1.5 var(--sans)!important;background:var(--bg-2)!important}
-.leaflet-bar{border:0!important;border-radius:14px!important;overflow:hidden;background:var(--glass)!important;-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);
-  box-shadow:inset 1px 1px 0 var(--glass-hi),inset -1px -1px 0 var(--glass-hi-2),0 0 0 .5px var(--glass-edge),var(--glass-shadow)!important}
+.leaflet-bar{border:0!important;border-radius:14px!important;overflow:hidden;background:var(--glass-bar)!important;-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);
+  box-shadow:inset 1px 1px 0 var(--glass-hi),inset -1px -1px 0 var(--glass-hi-2),inset 0 0 16px var(--fresnel),0 0 0 .5px var(--glass-edge),var(--glass-shadow)!important}
 .leaflet-bar a{background:transparent!important;color:var(--label)!important;border-bottom:1px solid var(--separator)!important;width:44px!important;height:44px!important;line-height:44px!important;font:400 1.25rem/44px var(--sans)!important}
 .leaflet-bar a:last-child{border-bottom:0!important}
-.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--glass-thick)!important;-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);color:var(--label)!important;box-shadow:inset 1px 1px 0 var(--glass-hi),0 0 0 .5px var(--glass-edge),var(--glass-shadow)!important}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--glass-thick)!important;-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);color:var(--label)!important;box-shadow:inset 1px 1px 0 var(--glass-hi),inset -1px -1px 0 var(--glass-hi-2),0 0 0 .5px var(--glass-edge),var(--glass-shadow)!important}
 .leaflet-popup-content-wrapper{border-radius:16px!important}
 .leaflet-popup-content{margin:12px 14px!important}
 .leaflet-control-attribution{background:var(--bg-cell)!important;color:var(--label-2)!important;font-size:var(--fs-m)!important}
@@ -337,7 +363,7 @@ html[lang=fa] .desc{line-height:1.75}
 .fll li:first-child{border-top:0}
 .fll .w{font-size:var(--fs-s);color:var(--label-2)}
 
-.fll button{all:unset;cursor:pointer;color:var(--accent-text);font-size:var(--fs-s);min-height:44px;min-width:44px;justify-content:center;display:inline-flex;align-items:center}
+.fll button{all:unset;cursor:pointer;color:var(--accent-text);font-size:var(--fs-s);min-height:36px;min-width:56px;padding:0 12px;border-radius:999px;box-sizing:border-box;justify-content:center;display:inline-flex;align-items:center}
 .sig .b.dl{color:var(--amber)}
 .sig.info.ok .st i{background:var(--label-3)}
 .flc{margin-inline-start:auto;align-self:center}.pop .m{color:var(--label-2);font-size:var(--fs-m);margin-top:4px}
@@ -354,7 +380,7 @@ html[lang=fa] .desc{line-height:1.75}
 @media (max-width:560px){.news li{grid-template-columns:minmax(0,1fr);gap:2px}}
 .aip{margin:0;padding-inline-start:22px}.aip li{padding:9px 0;border-top:1px solid var(--separator)}.aip li:first-child{border-top:0}
 .refs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.refs a{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:32px;font-size:var(--fs-m);color:var(--accent-text);text-decoration:none;background:var(--fill-2);border-radius:8px;padding:0 10px}
+.refs a{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:32px;font-size:var(--fs-m);color:var(--accent-text);text-decoration:none;border-radius:999px;padding:0 12px}
 .refs a::before{content:"";position:absolute;inset:-6px 0}
 .kd{font-size:var(--fs-m);font-weight:600;border-radius:4px;padding:0 6px;margin-inline-end:8px;color:var(--label-2);border:1px solid var(--separator-2);white-space:nowrap;vertical-align:.1em}
 .kd.official{color:var(--accent-text);border-color:var(--accent-text)}
@@ -364,7 +390,7 @@ html[lang=fa] .desc{line-height:1.75}
 .st .pt{display:inline}
 
 /* About */
-details.box{background:var(--bg-cell);border-radius:var(--r);margin:0 0 10px}
+details.box{border-radius:var(--r);margin:0 0 10px}
 summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:10px 20px;font-weight:600;font-size:var(--fs-b)}
 details.prep>summary{padding:0}
 html[lang=fa] ol{list-style-type:persian}
@@ -377,12 +403,14 @@ details .body p{margin:0 0 10px}details .body a{color:var(--accent-text)}
 .alinks{display:flex;flex-wrap:wrap;gap:4px 20px;margin:0 0 14px}
 .alinks a{display:inline-flex;align-items:center;gap:.3em;min-height:44px;color:var(--accent-text);font-weight:400;text-decoration:none}
 /* Sheet: the info and appearance popover, on glass. A bottom sheet on phones, centred on wider screens */
-dialog.sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,560px);max-width:100%;max-height:min(86svh,760px);padding:0 0 max(16px,env(safe-area-inset-bottom));border:0;border-radius:26px 26px 0 0;color:var(--label);background:var(--glass-thick);overflow:auto;overscroll-behavior:contain}
+dialog.sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,560px);max-width:100%;max-height:min(86svh,760px);padding:0 0 max(16px,env(safe-area-inset-bottom));border:0;border-radius:26px 26px 0 0;color:var(--label);background:var(--glass-thick);--lg-blur:24px;overflow:auto;overscroll-behavior:contain}
+dialog.sheet{box-shadow:inset 1px 1px 0 var(--glass-hi),inset -1px -1px 0 var(--glass-hi-2),inset 0 0 16px var(--fresnel),0 0 0 .5px var(--glass-edge),var(--glass-shadow)}
+dialog.sheet::after{display:none}
 dialog.sheet::backdrop{background:rgba(0,0,0,.28)}
 .sh-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 12px 4px;padding-inline-start:20px}
 .sh-hd h2{margin:0;font-size:var(--fs-h);font-weight:600;line-height:1.3}
 .sh-x{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border-radius:50%}
-.sh-x i{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--fill-2)}
+.sh-x i{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--glass-ctl);box-shadow:inset 1px 1px 0 var(--glass-hi),inset -1px -1px 0 var(--glass-hi-2),0 0 0 .5px var(--glass-edge)}
 .sh-x svg{width:14px;height:14px;stroke:var(--label);stroke-width:2.2;stroke-linecap:round;fill:none}
 .sh-b{padding:4px 20px 8px;font-size:var(--fs-b);line-height:1.6;max-width:68ch}
 html[lang=fa] .sh-b{line-height:1.8}
@@ -393,8 +421,20 @@ html[lang=fa] .sh-b{line-height:1.8}
 .sh-b .linkbtn{display:flex}
 @media (min-width:761px){dialog.sheet{inset:0;margin:auto;border-radius:24px;max-height:min(80vh,720px);padding-bottom:12px}}
 
+/* Controls inside a glass card are a lighter lens: tint and rim with no backdrop of their own, so glass never stacks on glass */
+.ib,.srct,.onmap,.more,.chip,.refs a,.hreset,.fll button{background:var(--glass-ctl);box-shadow:inset 1px 1px 0 var(--glass-hi),inset -1px -1px 0 var(--glass-hi-2),0 0 0 .5px var(--glass-edge)}
+.ib:hover,.onmap:hover,.rep[data-k]:hover .onmap,.chip:not([aria-pressed=true]):hover,.more:hover{background:var(--glass-hi-2)}
+.hreset,.fll button{position:relative}.hreset::before,.fll button::before{content:"";position:absolute;inset:-4px 0}
+/* Sidebar button (wide screens): hides or shows the sidebar; hidden, the sections sit in the header as a tab bar
+   and the content takes the full width. The choice is kept in this browser */
+.sbt{all:unset;cursor:pointer;display:none;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border-radius:12px;color:var(--label-2);box-sizing:border-box;margin-inline-start:-10px}
+.sbt svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round}
+html[dir=rtl] .sbt svg{transform:scaleX(-1)}
+.sbt:hover{color:var(--label);background:var(--glass-ctl)}
+.sbt[aria-expanded=false]{color:var(--nav)}
 /* Wide screens: the sections move to a sidebar on the leading edge */
 @media (min-width:1000px){
+  .sbt{display:inline-flex}
   html{scroll-padding-block:calc(var(--bar) + 16px) 16px}
   .top .wrap{max-width:none;padding-inline:24px}
   .tabrow{position:fixed;top:calc(var(--bar) + 12px);bottom:12px;inset-inline-start:12px;z-index:900;width:calc(var(--side) - 24px);padding:12px 8px;border-radius:22px;overflow-y:auto}
@@ -404,9 +444,14 @@ html[lang=fa] .sh-b{line-height:1.8}
   .tab:hover{background:var(--fill-2)}
   .tab[aria-selected=true]{color:var(--nav);font-weight:600}
   main.wrap{margin-inline:var(--side) auto;max-width:1240px;padding-inline:32px}
+  html[data-side=off] .tabrow{position:static;width:auto;padding:2px 0 8px;border-radius:0;overflow:visible;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+  html[data-side=off] .tabrow::after{display:none}
+  html[data-side=off] .top .tabs{flex-direction:row;justify-content:center}
+  html[data-side=off] .tab{border-radius:999px;padding:0 16px}
+  html[data-side=off] main.wrap{margin-inline:auto;max-width:1280px}
 }
 /* Tablets: the tab bar sits inside the glass header, so it takes no glass of its own (no glass on glass) */
-@media (min-width:761px) and (max-width:999px){.tabrow.lg{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}}
+@media (min-width:761px) and (max-width:999px){.tabrow.lg{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}.tabrow.lg::after{display:none}}
 /* Phones: a floating tab bar at the bottom, within reach of the thumb */
 @media (max-width:760px){
   :root{--bar:52px}
@@ -428,6 +473,8 @@ html[lang=fa] .sh-b{line-height:1.8}
   .hscroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding:4px 16px}.hscroll::-webkit-scrollbar{display:none}.hscroll .chip{flex:none}
 }
 @media (max-width:440px){.clock [data-i=irst]{display:none}}
+/* Phones, sections other than the overview: the one-line status keeps the level word and the freshness pill; its label is read out only */
+@media (max-width:760px){html:not([data-tab=overview]) #lvlk{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
 /* Larger text on a narrow screen (em media queries follow the reader's text size, so a 390 px phone
    reaches this from about 125 % text): the three-column figures stack, one row each, so nothing is cut */
 @media (max-width:21em){
@@ -438,7 +485,12 @@ html[lang=fa] .sh-b{line-height:1.8}
 }
 @media (max-width:350px){.clock{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-@media (prefers-reduced-transparency:reduce){.lg,dialog.sheet,.leaflet-bar,.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--bg-cell)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
-@media (prefers-contrast:more){.lg,dialog.sheet,.leaflet-bar,.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--bg-cell)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 0 0 1px var(--separator-2)!important}}
+/* Reduce Transparency and Increase Contrast: every glass surface is solid and the page background plain; Increase Contrast adds a border.
+   Small-memory devices and Data Saver (html.lg-lite, set before first paint) keep the glass look on solid cards, without backdrop blur */
+@media (prefers-reduced-transparency:reduce){.lg,.panel,details.box,.topbg,dialog.sheet,.leaflet-bar,.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--bg-cell)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}body::before{display:none}}
+@media (prefers-contrast:more){.lg,.panel,details.box,.topbg,dialog.sheet,.leaflet-bar,.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--bg-cell)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 0 0 1px var(--separator-2)!important}
+  .lg::after,.panel::after,details.box::after{display:none}body::before{display:none}
+  .ib,.srct,.onmap,.more,.chip,.refs a,.hreset,.fll button,.seg,.search{background:var(--fill-2);box-shadow:0 0 0 1px var(--separator-2)}}
+.lg-lite .panel,.lg-lite details.box{background:var(--bg-cell);-webkit-backdrop-filter:none;backdrop-filter:none}
 @media (forced-colors:active){.tab[aria-selected=true]{outline:2px solid Highlight}.seg button[aria-pressed=true],.chip[aria-pressed=true]{outline:2px solid Highlight}}
-@media print{.top,.tabrow,.ctrls,.mapbtn,.onmap,.ib,.srct{display:none}.src,.refs{display:block!important}.tp{display:block!important}body{background:#fff;color:#000}}
+@media print{.top,.tabrow,.ctrls,.mapbtn,.onmap,.ib,.srct,body::before{display:none}.panel,details.box{box-shadow:none;background:none}.src,.refs{display:block!important}.tp{display:block!important}body{background:#fff;color:#000}}

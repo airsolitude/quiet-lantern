@@ -4,6 +4,7 @@ public/index.html  - dashboard (English / Persian, light / dark), rendered clien
                      with the stylesheet and scripts in site/app/ inlined where the template names them
 public/vendor/     - self-hosted Leaflet (map), uPlot (chart) and the Persian font, all loaded on demand
 public/map.html    - the self-contained offline map (mesh_map_offline.html), download only
+public/sw.js       - keeps a copy of the page and its latest data in the browser, so it opens without internet
 public/data/*.json - the raw data behind the page (flights.json loads with the Map tab only)
 """
 import json
@@ -45,7 +46,7 @@ def deadline_iso(s):
 # Reports often carry their own time line ("13:22 local time | 09:52 Universal Time (UTC)"); the page shows the time already
 _D = r"[0-9\u06f0-\u06f9]{1,2}:[0-9\u06f0-\u06f9]{2}"
 STAMP = re.compile(_D + r"\s*(?:local time|\u0628\u0647 \u0648\u0642\u062a \u0645\u062d\u0644\u06cc)\s*[|\u060c,]?\s*(?:" + _D +
-                   r"\s*(?:Universal Time|UTC|\u0628\u0647 \u0648\u0642\u062a \u062c\u0647\u0627\u0646\u06cc)\s*(?:\(UTC\))?)?", re.I)
+                   r"\s*(?:(?:Coordinated\s+)?Universal Time|UTC|\u0628\u0647 \u0648\u0642\u062a \u062c\u0647\u0627\u0646\u06cc)\s*(?:\(UTC\))?)?", re.I)
 
 
 FA_TEXT = re.compile(r"[\u0600-\u06ff]")
@@ -259,6 +260,7 @@ def main():
     with open(os.path.join(SITE, "template.html"), encoding="utf-8") as f:
         page = minify(expand(f.read())).replace("__STATUS__", enc(status)).replace("__DATA__", enc(payload))
     shutil.copytree(os.path.join(SITE, "vendor"), os.path.join(PUB, "vendor"), dirs_exist_ok=True)
+    shutil.copy(os.path.join(SITE, "sw.js"), os.path.join(PUB, "sw.js"))
     with open(os.path.join(PUB, "index.html"), "w", encoding="utf-8") as f:
         f.write(page)
     # Small file the open page polls to learn that newer data is published
