@@ -20,9 +20,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23f5a524'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23f5a524' stroke-opacity='.45' stroke-width='2'/%3E%3C/svg%3E">
 <script>
-/* Before first paint: language and the open section (from the address, else the last one used).
-   Light and dark follow the system appearance; an old saved theme choice is cleared */
-(function(){var d=document.documentElement,s=localStorage;s.removeItem("utm_theme");
+/* Before first paint: language, appearance and the open section (from the address, else the last one used).
+   Appearance is Auto (follows the system) unless the reader chose Light or Dark; that choice stays in this browser */
+(function(){var d=document.documentElement,s=localStorage,th=s.getItem("utm_theme");
+if(th==="light"||th==="dark"){d.dataset.theme=th;var c=th==="dark"?"#1c1d20":"#ecebe7",m=document.querySelectorAll("meta[name=theme-color]");for(var i=0;i<m.length;i++)m[i].content=c;}
 var l=s.getItem("utm_lang")||((navigator.language||"").indexOf("fa")===0?"fa":"en");d.lang=l;d.dir=l==="fa"?"rtl":"ltr";
 var TABS={overview:1,map:1,reports:1,news:1,about:1},SUB={prepare:"overview",signals:"overview",forecast:"overview",accuracy:"about",method:"about",privacy:"about",disclaimer:"about",license:"about"};
 var h=location.hash.slice(1);d.dataset.tab=TABS[h]?h:SUB[h]||(TABS[s.getItem("utm_tab")]?s.getItem("utm_tab"):"overview");})();
@@ -45,9 +46,14 @@ var h=location.hash.slice(1);d.dataset.tab=TABS[h]?h:SUB[h]||(TABS[s.getItem("ut
   --separator:#dcdbd6;--separator-2:#c9c8c2;
   --fill-2:rgba(120,120,128,0.12);--seg-on:#fdfcfa;--material:rgba(248,247,244,0.84);
   --accent:#0066cc;--accent-fill:#0062c4;--accent-text:#0058b0;
-  --orange:#954300;--red:#b8001a;--green:#1b6e30;
+  /* Navigation accent (sidebar, tab bar, appearance): orange, kept apart from the amber of the Elevated state */
+  --nav:#994400;
+  --amber:#8c5f0e;--red:#b8001a;--green:#1b6e30;
+  /* Liquid Glass on the navigation and controls layer: translucent fill, blur, saturation, a specular rim */
+  --glass:rgba(248,247,244,0.82);--glass-thick:rgba(248,247,244,0.9);--glass-hi:rgba(255,255,255,0.85);--glass-hi-2:rgba(255,255,255,0.4);--glass-edge:rgba(0,0,0,0.08);--glass-shadow:0 8px 24px rgba(0,0,0,0.12);
 }
-/* Dark: charcoal night, follows the system appearance */
+:root[data-theme="light"]{color-scheme:light}
+/* Dark: charcoal night. Follows the system appearance (Auto), or the reader's choice of Dark */
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg-grouped:#1c1d20;--bg-cell:#2a2b2f;--bg-2:#242528;
@@ -55,12 +61,26 @@ var h=location.hash.slice(1);d.dataset.tab=TABS[h]?h:SUB[h]||(TABS[s.getItem("ut
     --separator:#3b3c41;--separator-2:#4d4e54;
     --fill-2:rgba(120,120,128,0.16);--seg-on:#5b5c62;--material:rgba(42,43,47,0.84);
     --accent:#4ea3ff;--accent-fill:#0a68c8;--accent-text:#64b1ff;
-    --orange:#f29a2e;--red:#ff7468;--green:#4cc96a;
+    --nav:#ff9955;
+    --amber:#ebb34b;--red:#ff7468;--green:#4cc96a;
+    --glass:rgba(42,43,47,0.82);--glass-thick:rgba(42,43,47,0.9);--glass-hi:rgba(255,255,255,0.24);--glass-hi-2:rgba(255,255,255,0.1);--glass-edge:rgba(255,255,255,0.06);--glass-shadow:0 8px 24px rgba(0,0,0,0.4);
   }
 }
+:root[data-theme="dark"]{
+    color-scheme:dark;
+    --bg-grouped:#1c1d20;--bg-cell:#2a2b2f;--bg-2:#242528;
+    --label:#e6e6e3;--label-2:#aaaaaf;--label-3:#9d9da3;--placeholder:#a5a5aa;
+    --separator:#3b3c41;--separator-2:#4d4e54;
+    --fill-2:rgba(120,120,128,0.16);--seg-on:#5b5c62;--material:rgba(42,43,47,0.84);
+    --accent:#4ea3ff;--accent-fill:#0a68c8;--accent-text:#64b1ff;
+    --nav:#ff9955;
+    --amber:#ebb34b;--red:#ff7468;--green:#4cc96a;
+    --glass:rgba(42,43,47,0.82);--glass-thick:rgba(42,43,47,0.9);--glass-hi:rgba(255,255,255,0.24);--glass-hi-2:rgba(255,255,255,0.1);--glass-edge:rgba(255,255,255,0.06);--glass-shadow:0 8px 24px rgba(0,0,0,0.4);
+}
 /* Increase Contrast */
-@media (prefers-contrast: more){:root{--label-2:#3f3f43;--label-3:#46464a;--placeholder:#46464a;--separator:#a9a8a2;--separator-2:#8d8c86}}
-@media (prefers-contrast: more) and (prefers-color-scheme: dark){:root:not([data-theme="light"]){--label-2:#d0d0d4;--label-3:#c4c4c8;--placeholder:#c4c4c8;--separator:#626369;--separator-2:#7a7b82}}
+@media (prefers-contrast: more){:root{--label-2:#3f3f43;--label-3:#46464a;--placeholder:#46464a;--separator:#a9a8a2;--separator-2:#8d8c86;--nav:#7a3600}}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark){:root:not([data-theme="light"]){--label-2:#d0d0d4;--label-3:#c4c4c8;--placeholder:#c4c4c8;--separator:#626369;--separator-2:#7a7b82;--nav:#ffb27f}}
+@media (prefers-contrast: more){:root[data-theme="dark"]{--label-2:#d0d0d4;--label-3:#c4c4c8;--placeholder:#c4c4c8;--separator:#626369;--separator-2:#7a7b82;--nav:#ffb27f}}
 @media (min-width:900px){:root{--fs-h:1.375rem;--fs-n:2.125rem;--fs-lt:2.75rem}}
 html[lang=fa]{--sans:-apple-system,BlinkMacSystemFont,"SF Arabic","UTM Fa","Segoe UI",Roboto,Tahoma,sans-serif;--fs-tab:.8125rem}
 
@@ -86,9 +106,16 @@ p,li{text-wrap:pretty}
 
 /* Header: brand, Tehran time and language on a bar of material over the content.
    Sections: a floating tab bar at the bottom on phones, a tab bar at the top on tablets, a sidebar on wide screens */
-.top{position:sticky;top:0;z-index:1000;border-block-end:1px solid var(--separator);padding-top:env(safe-area-inset-top)}
-/* The material sits on a layer of its own, so the fixed tab bar and sidebar inside the header stay fixed to the window */
-.top::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--material);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%)}
+.top{position:sticky;top:0;z-index:1000;padding-top:env(safe-area-inset-top)}
+/* Liquid Glass (after iyinchao/liquid-glass-studio): on the navigation and controls layer only, never on content.
+   Every browser gets the frosted base: translucent fill, blur, saturation and a specular rim lit from the top left,
+   with the far edge catching a weaker highlight. Chromium also gets edge refraction with a slight colour split,
+   from a displacement map drawn by the script below. Reduce Transparency and Increase Contrast make it solid */
+.lg{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);
+  box-shadow:inset 1px 1px 0 var(--glass-hi),inset -1px -1px 0 var(--glass-hi-2),0 0 0 .5px var(--glass-edge)}
+.lg.float{box-shadow:inset 1px 1px 0 var(--glass-hi),inset -1px -1px 0 var(--glass-hi-2),0 0 0 .5px var(--glass-edge),var(--glass-shadow)}
+/* The header's glass sits on a layer of its own, so the fixed tab bar and sidebar inside the header stay fixed to the window */
+.topbg{position:absolute;inset:0;z-index:-1;box-shadow:inset 0 -1px 0 var(--glass-edge),inset 0 1px 0 var(--glass-hi-2)}
 .bar{display:flex;align-items:center;gap:16px;min-height:var(--bar)}
 .brand{margin:0;font-size:min(var(--fs-b),24px);font-weight:600;letter-spacing:-.01em;line-height:1.15;white-space:nowrap;display:flex;align-items:center;gap:10px}
 .brand svg{width:24px;height:24px;flex:none}
@@ -96,11 +123,16 @@ p,li{text-wrap:pretty}
 .clock{display:flex;gap:14px;font-size:min(var(--fs-s),20px);color:var(--label-2);white-space:nowrap;margin-inline-start:auto}
 .clock>span{display:inline-flex;gap:5px;unicode-bidi:isolate}.clock b{font-weight:400;color:var(--label)}
 .ctrls{display:flex;gap:8px;align-items:center}
+.hbtn{all:unset;cursor:pointer;display:none;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;color:var(--nav);box-sizing:border-box}
+.hbtn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7}
+.hbtn svg path{fill:currentColor;stroke:none}
 /* Segmented control: a tinted track with the chosen segment raised; each segment keeps a 44 pt hit region */
 .seg{display:inline-flex;gap:2px;padding:2px;border-radius:10px;background:var(--fill-2)}
 .seg button{all:unset;position:relative;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:32px;padding:0 12px;border-radius:8px;font-size:min(var(--fs-s),20px);font-weight:500;color:var(--label);box-sizing:border-box}
 .seg button::before{content:"";position:absolute;inset:-6px -1px}
 .seg button[aria-pressed=true]{background:var(--seg-on);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.14)}
+/* On the glass header the chosen segment is a small lens: the same specular rim as the glass around it */
+.top .seg button[aria-pressed=true]{box-shadow:inset 1px 1px 0 var(--glass-hi),inset -1px -1px 0 var(--glass-hi-2),0 1px 2px rgba(0,0,0,.14)}
 .seg button:focus-visible{outline-offset:1px}
 
 /* Tabs: labels stay a fixed size when text is enlarged, as the tab titles of a tabbed window do */
@@ -109,15 +141,26 @@ p,li{text-wrap:pretty}
 .tab{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;text-decoration:none;color:var(--label-2);font-size:min(var(--fs-s),17px);font-weight:600;white-space:nowrap;cursor:pointer}
 .tab svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;flex:none}
 .tab:hover{color:var(--label)}
-.tab[aria-selected=true]{color:var(--accent-text);background:var(--fill-2)}
+.tab[aria-selected=true]{color:var(--nav);background:var(--fill-2);box-shadow:inset 0 1px 0 var(--glass-hi-2)}
 .tab[aria-selected=true] svg{fill:currentColor;fill-opacity:.22;stroke-width:1.9}
-.tab:focus-visible{outline-offset:-3px}
+.tab:focus-visible{outline-offset:-3px;outline-color:var(--nav)}
 
 main{padding-block:16px 32px}
 .panel{background:var(--bg-cell);border-radius:var(--r);padding:20px;min-width:0}
-.ph{display:flex;align-items:baseline;justify-content:space-between;gap:6px 12px;margin-bottom:12px;flex-wrap:wrap}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;margin-bottom:12px;flex-wrap:wrap}
+/* Secondary text lives behind an explicit tap: an info button opens a sheet, a Sources toggle shows the source lines */
+.pa{display:inline-flex;align-items:center;gap:10px;margin-inline-start:auto}
+.ib{all:unset;position:relative;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--fill-2);color:var(--accent-text);box-sizing:border-box}
+.ib::before{content:"";position:absolute;inset:-8px}
+.ib svg{width:18px;height:18px;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;fill:none}
+.ib svg circle{fill:currentColor;stroke:none}
+.ib:hover{background:var(--separator)}
+.srct{all:unset;position:relative;cursor:pointer;display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:999px;background:var(--fill-2);color:var(--accent-text);font-size:var(--fs-s);font-weight:500;box-sizing:border-box;white-space:nowrap}
+.srct::before{content:"";position:absolute;inset:-6px 0}
+.srct[aria-pressed=true]{background:var(--accent-fill);color:#fff;font-weight:600}
+.panel:not(.src-on) .src,.panel:not(.src-on) .refs{display:none}
 .ph h2{margin:0;font-size:var(--fs-h);font-weight:600;letter-spacing:-.01em;line-height:1.3}
-.ph .sub{font-size:var(--fs-s);color:var(--label-2)}
+.ph .sub{font-size:var(--fs-s);color:var(--amber);font-weight:600}.ph .sub:empty{display:none}
 .note{font-size:var(--fs-s);color:var(--label-2);margin:12px 0 0;line-height:1.6;max-width:68ch}
 html[lang=fa] .note{line-height:1.8}
 .empty{color:var(--label-2);font-size:var(--fs-s);padding:8px 0}
@@ -139,21 +182,22 @@ html[lang=fa] .lvl{line-height:1.3;margin-block:2px 4px}
 .fact+.fact{padding-inline-start:12px;border-inline-start:1px solid var(--separator)}
 .fact dt{font-size:var(--fs-s);color:var(--label-2);line-height:1.35;display:flex;align-items:flex-start;gap:6px}
 .fact dt i{width:8px;height:8px;flex:none;margin-top:.4em;background:var(--separator-2)}
-.fact.alert dt i{background:var(--red)}.fact.watch dt i{background:var(--orange)}
+.fact.alert dt i{background:var(--red)}.fact.watch dt i{background:var(--amber)}
 .fact dd{margin:auto 0 0;padding-top:2px;font-size:var(--fs-n);font-weight:600;line-height:1.2}
 .fact.alert dd{color:var(--red)}
 .notices{display:none;flex-wrap:wrap;gap:8px}
 .ntc{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:2px 10px;border:1px solid var(--separator-2);border-radius:var(--r-s);font-size:var(--fs-s);text-decoration:none}
 .ntc i{width:8px;height:8px;flex:none;background:var(--label-3)}
 .ntc.alert{border-color:var(--red)}.ntc.alert i{background:var(--red)}
-.ntc.watch{border-color:var(--orange)}.ntc.watch i{background:var(--orange)}
+.ntc.watch{border-color:var(--amber)}.ntc.watch i{background:var(--amber)}
 .ntc.ok{color:var(--label-2)}
 a.ntc::before{content:"";position:absolute;inset:-5px 0}
-.meta{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;margin-top:8px;font-size:var(--fs-m);color:var(--label-2)}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;margin-top:8px}
+.meta:empty,.meta:not(:has(:not([hidden]))){display:none}
 .meta .linkbtn{font-size:var(--fs-b)}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-s);font-weight:600;padding:2px 8px;border:1px solid var(--separator-2);border-radius:999px;color:var(--label)}
 .pill .dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
-.pill.stale .dot{background:var(--orange)}.pill.off .dot{background:var(--red)}
+.pill.stale .dot{background:var(--amber)}.pill.off .dot{background:var(--red)}
 .newdata{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:var(--r-s);font-size:var(--fs-s);font-weight:600;background:var(--accent-fill);color:#fff}
 @media (min-width:900px){
   html[data-tab=overview] .status{grid-template-columns:minmax(0,1fr) minmax(260px,340px);padding:24px 28px}
@@ -206,7 +250,6 @@ html:not([data-tab=overview]) .meta{margin-top:0}
 /* Panels: only the selected one is shown, before and after script runs */
 .tp{display:none;margin-top:14px}
 html[data-tab=overview] #p-overview,html[data-tab=map] #p-map,html[data-tab=reports] #p-reports,html[data-tab=news] #p-news,html[data-tab=about] #p-about{display:block}
-html[data-tab=map] footer{display:none}
 .grid{display:grid;gap:14px}
 .ov{align-items:start;grid-template-columns:minmax(0,1fr);grid-template-areas:"latest" "sig" "odds" "hist"}
 @media (min-width:1000px){.ov{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-areas:"sig latest" "odds latest" "hist hist"}}
@@ -222,7 +265,7 @@ html[data-tab=map] footer{display:none}
 .sig .v small{font-size:var(--fs-s);font-weight:400;color:var(--label-2);margin-inline-start:4px}
 .sig .st{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-s);color:var(--label-2);white-space:nowrap}
 .sig .st i{width:8px;height:8px;flex:none;background:var(--green)}
-.sig.watch .st{color:var(--label)}.sig.watch .st i{background:var(--orange)}
+.sig.watch .st{color:var(--label)}.sig.watch .st i{background:var(--amber)}
 .sig.alert .st{color:var(--label);font-weight:600}.sig.alert .st i{background:var(--red)}
 .sig.alert .v{color:var(--red)}
 details.prep{margin-top:14px;border-top:1px solid var(--separator)}
@@ -299,16 +342,21 @@ html[lang=fa] .desc{line-height:1.75}
 .mapbar h2{margin:0;font-size:var(--fs-h);font-weight:600}
 .mapc{position:relative;height:clamp(320px,calc(100svh - 330px),1000px);border:1px solid var(--separator);border-radius:var(--r);overflow:hidden;background:var(--bg-2);contain:strict}
 .mapc.full{position:fixed;inset:0;z-index:2000;height:auto;border-radius:0;border:0}
-.mapbtn{all:unset;position:absolute;z-index:1001;top:116px;left:10px;cursor:pointer;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:var(--bg-cell);border:1px solid var(--separator-2);border-radius:var(--r-s)}
+.mapbtn{all:unset;position:absolute;z-index:1001;top:118px;left:10px;cursor:pointer;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:14px}
+.mapbtn.lg{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);
+  box-shadow:inset 1px 1px 0 var(--glass-hi),inset -1px -1px 0 var(--glass-hi-2),0 0 0 .5px var(--glass-edge),var(--glass-shadow)}
 .mapbtn svg{width:18px;height:18px;stroke:var(--label);fill:none;stroke-width:1.7}
 .mapalt{font-size:var(--fs-s);color:var(--label-2);margin:6px 0 0}.mapalt .linkbtn{font-size:var(--fs-s);min-height:40px}
 .leaflet-tile-pane{filter:brightness(.95) saturate(.85)}
-@media (prefers-color-scheme: dark){.leaflet-tile-pane{filter:invert(.88) hue-rotate(180deg) contrast(.92) saturate(.55)}}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .leaflet-tile-pane{filter:invert(.88) hue-rotate(180deg) contrast(.92) saturate(.55)}}
+[data-theme="dark"] .leaflet-tile-pane{filter:invert(.88) hue-rotate(180deg) contrast(.92) saturate(.55)}
 .leaflet-container{font:var(--fs-s)/1.5 var(--sans)!important;background:var(--bg-2)!important}
-.leaflet-bar{border:1px solid var(--separator-2)!important;border-radius:var(--r-s)!important;overflow:hidden;box-shadow:none!important}
-.leaflet-bar a{background:var(--bg-cell)!important;color:var(--label)!important;border-bottom:1px solid var(--separator)!important;width:44px!important;height:44px!important;line-height:44px!important;font:400 1.25rem/44px var(--sans)!important}
-.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--bg-cell)!important;color:var(--label)!important;box-shadow:none!important;border:1px solid var(--separator-2)}
-.leaflet-popup-content-wrapper{border-radius:var(--r-s)!important}
+.leaflet-bar{border:0!important;border-radius:14px!important;overflow:hidden;background:var(--glass)!important;-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);
+  box-shadow:inset 1px 1px 0 var(--glass-hi),inset -1px -1px 0 var(--glass-hi-2),0 0 0 .5px var(--glass-edge),var(--glass-shadow)!important}
+.leaflet-bar a{background:transparent!important;color:var(--label)!important;border-bottom:1px solid var(--separator)!important;width:44px!important;height:44px!important;line-height:44px!important;font:400 1.25rem/44px var(--sans)!important}
+.leaflet-bar a:last-child{border-bottom:0!important}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--glass-thick)!important;-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);color:var(--label)!important;box-shadow:inset 1px 1px 0 var(--glass-hi),0 0 0 .5px var(--glass-edge),var(--glass-shadow)!important}
+.leaflet-popup-content-wrapper{border-radius:16px!important}
 .leaflet-popup-content{margin:12px 14px!important}
 .leaflet-control-attribution{background:var(--bg-cell)!important;color:var(--label-2)!important;font-size:var(--fs-m)!important}
 .leaflet-control-attribution a{color:var(--label-2)!important}
@@ -316,12 +364,12 @@ html[lang=fa] .desc{line-height:1.75}
 .flm{width:10px;height:10px;box-sizing:border-box;transform:rotate(45deg);background:var(--bg-cell);border:2px solid var(--label);box-shadow:0 0 0 1.5px var(--bg-cell)}
 .fls{margin-top:14px}
 .fll{list-style:none;margin:0;padding:0}
-.fll li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-top:1px solid var(--separator);font-size:var(--fs-b)}
+.fll li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px;padding:10px 0;border-top:1px solid var(--separator);font-size:var(--fs-b)}
 .fll li:first-child{border-top:0}
 .fll .w{font-size:var(--fs-s);color:var(--label-2)}
-.fll .m{grid-column:1/-1;font-size:var(--fs-m);color:var(--label-2)}
+
 .fll button{all:unset;cursor:pointer;color:var(--accent-text);font-size:var(--fs-s);min-height:44px;min-width:44px;justify-content:center;display:inline-flex;align-items:center}
-.sig .b.dl{color:var(--orange)}
+.sig .b.dl{color:var(--amber)}
 .sig.info.ok .st i{background:var(--label-3)}
 .flc{margin-inline-start:auto;align-self:center}.pop .m{color:var(--label-2);font-size:var(--fs-m);margin-top:4px}
 
@@ -339,12 +387,12 @@ html[lang=fa] .desc{line-height:1.75}
 .refs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .refs a{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:32px;font-size:var(--fs-m);color:var(--accent-text);text-decoration:none;background:var(--fill-2);border-radius:8px;padding:0 10px}
 .refs a::before{content:"";position:absolute;inset:-6px 0}
-.kd{font-size:var(--fs-m);font-weight:600;border-radius:4px;padding:0 6px;margin-inline-end:6px;color:var(--label-2);border:1px solid var(--separator-2)}
+.kd{font-size:var(--fs-m);font-weight:600;border-radius:4px;padding:0 6px;margin-inline-end:8px;color:var(--label-2);border:1px solid var(--separator-2);white-space:nowrap;vertical-align:.1em}
 .kd.official{color:var(--accent-text);border-color:var(--accent-text)}
-.kd.state_media{color:var(--orange);border-color:var(--orange)}
+.kd.state_media{color:var(--amber);border-color:var(--amber)}
 .kd.osint{color:var(--green);border-color:var(--green)}
-.tag{font-size:var(--fs-m);font-weight:600;color:var(--orange);border:1px solid var(--orange);border-radius:4px;padding:0 6px;margin-inline-start:6px}
-.st .pt{display:block}
+.tag{font-size:var(--fs-m);font-weight:600;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-inline-start:6px}
+.st .pt{display:inline}
 
 /* About */
 details.box{background:var(--bg-cell);border-radius:var(--r);margin:0 0 10px}
@@ -356,40 +404,51 @@ summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--labe
 details[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
 details.box .body{padding:0 20px 16px;color:var(--label-2);font-size:var(--fs-b);max-width:72ch}
 details .body p{margin:0 0 10px}details .body a{color:var(--accent-text)}
+.ah{margin:4px 0 6px;font-size:var(--fs-h);font-weight:600}
 .alinks{display:flex;flex-wrap:wrap;gap:4px 20px;margin:0 0 14px}
 .alinks a{display:inline-flex;align-items:center;gap:.3em;min-height:44px;color:var(--accent-text);font-weight:400;text-decoration:none}
-footer{padding:8px 0 max(28px,env(safe-area-inset-bottom));font-size:var(--fs-s);color:var(--label-2)}
-footer a{color:var(--label-2)}
+/* Sheet: the info and appearance popover, on glass. A bottom sheet on phones, centred on wider screens */
+dialog.sheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,560px);max-width:100%;max-height:min(86svh,760px);padding:0 0 max(16px,env(safe-area-inset-bottom));border:0;border-radius:26px 26px 0 0;color:var(--label);background:var(--glass-thick);overflow:auto;overscroll-behavior:contain}
+dialog.sheet::backdrop{background:rgba(0,0,0,.28)}
+.sh-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 12px 4px;padding-inline-start:20px}
+.sh-hd h2{margin:0;font-size:var(--fs-h);font-weight:600;line-height:1.3}
+.sh-x{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border-radius:50%}
+.sh-x i{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--fill-2)}
+.sh-x svg{width:14px;height:14px;stroke:var(--label);stroke-width:2.2;stroke-linecap:round;fill:none}
+.sh-b{padding:4px 20px 8px;font-size:var(--fs-b);line-height:1.6;max-width:68ch}
+html[lang=fa] .sh-b{line-height:1.8}
+.sh-b p{margin:0 0 12px}.sh-b a{color:var(--accent-text)}
+.sh-b ul{list-style:none;margin:0 0 14px;padding:0}.sh-b li{padding:9px 0;border-top:1px solid var(--separator)}.sh-b li:first-child{border-top:0}
+.sh-b li b{font-weight:600}.sh-b .dim{color:var(--label-2)}
+.sh-b .seg{display:flex;margin:4px 0 14px}.sh-b .seg button{flex:1;min-height:40px}
+.sh-b .linkbtn{display:flex}
+@media (min-width:761px){dialog.sheet{inset:0;margin:auto;border-radius:24px;max-height:min(80vh,720px);padding-bottom:12px}}
 
 /* Wide screens: the sections move to a sidebar on the leading edge */
 @media (min-width:1000px){
   html{scroll-padding-block:calc(var(--bar) + 16px) 16px}
   .top .wrap{max-width:none;padding-inline:24px}
-  .tabrow{position:fixed;top:calc(var(--bar) + 1px);bottom:0;inset-inline-start:0;z-index:900;width:var(--side);padding:16px 12px;background:var(--bg-grouped);border-inline-end:1px solid var(--separator);overflow-y:auto}
-  .tabs{flex-direction:column;justify-content:flex-start;gap:2px;max-width:none;padding:0}
+  .tabrow{position:fixed;top:calc(var(--bar) + 12px);bottom:12px;inset-inline-start:12px;z-index:900;width:calc(var(--side) - 24px);padding:12px 8px;border-radius:22px;overflow-y:auto}
+  .top .tabs{flex-direction:column;justify-content:flex-start;gap:2px;max-width:none;padding:0}
   .tab{min-height:40px;padding:0 12px;border-radius:10px;font-size:min(var(--fs-b),20px);font-weight:500;color:var(--label)}
-  .tab svg{color:var(--accent-text)}
+  .tab svg{color:var(--nav)}
   .tab:hover{background:var(--fill-2)}
-  .tab[aria-selected=true]{color:var(--label);font-weight:600}
+  .tab[aria-selected=true]{color:var(--nav);font-weight:600}
   main.wrap{margin-inline:var(--side) auto;max-width:1240px;padding-inline:32px}
-  footer{margin-inline-start:var(--side)}
-  footer .wrap{margin-inline:0;max-width:1240px;padding-inline:32px}
 }
-@media (max-width:820px){
-  .clock .ud,.clock .dt{display:none}
-}
+/* Tablets: the tab bar sits inside the glass header, so it takes no glass of its own (no glass on glass) */
+@media (min-width:761px) and (max-width:999px){.tabrow.lg{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}}
 /* Phones: a floating tab bar at the bottom, within reach of the thumb */
 @media (max-width:760px){
   :root{--bar:52px}
   html{scroll-padding-block:calc(var(--bar) + 12px) 104px}
   .bar{gap:10px}
-  .brand small{display:none}
-  .tabrow{position:fixed;inset-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right));inset-block-end:calc(8px + env(safe-area-inset-bottom));z-index:1500;max-width:520px;margin-inline:auto;padding:4px;background:var(--material);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border:1px solid var(--separator);border-radius:32px}
+  .ctrls .thg{display:none}.hbtn{display:inline-flex}
+  .tabrow{position:fixed;inset-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right));inset-block-end:calc(8px + env(safe-area-inset-bottom));z-index:1500;max-width:520px;margin-inline:auto;padding:4px;border-radius:32px}
   .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;width:100%;padding:0}
   .tab{flex-direction:column;justify-content:center;gap:2px;min-height:54px;padding:4px 2px;border-radius:26px;font-size:min(var(--fs-tab),14px);font-weight:600;line-height:1.15;text-align:center;white-space:normal}
   .tab svg{width:24px;height:24px}
   main{padding-block:12px 104px}
-  footer{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
   .panel{padding:16px}
   .status{grid-template-columns:minmax(0,1fr)}
   .sig{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}
@@ -410,22 +469,26 @@ footer a{color:var(--label-2)}
 }
 @media (max-width:350px){.clock{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-@media (prefers-reduced-transparency:reduce){.top::before,.tabrow{background:var(--bg-cell);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-reduced-transparency:reduce){.lg,dialog.sheet,.leaflet-bar,.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--bg-cell)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+@media (prefers-contrast:more){.lg,dialog.sheet,.leaflet-bar,.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--bg-cell)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 0 0 1px var(--separator-2)!important}}
 @media (forced-colors:active){.tab[aria-selected=true]{outline:2px solid Highlight}.seg button[aria-pressed=true],.chip[aria-pressed=true]{outline:2px solid Highlight}}
-@media print{.top,.tabrow,.ctrls,.mapbtn,.onmap{display:none}.tp{display:block!important}body{background:#fff;color:#000}}
+@media print{.top,.tabrow,.ctrls,.mapbtn,.onmap,.ib,.srct{display:none}.src,.refs{display:block!important}.tp{display:block!important}body{background:#fff;color:#000}}
 </style>
 </head>
 <body>
 <a class="skip" href="#main" data-i="skip"></a>
 <header class="top">
+  <div class="topbg lg" data-lg="bar" aria-hidden="true"></div>
   <div class="wrap bar">
-    <h1 class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#111"/><circle cx="16" cy="16" r="5" fill="#f5a524"/><circle cx="16" cy="16" r="10" fill="none" stroke="#f5a524" stroke-opacity=".45" stroke-width="2"/></svg><span><span data-i="brand" translate="no">Quiet Lantern</span><small data-i="tagline"></small></span></h1>
-    <div class="clock" aria-hidden="true"><span class="dt" id="date"></span><span><span data-i="irst"></span><b id="ct"></b></span><span class="ud">UTC<b id="cu"></b></span></div>
+    <h1 class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#111"/><circle cx="16" cy="16" r="5" fill="#f5a524"/><circle cx="16" cy="16" r="10" fill="none" stroke="#f5a524" stroke-opacity=".45" stroke-width="2"/></svg><span data-i="brand" translate="no">Quiet Lantern</span></h1>
+    <div class="clock" aria-hidden="true"><span><span data-i="irst"></span><b id="ct"></b></span></div>
     <div class="ctrls">
+      <div class="seg thg" role="group" data-ia="th_aria"><button data-th="auto" data-i="th_auto"></button><button data-th="light" data-i="th_light"></button><button data-th="dark" data-i="th_dark"></button></div>
+      <button class="hbtn" id="thbtn" data-info="theme" data-ia="th_aria"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z"/></svg></button>
       <div class="seg" role="group" id="langg"><button data-l="fa" lang="fa">فا</button><button data-l="en" lang="en">En</button></div>
     </div>
   </div>
-  <div class="tabrow"><div class="wrap tabs" role="tablist" id="tabs">
+  <div class="tabrow lg float" data-lg="nav"><div class="wrap tabs" role="tablist" id="tabs">
     <a class="tab" role="tab" id="t-overview" href="#overview" data-tab="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.5" height="9" rx="1"/><rect x="13.5" y="3" width="7.5" height="5" rx="1"/><rect x="3" y="15" width="7.5" height="6" rx="1"/><rect x="13.5" y="11" width="7.5" height="10" rx="1"/></svg><span data-i="tab_overview"></span></a>
     <a class="tab" role="tab" id="t-map" href="#map" data-tab="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.5v13.5L9 17.5l6 2.5 6-2.5V4L15 6.5 9 4zM9 4v13.5M15 6.5V20"/></svg><span data-i="tab_map"></span></a>
     <a class="tab" role="tab" id="t-reports" href="#reports" data-tab="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/></svg><span data-i="tab_reports"></span></a>
@@ -437,7 +500,7 @@ footer a{color:var(--label-2)}
 <main class="wrap" id="main" tabindex="-1">
   <section class="panel status" id="status" aria-labelledby="lvlk">
     <div>
-      <div class="k"><span id="lvlk" data-i="lvl_k"></span><span class="pill" id="pill"><span class="dot"></span><span id="pillt"></span></span></div>
+      <div class="k"><span id="lvlk" data-i="lvl_k"></span><span class="pill" id="pill"><span class="dot"></span><span id="pillt"></span></span><button class="ib" data-info="data" data-ih="data_h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.5v6.5"/><circle cx="12" cy="6.9" r="1.1"/></svg></button></div>
       <p class="lvl" id="lvl"></p>
       <p class="mean" id="mean"></p>
       <p class="sigsum" id="sigsum"></p>
@@ -445,7 +508,7 @@ footer a{color:var(--label-2)}
     <div class="fc" id="forecast" hidden></div>
     <div class="facts" id="facts" role="group" aria-labelledby="facts-h"></div>
     <div class="notices" id="notices"></div>
-    <div class="meta"><a class="linkbtn" href="#prepare" data-i="prep_h"></a><span id="upd"></span><button class="newdata" id="newdata" hidden data-i="newdata"></button></div>
+    <div class="meta"><a class="linkbtn" href="#prepare" data-i="prep_h"></a><button class="newdata" id="newdata" hidden data-i="newdata"></button></div>
   </section>
 
   <section class="tp" id="p-overview" role="tabpanel" aria-labelledby="t-overview">
@@ -462,6 +525,8 @@ const T={
   tab_overview:"Overview",tab_map:"Map",tab_reports:"Reports",tab_news:"News",tab_about:"About",tabs_aria:"Sections",lang_aria:"Language",
   live:"Live",stale:"Delayed",off:"No live feed",updated:"Data compiled",ago:"ago",min:"min",h:"h",d:"d",now:"just now",
   lvl_k:"Ground activity level",prep_h:"Preparedness steps",newdata:"New data · Refresh",
+  th_aria:"Appearance",th_auto:"Auto",th_light:"Light",th_dark:"Dark",info_l:"Details: {h}",close:"Close",data_h:"About this data",
+  live_d:"The data was compiled in the last two hours.",stale_d:"The latest data is more than two hours old.",off_d:"The live sources did not answer in the last run; this is the last saved data.",
   lv:{Low:"Low",Elevated:"Elevated",High:"High",Severe:"Severe"},
   mean:{Low:"Reported activity is near its usual level.",Elevated:"Reported activity is above its recent normal. Stay informed and review the preparedness steps.",
    High:"Reported activity is well above normal. Keep an emergency bag ready and follow official instructions.",Severe:"Reported activity is far above normal. Follow official civil-defence instructions now."},
@@ -472,7 +537,7 @@ const T={
   s_odds_us:"Market odds, US–Iran, 7 days",s_odds_il:"Market odds, Israel–Iran, 7 days",s_kinetic:"Kinetic reports, 24 h",s_evac:"Evacuation notices, 24 h",s_airspace:"Airspace notices, 24 h",s_tone:"Escalatory headlines, 24 h",
   latest_h:"Latest reports",all_rep:"All reports ({n})",verified:"Verified",onmap:"Map",onmap_l:"Show on map: {p}",feed_none:"No reports match.",
   fc_h:"Estimated chance of a new round of strikes",fcw:{"24h":"within 24 hours","7d":"within 7 days","30d":"within 30 days"},
-  fc_det:"Range and method",fc_est:"A statistical estimate from past patterns, not a certainty. Likely range: {r}.",
+  fc_det:"Range, drivers and method",fc_est:"A statistical estimate from past patterns, not a certainty. Likely range: {r}.",
   fc_24h:"24 hours",fc_7d:"7 days",fc_30d:"30 days",fc_rng:"range {a}–{b}",fc_rng2:"{a}–{b}",fc_old:"estimated {a}",fc_lt1:"under 1%",
   fc_l1:"A new round of strikes in the next 7 days looks unlikely, but it cannot be ruled out.",
   fc_l2:"A new round of strikes in the next 7 days is possible but not expected: about 1 in {n}.",
@@ -486,6 +551,8 @@ const T={
   tab_overview:"نمای کلی",tab_map:"نقشه",tab_reports:"گزارش‌ها",tab_news:"اخبار",tab_about:"درباره",tabs_aria:"بخش‌ها",lang_aria:"زبان",
   live:"زنده",stale:"با تأخیر",off:"بدون داده زنده",updated:"به‌روزرسانی داده",ago:"پیش",min:"دقیقه",h:"ساعت",d:"روز",now:"لحظاتی پیش",
   lvl_k:"سطح فعالیت میدانی",prep_h:"گام‌های آمادگی",newdata:"بارگذاری داده تازه",
+  th_aria:"ظاهر",th_auto:"خودکار",th_light:"روشن",th_dark:"تیره",info_l:"جزئیات: {h}",close:"بستن",data_h:"درباره این داده‌ها",
+  live_d:"داده‌ها در دو ساعت گذشته گردآوری شده‌اند.",stale_d:"تازه‌ترین داده بیش از دو ساعت پیش گردآوری شده است.",off_d:"منابع زنده در آخرین اجرا پاسخ ندادند؛ این آخرین داده ذخیره‌شده است.",
   lv:{Low:"پایین",Elevated:"افزایش‌یافته",High:"بالا",Severe:"بحرانی"},
   mean:{Low:"فعالیت گزارش‌شده نزدیک سطح معمول است.",Elevated:"فعالیت گزارش‌شده بالاتر از سطح عادی اخیر است. در جریان اخبار بمانید و گام‌های آمادگی را مرور کنید.",
    High:"فعالیت گزارش‌شده بسیار بالاتر از سطح عادی است. کیف اضطراری را آماده نگه دارید و از دستورهای رسمی پیروی کنید.",Severe:"فعالیت گزارش‌شده بسیار فراتر از سطح عادی است. همین حالا از دستورهای رسمی پدافند غیرعامل پیروی کنید."},
@@ -496,7 +563,7 @@ const T={
   s_odds_us:"برآورد بازار، آمریکا–ایران، ۷ روز",s_odds_il:"برآورد بازار، اسرائیل–ایران، ۷ روز",s_kinetic:"گزارش‌های درگیری، ۲۴ ساعت",s_evac:"هشدارهای تخلیه، ۲۴ ساعت",s_airspace:"اطلاعیه‌های حریم هوایی، ۲۴ ساعت",s_tone:"سرخط‌های تنش‌زا، ۲۴ ساعت",
   latest_h:"آخرین گزارش‌ها",all_rep:"همه گزارش‌ها ({n})",verified:"تأییدشده",onmap:"نقشه",onmap_l:"نمایش روی نقشه: {p}",feed_none:"گزارشی یافت نشد.",
   fc_h:"برآورد احتمال آغاز دور تازه‌ای از حملات",fcw:{"24h":"تا ۲۴ ساعت","7d":"تا ۷ روز","30d":"تا ۳۰ روز"},
-  fc_det:"بازه و روش",fc_est:"برآوردی آماری بر پایه الگوهای گذشته است، نه قطعی. بازه محتمل: {r}.",
+  fc_det:"بازه، عوامل و روش",fc_est:"برآوردی آماری بر پایه الگوهای گذشته است، نه قطعی. بازه محتمل: {r}.",
   fc_24h:"۲۴ ساعت",fc_7d:"۷ روز",fc_30d:"۳۰ روز",fc_rng:"بازه {a} تا {b}",fc_rng2:"{a} تا {b}",fc_old:"برآورد {a}",fc_lt1:"کمتر از ۱٪",
   fc_l1:"آغاز دور تازه‌ای از حملات در ۷ روز آینده بعید به نظر می‌رسد، اما منتفی نیست.",
   fc_l2:"آغاز دور تازه‌ای از حملات در ۷ روز آینده ممکن است، اما انتظار نمی‌رود: حدود ۱ از {n}.",
@@ -521,7 +588,7 @@ const fmtTime=(iso,opt)=>iso?dtf(loc(),{timeZone:"Asia/Tehran",...opt}).format(n
 function ago(iso){const m=Math.round((Date.now()-new Date(iso))/60000);if(isNaN(m))return "";
   if(m<1)return t("now");if(m<60)return num(m)+" "+t("min")+" "+t("ago");const h=Math.round(m/60);
   if(h<48)return num(h)+" "+t("h")+" "+t("ago");return num(Math.round(h/24))+" "+t("d")+" "+t("ago");}
-const LVC={Low:"var(--green)",Elevated:"var(--orange)",High:"var(--red)",Severe:"var(--red)"};
+const LVC={Low:"var(--green)",Elevated:"var(--amber)",High:"var(--red)",Severe:"var(--red)"};
 const PAIR_FA={"US–Iran":"آمریکا–ایران","Israel–Iran":"اسرائیل–ایران"};
 const pairName=p=>LANG==="fa"?(PAIR_FA[p]||p):p;
 const PLACE_FA={tehran:"تهران",alborz:"البرز",karaj:"کرج",isfahan:"اصفهان",esfahan:"اصفهان",fars:"فارس",shiraz:"شیراز",khuzestan:"خوزستان",ahvaz:"اهواز",ahwaz:"اهواز",
@@ -541,18 +608,18 @@ const typeName=a=>LANG==="fa"&&a.type_fa?a.type_fa:(a.type||"").split(" ").map((
 /* A middle dot reads as the Persian zero (۰), so Persian text separates with a comma */
 const SEP=()=>LANG==="fa"?"، ":" · ";
 const PIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>';
-function texts(scope){(scope||document).querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));}
-function clocks(){const n=new Date();
-  $("date").textContent=LANG==="fa"
+function texts(scope){const r=scope||document;r.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
+  r.querySelectorAll("[data-ia]").forEach(e=>e.setAttribute("aria-label",t(e.dataset.ia)));
+  r.querySelectorAll("[data-ih]").forEach(e=>e.setAttribute("aria-label",t("info_l",{h:t(e.dataset.ih)})));}
+const HM={hour:"2-digit",minute:"2-digit",hour12:false};
+const clockAt=(tz,n)=>dtf(LANG==="fa"?"fa-IR":"en-GB",{timeZone:tz,...HM}).format(n);
+const dateNow=n=>LANG==="fa"
     ?dtf("fa-IR-u-ca-persian",{timeZone:"Asia/Tehran",weekday:"long",day:"numeric",month:"long"}).format(n).replace(/,/g,"،")
     :dtf("en-GB",{timeZone:"Asia/Tehran",weekday:"short",day:"numeric",month:"short"}).format(n);
-  const hm={hour:"2-digit",minute:"2-digit",hour12:false};
-  $("ct").textContent=dtf(LANG==="fa"?"fa-IR":"en-GB",{timeZone:"Asia/Tehran",...hm}).format(n);
-  $("cu").textContent=dtf(LANG==="fa"?"fa-IR":"en-GB",{timeZone:"UTC",...hm}).format(n);}
+function clocks(){$("ct").textContent=clockAt("Asia/Tehran",new Date());}
 function status(){
   const mins=(Date.now()-new Date(S.generated))/60000,st=!S.live?"off":mins>120?"stale":"live";
-  $("pill").className="pill "+st;$("pillt").textContent=t(st);
-  $("upd").textContent=t("updated")+": "+fmtTime(S.generated,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hour12:false})+" "+t("irst")+SEP()+ago(S.generated);
+  $("pill").className="pill "+st;$("pillt").textContent=t(st);S.st=st;
 }
 function renderStatus(){
   const lv=S.level;$("status").style.setProperty("--lv",LVC[lv]||"var(--label-3)");
@@ -569,7 +636,6 @@ function renderStatus(){
   $("facts").hidden=!S.ind;
   if(ev)n.push(`<a class="ntc alert" href="#reports"><i></i>${esc(t("n_evac",{n:num(ev)}))}</a>`);
   if(nt)n.push(`<a class="ntc ${nt>=3?"alert":"watch"}" href="#reports"><i></i>${esc(t("n_air",{n:num(nt)}))}</a>`);
-  if(!n.length&&S.ind)n.push(`<span class="ntc ok"><i></i>${esc(t("n_none"))}</span>`);
   $("notices").innerHTML=n.join("");
   renderForecast();
   status();
@@ -585,12 +651,13 @@ function renderForecast(){const F=S.fc,el=$("forecast");el.hidden=!F||!F.h;if(el
   const miss=(F.missing||[]).map(k=>DR[k]).filter(Boolean),old=F.t&&Date.now()-new Date(F.t)>3*3600e3;
   el.innerHTML=`<h2 id="fc-h">${t("fc_h")}</h2><dl class="fcn" aria-labelledby="fc-h">${K.map(cell).join("")}</dl>`+
     `<p class="line">${esc(F.state==="active"?t("fc_act")+" "+line:line)}</p>`+
+    `<details class="fcd"><summary>${t("fc_det")}</summary><div class="body">`+
     (dr.length?`<p class="drv">${t("fc_dr")}: ${dr.map(d=>`<b>${esc(DR[d.id])} ${d.dir==="up"?"↑":"↓"}</b><span class="vh"> ${t(d.dir==="up"?"fc_up":"fc_down")}</span>`).join(L)}</p>`:"")+
-    `<details class="fcd"><summary>${t("fc_det")}</summary><div class="body"><p>${esc(t("fc_est",{r:rg}))}</p>`+
+    `<p>${esc(t("fc_est",{r:rg}))}</p>`+
     (old||miss.length?`<p>${old?esc(t("fc_old",{a:ago(F.t)}))+(miss.length?SEP():""):""}${miss.length?esc(t("fc_miss",{l:miss.join(L)})):""}</p>`:"")+
     `<p><a href="#accuracy">${t("fc_acc")}</a></p></div></details>`;}
 function item(a){const p=LANG==="fa"&&a.fa?a.fa:a.en,ty=typeName(a),pl=placeName(a.place,a.place_fa),has=a.lat!=null;
-  return `<li class="rep"${has?` data-k="${a.k}"`:""}><div class="r1"><span class="tp-l"><i style="background:${esc(a.color)}"></i>${esc(ty)}</span>${a.verified?`<span class="ver">${t("verified")}</span>`:""}<time datetime="${esc(a.t)}"><bdi>${fmtTime(a.t,{hour:"2-digit",minute:"2-digit",hour12:false})}</bdi>${SEP()}<bdi>${ago(a.t)}</bdi></time></div>`+
+  return `<li class="rep"${has?` data-k="${a.k}"`:""}><div class="r1"><span class="tp-l"><i style="background:${esc(a.color)}"></i>${esc(ty)}</span>${a.verified?`<span class="ver">${t("verified")}</span>`:""}<time datetime="${esc(a.t)}" title="${esc(ago(a.t))}"><bdi>${fmtTime(a.t,Date.now()-new Date(a.t)>864e5?{day:"numeric",month:"short",...HM}:HM)}</bdi></time></div>`+
    `<div class="place"><bdi>${esc(pl)}</bdi></div>`+(p?`<div class="desc" dir="${LANG==="fa"&&a.fa?"rtl":"auto"}">${esc(p)}</div>`:"")+
    (has?`<button class="onmap" data-k="${a.k}" aria-label="${esc(t("onmap_l",{p:pl||ty}))}" title="${esc(t("onmap_l",{p:pl||ty}))}">${PIN}</button>`:"")+`</li>`;}
 function renderLatest(){const top=S.top||[];
@@ -601,16 +668,16 @@ function boot(){texts();$("tabs").setAttribute("aria-label",t("tabs_aria"));tabs
 boot();
 </script>
       <section class="panel" data-a style="--a:sig" id="signals" aria-labelledby="sig-h">
-        <div class="ph"><h2 id="sig-h" data-i="sig_h"></h2></div>
+        <div class="ph"><h2 id="sig-h" data-i="sig_h"></h2><button class="ib" data-info="sig" data-ih="sig_h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.5v6.5"/><circle cx="12" cy="6.9" r="1.1"/></svg></button></div>
         <ul class="sigs" id="sigs"></ul>
         <details class="prep" id="prepare"><summary data-i="prep_h"></summary><div class="body" data-h="prep"></div></details>
       </section>
       <section class="panel lower" data-a style="--a:odds" aria-labelledby="odds-h">
-        <div class="ph"><h2 id="odds-h" data-i="odds_h"></h2></div>
+        <div class="ph"><h2 id="odds-h" data-i="odds_h"></h2><button class="ib" data-info="odds" data-ih="odds_h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.5v6.5"/><circle cx="12" cy="6.9" r="1.1"/></svg></button></div>
         <div id="odds"></div>
       </section>
       <section class="panel lower" data-a style="--a:hist" id="histp" aria-labelledby="hist-h">
-        <div class="ph"><h2 id="hist-h" data-i="hist_h"></h2></div>
+        <div class="ph"><h2 id="hist-h" data-i="hist_h"></h2><button class="ib" data-info="hist" data-ih="hist_h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.5v6.5"/><circle cx="12" cy="6.9" r="1.1"/></svg></button></div>
         <div class="hctl">
           <div class="seg" role="group" id="hz"><button data-hz="week" data-i="d7"></button><button data-hz="month" data-i="d30"></button></div>
           <div class="seg" role="group" id="hr"><button data-r="30" data-i="r30"></button><button data-r="90" data-i="r90"></button><button data-r="180" data-i="r180"></button><button data-r="0" data-i="rall"></button></div>
@@ -623,21 +690,20 @@ boot();
   </section>
 
   <section class="tp" id="p-map" role="tabpanel" aria-labelledby="t-map">
-    <div class="mapbar"><h2 id="map-h" data-i="map_h"></h2><span class="faint" id="mapn"></span><span class="flc" id="flc"></span></div>
+    <div class="mapbar"><h2 id="map-h" data-i="map_h"></h2><button class="ib" data-info="map" data-ih="map_h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.5v6.5"/><circle cx="12" cy="6.9" r="1.1"/></svg></button><span class="flc" id="flc"></span></div>
     <div class="chips hscroll" id="mchips"></div>
     <div class="mapc" id="mapc" role="region" aria-labelledby="map-h" aria-describedby="mapalt"><div class="msg" data-i="map_loading"></div>
-      <button class="mapbtn" id="mapfull"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
-    <p class="mapalt"><span id="mapalt"></span> <span id="maplinks"></span></p>
+      <button class="mapbtn lg float" data-lg="btn" id="mapfull"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+    <p class="vh" id="mapalt"></p>
     <section class="panel fls" id="flp" hidden aria-labelledby="fl-h">
-      <div class="ph"><h2 id="fl-h" data-i="fl_h"></h2><span class="sub" id="flsub"></span></div>
+      <div class="ph"><h2 id="fl-h" data-i="fl_h"></h2><div class="pa"><span class="sub" id="flsub"></span><button class="ib" data-info="fl" data-ih="fl_h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.5v6.5"/><circle cx="12" cy="6.9" r="1.1"/></svg></button></div></div>
       <ul class="fll" id="fll"></ul>
-      <p class="note" id="flnote"></p>
     </section>
   </section>
 
   <section class="tp" id="p-reports" role="tabpanel" aria-labelledby="t-reports">
     <div class="panel col">
-      <div class="ph"><h2 data-i="feed_h"></h2><span class="sub" id="feedn"></span></div>
+      <div class="ph"><h2 data-i="feed_h"></h2></div>
       <label class="srch"><span data-i="search_l"></span><input class="search" id="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search"></label>
       <div class="chips" id="chips"></div>
       <ul class="feed" id="feed"></ul><button class="more" id="feedmore" hidden></button>
@@ -648,14 +714,13 @@ boot();
     <div class="grid nw">
       <div class="grid">
         <section class="panel" id="aibox" hidden aria-labelledby="ai-h">
-          <div class="ph"><h2 id="ai-h" data-i="ai_h"></h2></div>
+          <div class="ph"><h2 id="ai-h" data-i="ai_h"></h2><div class="pa"><button class="srct" aria-pressed="false" data-i="src_t"></button><button class="ib" data-info="ai" data-ih="ai_h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.5v6.5"/><circle cx="12" cy="6.9" r="1.1"/></svg></button></div></div>
           <ol class="aip" id="ai"></ol>
-          <p class="note" id="ainote"></p>
         </section>
-        <section class="panel" aria-labelledby="news-h"><div class="ph"><h2 id="news-h" data-i="news_h"></h2></div><ul class="news" id="hl"></ul></section>
+        <section class="panel" aria-labelledby="news-h"><div class="ph"><h2 id="news-h" data-i="news_h"></h2><div class="pa"><button class="srct" aria-pressed="false" data-i="src_t"></button></div></div><ul class="news" id="hl"></ul></section>
       </div>
       <section class="panel" aria-labelledby="st-h">
-        <div class="ph"><h2 id="st-h" data-i="st_h"></h2><span class="sub" id="stn"></span></div>
+        <div class="ph"><h2 id="st-h" data-i="st_h"></h2><div class="pa"><button class="srct" aria-pressed="false" data-i="src_t"></button><button class="ib" data-info="st" data-ih="st_h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.5v6.5"/><circle cx="12" cy="6.9" r="1.1"/></svg></button></div></div>
         <div class="chips" id="stchips"></div>
         <ul class="news st" id="st"></ul><button class="more" id="stmore" hidden></button>
       </section>
@@ -663,6 +728,7 @@ boot();
   </section>
 
   <section class="tp col" id="p-about" role="tabpanel" aria-labelledby="t-about">
+    <h2 class="ah" data-i="about_h"></h2>
     <div class="alinks" id="alinks"></div>
     <details class="box acc" id="accuracy" hidden><summary data-i="acc_h"></summary><div class="body" id="accb"></div></details>
     <details class="box" id="method"><summary data-i="method_h"></summary><div class="body" data-h="method"></div></details>
@@ -671,7 +737,7 @@ boot();
     <details class="box" id="license"><summary data-i="lic_h"></summary><div class="body" data-h="lic"></div></details>
   </section>
 </main>
-<footer><div class="wrap" id="foot"></div></footer>
+<dialog class="sheet lg" data-lg="sheet" id="sheet" aria-labelledby="sh-h"><div class="sh-hd"><h2 id="sh-h"></h2><button class="sh-x" id="shx" data-ia="close"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></i></button></div><div class="sh-b" id="shb"></div></dialog>
 <noscript><p class="wrap">JavaScript is required to render this dashboard. Raw data: <a href="data/active_zones.json">data/active_zones.json</a></p></noscript>
 
 <script id="data" type="application/json">__DATA__</script>
@@ -714,10 +780,10 @@ const TM={
   kind:{official:"Official",osint:"OSINT",state_media:"Party media"},topic:{conflict:"conflict",diplomacy:"diplomacy",nuclear:"nuclear",economic:"economic"},
   news_h:"Key reporting (24 h)",esc:"Escalatory",news_none:"No Iran-related reporting in the window.",
   method_h:"Methodology and sources",privacy_h:"Privacy",disc_h:"Disclaimer",lic_h:"License and attribution",
-  l_tg:"Updates on Telegram",l_src:"Source code",l_raw:"Raw data",
+  l_tg:"Updates on Telegram",l_src:"Source code",l_raw:"Raw data: brief",l_rawr:"Raw data: reports",src_t:"Sources",about_h:"Quiet Lantern · Iran situational awareness",
   prep:"<ol><li>Know where you would shelter: a basement or an inner room or corridor with no windows, below the top floor. Stay away from windows and glass.</li><li>Keep water for at least 3 days (about 4 litres per person per day), food that needs no cooking, regular medicines, a first-aid kit, a torch, a power bank and a battery radio.</li><li>Put ID, passports, key documents, cash and spare glasses in one bag you can take quickly.</li><li>Download the <a href='map.html' download='quiet_lantern_map.html'>offline map</a> now. It works with no internet connection.</li><li>Agree a meeting place with family and one contact outside your city, in case phones or the internet are cut.</li><li>Keep fuel in your car above half and know two ways out of your area.</li><li>If you hear explosions, go to your shelter spot and stay there until it is quiet. Do not go outside to film, and stay away from places likely to be targeted.</li><li>Follow instructions from official civil-defence and emergency services.</li></ol><p class='note'>Based on Red Cross and civil-defence household preparedness guidance.</p>",
   method:"<p><b>Early-warning signals.</b> Market odds (7-day, from the odds history): high at 50% or more, or a rise of 15 points in 7 days; elevated at 25% or more, or a rise of 7 points. Kinetic reports: high when the last 24 h are at least 3 times the 6-day daily mean and number 10 or more; elevated at 1.5 times and 5 or more. Both numbers count the reports shown on this page. Until 3 days of history are recorded the baseline is still building: no ratio is shown and this signal is at most elevated (10 or more reports). Evacuation notices: any is high. Airspace notices: 1 or 2 elevated, 3 or more high. Escalatory headlines: 5 or more elevated, 15 or more high, unless de-escalatory headlines are at least 5 and more than half as many. The signals are not combined; the escalation forecast at the top of the overview is a separate statistical estimate (see How accurate is this).</p><p><b>Flights.</b> Civilian flights over Iran: aircraft in the air inside Iran's borders, counted hourly from adsb.lol (7 area queries). Once 3 days exist, the count is compared with the mean at the same hour on up to 7 previous days; a fall to half or less, from a mean of 5 or more, lifts the airspace signal to elevated. This row is supporting information and is not counted as a signal of its own. Unusual flights: aircraft within about 150 km of Iran that broadcast an emergency code or are on adsb.lol's state-aircraft list. Positions come from volunteer receivers and coverage over Iran is partial, so the counts are a lower bound. If adsb.lol cannot be reached, the last data is kept with its time and marked delayed. Flight data: <a href='https://www.adsb.lol/' target='_blank' rel='noopener'>adsb.lol</a> (ODbL).</p><p>Reports are pulled hourly from a location-report feed. Only general civilian-safety information is shown: explosions and strikes, evacuation advice, airspace notices, earthquakes and shipping reports (vessels, tankers, ports). Most are citizen and field reports and are not independently verified; items marked Verified are verified by the source.</p><p>The ground activity indicator counts attack, strike and field reports in the last 24 hours against the mean of the previous six days, adds evacuation and airspace notices, and adjusts for the tone of Iran-related headlines from Al Jazeera, BBC, BBC Persian, Reuters, AP and DW. Levels: Low, Elevated, High, Severe.</p><p>Probabilities of renewed hostilities are read from Polymarket's public ceasefire contracts (US–Iran and Israel–Iran). They reflect traders' pricing and can move quickly; they are not an assessment by this project.</p><p>Statements and OSINT: official channels (White House, Truth Social via the trumpstruth.org archive, US Department of War, Kremlin, UK Government, UN, IAEA), party media (IRNA, Press TV, Fars, IDF) and open-source monitoring accounts on Telegram and Bluesky (CTP-ISW, ISW, Bellingcat, GeoConfirmed, OSINTdefender and others). Posts are kept when they mention Iran or a regional actor together with a conflict term; the key point is the post's own lead text.</p><p>Key developments, when shown, are synthesised by a language model through OpenRouter from the collected items only. Every point must cite its source items; uncited points are discarded.</p>",
-  privacy:"<p>This page sets no cookies, runs no analytics or tracking scripts, and has no accounts, forms or comments. The project does not collect, store or sell personal data.</p><p>Your language and last-opened section are kept only in your browser's local storage and never leave your device.</p><p>The page is hosted on GitHub Pages. GitHub may log your IP address and request details under the <a href='https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement' target='_blank' rel='noopener'>GitHub Privacy Statement</a>.</p><p>Map tiles are requested from the OpenStreetMap Foundation's servers only when the map is displayed. This shares your IP address and the map area viewed with the OSMF under its <a href='https://osmfoundation.org/wiki/Privacy_Policy' target='_blank' rel='noopener'>privacy policy</a>.</p><p>Flight data is collected by the project's hourly job and published with this page; your browser does not contact adsb.lol.</p><p>Links to sources open the original sites, which apply their own policies. The Telegram channel is subject to Telegram's terms; the project's bot only publishes and does not read messages.</p><p>If you are in Iran, access to foreign websites may be monitored. Use a trusted circumvention tool and avoid sharing the page from accounts linked to your identity.</p>",
+  privacy:"<p>This page sets no cookies, runs no analytics or tracking scripts, and has no accounts, forms or comments. The project does not collect, store or sell personal data.</p><p>Your language, appearance (Auto, Light or Dark) and last-opened section are kept only in your browser's local storage and never leave your device.</p><p>The page is hosted on GitHub Pages. GitHub may log your IP address and request details under the <a href='https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement' target='_blank' rel='noopener'>GitHub Privacy Statement</a>.</p><p>Map tiles are requested from the OpenStreetMap Foundation's servers only when the map is displayed. This shares your IP address and the map area viewed with the OSMF under its <a href='https://osmfoundation.org/wiki/Privacy_Policy' target='_blank' rel='noopener'>privacy policy</a>.</p><p>Flight data is collected by the project's hourly job and published with this page; your browser does not contact adsb.lol.</p><p>Links to sources open the original sites, which apply their own policies. The Telegram channel is subject to Telegram's terms; the project's bot only publishes and does not read messages.</p><p>If you are in Iran, access to foreign websites may be monitored. Use a trusted circumvention tool and avoid sharing the page from accounts linked to your identity.</p>",
   disc:"<p>Information is aggregated automatically from public sources and is largely unverified. It is provided as is, without warranty of accuracy, completeness or timeliness.</p><p>This page is not an emergency service and does not replace official civil defence instructions. Do not rely on it alone for decisions affecting personal safety.</p><p>Market-implied probabilities and the activity indicator are descriptive measures, not predictions or advice. Statements by governments and party media are reproduced as claims of their authors. Inclusion of a source does not imply endorsement.</p>",
   lic:"<p>The source code is released under the <a href='"+REPO+"/blob/main/LICENSE' target='_blank' rel='noopener'>MIT License</a>.</p><p>Data and text remain the property of their respective sources: field and citizen reports, news organisations, official channels and OSINT accounts (quoted under their own terms), Polymarket market data, flight data from <a href='https://www.adsb.lol/' target='_blank' rel='noopener'>adsb.lol</a> (ODbL 1.0), and map data © <a href='https://www.openstreetmap.org/copyright' target='_blank' rel='noopener'>OpenStreetMap contributors</a> (ODbL). Map rendering by Leaflet (BSD-2-Clause), charts by uPlot (MIT). The offline map uses Natural Earth (public domain) and geoBoundaries province outlines from OpenStreetMap (ODbL). Font: Vazirmatn (SIL OFL).</p>",
   foot:"Quiet Lantern · Updates on <a href='{tg}' target='_blank' rel='noopener'>Telegram {ch}</a> · <a href='"+REPO+"' target='_blank' rel='noopener'>Source code</a> · Raw data: <a href='data/active_zones.json'>reports</a>, <a href='data/brief.json'>brief</a> · <a href='#privacy'>Privacy</a>"},
@@ -756,10 +822,10 @@ const TM={
   kind:{official:"رسمی",osint:"اوسینت",state_media:"رسانه وابسته"},topic:{conflict:"درگیری",diplomacy:"دیپلماسی",nuclear:"هسته‌ای",economic:"اقتصادی"},
   news_h:"اخبار کلیدی (۲۴ ساعت)",esc:"تنش‌زا",news_none:"خبری درباره ایران در این بازه نیست.",
   method_h:"روش‌شناسی و منابع",privacy_h:"حریم خصوصی",disc_h:"سلب مسئولیت",lic_h:"مجوز و منابع",
-  l_tg:"کانال تلگرام",l_src:"کد منبع",l_raw:"داده خام",
+  l_tg:"کانال تلگرام",l_src:"کد منبع",l_raw:"داده خام: خلاصه",l_rawr:"داده خام: گزارش‌ها",src_t:"منابع",about_h:"سوسو، پایش وضعیت ایران",
   prep:"<ol><li>بدانید کجا پناه می‌گیرید: زیرزمین، یا اتاق یا راهروی داخلی بدون پنجره، پایین‌تر از طبقه آخر. از پنجره و شیشه دور بمانید.</li><li>آب دست‌کم برای ۳ روز (حدود ۴ لیتر برای هر نفر در روز)، غذای بی‌نیاز از پخت، داروهای همیشگی، جعبه کمک‌های اولیه، چراغ‌قوه، پاوربانک و رادیوی باتری‌دار نگه دارید.</li><li>کارت شناسایی، گذرنامه، مدارک مهم، پول نقد و عینک یدک را در یک کیف آماده بگذارید.</li><li>همین حالا <a href='map.html' download='quiet_lantern_map.html'>نقشه آفلاین</a> را دانلود کنید. بدون اینترنت هم کار می‌کند.</li><li>با خانواده یک محل دیدار و یک فرد رابط در شهری دیگر تعیین کنید، برای وقتی که تلفن یا اینترنت قطع شود.</li><li>باک خودرو را بیش از نیمه پر نگه دارید و دو مسیر خروج از محله‌تان را بشناسید.</li><li>اگر صدای انفجار شنیدید، به محل پناه بروید و تا آرام شدن اوضاع همان‌جا بمانید. برای فیلم‌برداری بیرون نروید و از مکان‌هایی که احتمال حمله به آن‌ها بیشتر است دور بمانید.</li><li>از دستورهای رسمی پدافند غیرعامل و امدادگران پیروی کنید.</li></ol><p class='note'>بر پایه راهنمای آمادگی خانوار صلیب سرخ و پدافند غیرعامل.</p>",
   method:"<p><b>نشانه‌های هشدار زودهنگام.</b> برآورد بازار (۷ روزه، از تاریخچه): ۵۰٪ یا بیشتر، یا ۱۵ واحد افزایش در ۷ روز، بالا؛ ۲۵٪ یا بیشتر، یا ۷ واحد افزایش، افزایش‌یافته. گزارش‌های درگیری: اگر ۲۴ ساعت اخیر دست‌کم ۳ برابر میانگین روزانه ۶ روز قبل و ۱۰ مورد یا بیشتر باشد، بالا؛ ۱٫۵ برابر و ۵ مورد یا بیشتر، افزایش‌یافته. هر دو عدد از همین گزارش‌های نمایش‌داده‌شده در این صفحه شمرده می‌شوند. تا وقتی ۳ روز داده جمع نشده، میانگین پایه در حال شکل‌گیری است: نسبتی نشان داده نمی‌شود و این نشانه حداکثر «افزایش‌یافته» است (۱۰ گزارش یا بیشتر). هشدار تخلیه: هر مورد، بالا. اطلاعیه حریم هوایی: ۱ یا ۲ مورد افزایش‌یافته، ۳ یا بیشتر بالا. سرخط‌های تنش‌زا: ۵ یا بیشتر افزایش‌یافته، ۱۵ یا بیشتر بالا، مگر آنکه سرخط‌های کاهش تنش دست‌کم ۵ و بیش از نصف آن‌ها باشند. این نشانه‌ها با هم ترکیب نمی‌شوند؛ پیش‌بینی تشدید درگیری در بالای نمای کلی برآورد آماری جداگانه‌ای است (بخش «این پیش‌بینی چقدر دقیق است؟»).</p><p><b>پروازها.</b> پروازهای مدنی بر فراز ایران: هواپیماهای در حال پرواز درون مرزهای ایران که هر ساعت از adsb.lol شمرده می‌شوند (۷ پرسش منطقه‌ای). پس از جمع شدن ۳ روز داده، این عدد با میانگین همان ساعت در حداکثر ۷ روز قبل مقایسه می‌شود؛ کاهش به نصف یا کمتر، از میانگین ۵ یا بیشتر، نشانه حریم هوایی را «افزایش‌یافته» می‌کند. این ردیف اطلاعات کمکی است و نشانه جداگانه‌ای شمرده نمی‌شود. پروازهای غیرعادی: هواپیماهایی تا حدود ۱۵۰ کیلومتری ایران که کد اضطراری مخابره می‌کنند یا در فهرست هواپیماهای دولتی adsb.lol هستند. موقعیت‌ها از گیرنده‌های داوطلبانه می‌آیند و پوشش بر فراز ایران ناقص است؛ پس شمارش‌ها حداقل تعداد واقعی‌اند. اگر adsb.lol در دسترس نباشد، آخرین داده با زمان خودش نگه داشته و «با تأخیر» علامت زده می‌شود. داده پرواز: <a href='https://www.adsb.lol/' target='_blank' rel='noopener'>adsb.lol</a> (ODbL).</p><p>گزارش‌ها هر ساعت از یک منبع گزارش‌های مکان‌دار دریافت می‌شوند. فقط اطلاعات عمومی ایمنی شهروندان نمایش داده می‌شود: انفجار و اصابت، توصیه به تخلیه، اطلاعیه‌های حریم هوایی، زلزله و گزارش‌های کشتیرانی (کشتی، نفتکش، بندر). بیشتر آن‌ها گزارش‌های شهروندی و میدانی‌اند و به‌طور مستقل تأیید نشده‌اند؛ موارد «تأییدشده» توسط خود منبع تأیید شده‌اند.</p><p>شاخص فعالیت میدانی تعداد گزارش‌های حمله، اصابت و میدانی در ۲۴ ساعت گذشته را با میانگین شش روز قبل مقایسه می‌کند، هشدارهای تخلیه و اطلاعیه‌های حریم هوایی را می‌افزاید و لحن سرخط‌های مرتبط با ایران را در نظر می‌گیرد. سطوح: پایین، افزایش‌یافته، بالا، بحرانی.</p><p>احتمال ازسرگیری درگیری از قراردادهای عمومی آتش‌بس در پلی‌مارکت (آمریکا–ایران و اسرائیل–ایران) خوانده می‌شود. این ارقام قیمت‌گذاری معامله‌گران است و ارزیابی این پروژه نیست.</p><p>بیانیه‌ها و اوسینت: کانال‌های رسمی (کاخ سفید، تروث سوشال از طریق آرشیو trumpstruth.org، وزارت جنگ آمریکا، کرملین، دولت بریتانیا، سازمان ملل، آژانس بین‌المللی انرژی اتمی)، رسانه‌های وابسته به طرفین (ایرنا، پرس‌تی‌وی، فارس، کانال رسمی اسرائیل) و حساب‌های پایش منابع باز در تلگرام و بلواسکای. نکته کلیدی متن آغازین خود پست است.</p><p>«تحولات کلیدی» در صورت نمایش، توسط یک مدل زبانی از طریق OpenRouter و فقط بر اساس موارد گردآوری‌شده تهیه می‌شود. هر نکته باید به منابع خود ارجاع دهد؛ نکات بدون ارجاع حذف می‌شوند.</p>",
-  privacy:"<p>این صفحه هیچ کوکی‌ای ذخیره نمی‌کند، هیچ ابزار آمار یا ردیابی ندارد و فاقد حساب کاربری، فرم یا بخش نظرات است. این پروژه هیچ داده شخصی‌ای جمع‌آوری، ذخیره یا فروش نمی‌کند.</p><p>انتخاب زبان و آخرین بخش بازشده فقط در حافظه محلی مرورگر شما نگه داشته می‌شود و از دستگاه شما خارج نمی‌شود.</p><p>این صفحه روی GitHub Pages میزبانی می‌شود. گیت‌هاب ممکن است نشانی IP و جزئیات درخواست شما را طبق <a href='https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement' target='_blank' rel='noopener'>بیانیه حریم خصوصی گیت‌هاب</a> ثبت کند.</p><p>کاشی‌های نقشه فقط هنگام نمایش نقشه از سرورهای بنیاد اوپن‌استریت‌مپ دریافت می‌شوند. در این حالت نشانی IP شما و محدوده نقشه دیده‌شده طبق <a href='https://osmfoundation.org/wiki/Privacy_Policy' target='_blank' rel='noopener'>سیاست حریم خصوصی</a> این بنیاد در اختیار آن قرار می‌گیرد.</p><p>داده پرواز را کار ساعتی پروژه گردآوری می‌کند و همراه این صفحه منتشر می‌شود؛ مرورگر شما به adsb.lol وصل نمی‌شود.</p><p>پیوندهای منابع، سایت اصلی را باز می‌کنند که سیاست‌های خود را دارد. کانال تلگرام تابع قوانین تلگرام است؛ ربات پروژه فقط منتشر می‌کند و پیامی نمی‌خواند.</p><p>اگر در ایران هستید، دسترسی به سایت‌های خارجی ممکن است پایش شود. از ابزار عبور از فیلتر مطمئن استفاده کنید و صفحه را از حساب‌های مرتبط با هویت خود به اشتراک نگذارید.</p>",
+  privacy:"<p>این صفحه هیچ کوکی‌ای ذخیره نمی‌کند، هیچ ابزار آمار یا ردیابی ندارد و فاقد حساب کاربری، فرم یا بخش نظرات است. این پروژه هیچ داده شخصی‌ای جمع‌آوری، ذخیره یا فروش نمی‌کند.</p><p>انتخاب زبان، ظاهر (خودکار، روشن یا تیره) و آخرین بخش بازشده فقط در حافظه محلی مرورگر شما نگه داشته می‌شود و از دستگاه شما خارج نمی‌شود.</p><p>این صفحه روی GitHub Pages میزبانی می‌شود. گیت‌هاب ممکن است نشانی IP و جزئیات درخواست شما را طبق <a href='https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement' target='_blank' rel='noopener'>بیانیه حریم خصوصی گیت‌هاب</a> ثبت کند.</p><p>کاشی‌های نقشه فقط هنگام نمایش نقشه از سرورهای بنیاد اوپن‌استریت‌مپ دریافت می‌شوند. در این حالت نشانی IP شما و محدوده نقشه دیده‌شده طبق <a href='https://osmfoundation.org/wiki/Privacy_Policy' target='_blank' rel='noopener'>سیاست حریم خصوصی</a> این بنیاد در اختیار آن قرار می‌گیرد.</p><p>داده پرواز را کار ساعتی پروژه گردآوری می‌کند و همراه این صفحه منتشر می‌شود؛ مرورگر شما به adsb.lol وصل نمی‌شود.</p><p>پیوندهای منابع، سایت اصلی را باز می‌کنند که سیاست‌های خود را دارد. کانال تلگرام تابع قوانین تلگرام است؛ ربات پروژه فقط منتشر می‌کند و پیامی نمی‌خواند.</p><p>اگر در ایران هستید، دسترسی به سایت‌های خارجی ممکن است پایش شود. از ابزار عبور از فیلتر مطمئن استفاده کنید و صفحه را از حساب‌های مرتبط با هویت خود به اشتراک نگذارید.</p>",
   disc:"<p>اطلاعات به‌صورت خودکار از منابع عمومی گردآوری می‌شود و بیشتر آن تأییدنشده است. این اطلاعات «همان‌گونه که هست» و بدون هیچ تضمینی درباره درستی، کامل بودن یا به‌روز بودن ارائه می‌شود.</p><p>این صفحه خدمات اضطراری نیست و جایگزین دستورالعمل‌های رسمی پدافند غیرعامل نیست. برای تصمیم‌های مربوط به ایمنی شخصی فقط به آن تکیه نکنید.</p><p>احتمال‌های برآمده از بازار و شاخص فعالیت، سنجه‌هایی توصیفی‌اند، نه پیش‌بینی یا توصیه. بیانیه‌های دولت‌ها و رسانه‌های وابسته به‌عنوان ادعای گویندگان آن‌ها بازنشر می‌شوند. ذکر یک منبع به معنای تأیید آن نیست.</p>",
   lic:"<p>کد منبع با <a href='"+REPO+"/blob/main/LICENSE' target='_blank' rel='noopener'>مجوز MIT</a> منتشر شده است.</p><p>داده‌ها و متن‌ها متعلق به منابع خود هستند: گزارش‌های میدانی و مردمی، رسانه‌ها، کانال‌های رسمی و حساب‌های اوسینت (نقل‌شده طبق شرایط خودشان)، داده‌های بازار پلی‌مارکت، داده پرواز از <a href='https://www.adsb.lol/' target='_blank' rel='noopener'>adsb.lol</a> (ODbL 1.0)، و داده نقشه © <a href='https://www.openstreetmap.org/copyright' target='_blank' rel='noopener'>مشارکت‌کنندگان اوپن‌استریت‌مپ</a> (ODbL). نمایش نقشه با Leaflet (BSD-2-Clause) و نمودارها با uPlot (MIT). نقشه آفلاین از Natural Earth (مالکیت عمومی) و مرز استان‌های geoBoundaries برگرفته از اوپن‌استریت‌مپ (ODbL) استفاده می‌کند. قلم: Vazirmatn (SIL OFL).</p>",
   foot:"سوسو | کانال تلگرام <a href='{tg}' target='_blank' rel='noopener'>{ch}</a> | <a href='"+REPO+"' target='_blank' rel='noopener'>کد منبع</a> | داده خام: <a href='data/active_zones.json'>گزارش‌ها</a>، <a href='data/brief.json'>خلاصه</a> | <a href='#privacy'>حریم خصوصی</a>"}
@@ -768,7 +834,7 @@ for(const l in TM)Object.assign(T[l],TM[l]);
 let FILTER=null,SFILTER=null,FEEDN=15,STN=10;
 const DONE=new Set();
 const pct=p=>LANG==="fa"?num(p)+"٪":p+"%";
-const pcol=p=>p>=50?"var(--red)":p>=25?"var(--orange)":"var(--label)";
+const pcol=p=>p>=50?"var(--red)":p>=25?"var(--amber)":"var(--label)";
 const rtl=s=>/[\u0600-\u06FF]/.test(s||"");
 
 /* Light and dark follow the system; the chart redraws with the new colors */
@@ -785,22 +851,24 @@ function chrome(){
   $("langg").setAttribute("aria-label",t("lang_aria"));
   $("mapfull").setAttribute("aria-label",t("full"));
   $("q").placeholder=t("search");
-  $("foot").innerHTML=t("foot",{tg:D.telegram,ch:`<bdi dir="ltr">${esc(D.channel)}</bdi>`});
+  syncTheme();if(SHEET)fillSheet();
   document.title=LANG==="fa"?"سوسو | پایش وضعیت ایران":"Quiet Lantern | Iran situational awareness";
 }
 
 /* Overview */
-function overview(){
-  const SG=D.signals||[],sgn=v=>v==null?"–":(v>0?"+":v<0?"−":"")+num(Math.abs(v));
-  const arrow={up:"↑",down:"↓",flat:""};
-  const sv=g=>g.id.startsWith("odds")?pct(g.value):num(g.value);
-  const hm=iso=>fmtTime(iso,{hour:"2-digit",minute:"2-digit",hour12:false})+" "+t("irst");
-  const sb=g=>g.id==="flights"?(g.delayed?t("b_fl_late",{t:hm(g.t)}):g.building||!g.base?t("b_fl_build",{d:num(Math.min(3,g.base_days||0))}):t("b_fl",{d:num(g.base_days),b:num(g.base),r:num(g.ratio==null?0:Math.round(g.ratio*10)/10)}))
+const sgn=v=>v==null?"–":(v>0?"+":v<0?"−":"")+num(Math.abs(v));
+const sv=g=>g.id.startsWith("odds")?pct(g.value):num(g.value);
+const hm=iso=>fmtTime(iso,HM)+" "+t("irst");
+const sb=g=>g.id==="flights"?(g.delayed?t("b_fl_late",{t:hm(g.t)}):g.building||!g.base?t("b_fl_build",{d:num(Math.min(3,g.base_days||0))}):t("b_fl",{d:num(g.base_days),b:num(g.base),r:num(g.ratio==null?0:Math.round(g.ratio*10)/10)}))
     :g.id==="airspace"&&g.flights_drop?t("b_air_fl"):g.id.startsWith("odds")?t("b_odds",{d1:sgn(g.ch1),d7:sgn(g.ch7)}):g.id==="kinetic"?(g.building||!g.ratio?t("b_kin_build",{d:num(g.base_days||0)}):t("b_kin",{b:num(g.base),r:num(Math.round(g.ratio*10)/10)}))
     :g.id==="evac"?t("b_evac"):g.id==="airspace"?t("b_air"):t("b_tone",{d:num(g.deesc),n:num(g.of)});
+const stl=g=>g.id==="flights"&&g.delayed?t("st_late"):g.id==="flights"&&g.building&&g.state==="ok"?t("st_build"):t("st_"+g.state);
+/* On the card a signal at its normal level shows only its value; the state word appears when it is not normal */
+const stShow=g=>g.state!=="ok"||(g.id==="flights"&&g.delayed);
+function overview(){
+  const SG=D.signals||[],arrow={up:"↑",down:"↓",flat:""};
   $("signals").hidden=!SG.length;
-  const stl=g=>g.id==="flights"&&g.delayed?t("st_late"):g.id==="flights"&&g.building&&g.state==="ok"?t("st_build"):t("st_"+g.state);
-  $("sigs").innerHTML=SG.map(g=>`<li class="sig ${g.state}${g.info?" info":""}" title="${esc(sb(g))}"><div><div class="t">${t("s_"+g.id)}</div></div><div class="v">${sv(g)}${arrow[g.trend]?`<small aria-hidden="true">${arrow[g.trend]}</small>`:""}</div><span class="st"><i aria-hidden="true"></i>${stl(g)}</span></li>`).join("");
+  $("sigs").innerHTML=SG.map(g=>`<li class="sig ${g.state}${g.info?" info":""}"><div><div class="t">${t("s_"+g.id)}</div></div><div class="v">${sv(g)}${arrow[g.trend]?`<small aria-hidden="true">${arrow[g.trend]}</small>`:""}</div>${stShow(g)?`<span class="st"><i aria-hidden="true"></i>${stl(g)}</span>`:`<span class="vh">${stl(g)}</span>`}</li>`).join("");
   const pairs={};D.odds.forEach(r=>(pairs[r.pair]=pairs[r.pair]||{})[r.horizon]=r);
   const cell=r=>r?`<a class="meter" href="${esc(r.url)}" target="_blank" rel="noopener"><span class="n" style="color:${pcol(r.pct)}">${pct(r.pct)}</span><span class="track"><span class="fill" style="width:${r.pct}%;background:${pcol(r.pct)}"></span></span></a><div class="od">${t("by")} ${r.deadline_iso?fmtTime(r.deadline_iso,{day:"numeric",month:"short",year:"numeric"}):esc(r.deadline)}</div>`:"–";
   $("odds").innerHTML=Object.keys(pairs).length?`<table class="otable"><tr><th>${t("pair")}</th><th>${t("d7")}</th><th>${t("d30")}</th></tr>`+
@@ -826,25 +894,24 @@ function chipsHTML(){return `<button class="chip" data-f="" aria-pressed="${!FIL
     return `<button class="chip" data-f="${esc(b.en)}" aria-pressed="${FILTER===b.en}"><i style="background:${esc(c)}" aria-hidden="true"></i>${esc(LANG==="fa"?b.fa:typeName({type:b.en}))} ${num(b.n)}</button>`}).join("");}
 function chips(){const h=chipsHTML();$("chips").innerHTML=h;$("mchips").innerHTML=h;$("flc").innerHTML=flChip();}
 function feed(){
-  const r=rows(),shown=r.slice(0,FEEDN);$("feedn").textContent=num(r.length);
+  const r=rows(),shown=r.slice(0,FEEDN);
   $("feedmore").hidden=r.length<=FEEDN;$("feedmore").textContent=t("more",{n:num(r.length-FEEDN)});
   $("feed").innerHTML=r.length?shown.map(item).join(""):`<li class="empty">${t("feed_none")}</li>`;
   if(MAP)MAP.filter(r);else mapCount(r);
 }
-function mapCount(r){const n=r.filter(a=>a.lat!=null).length;$("mapn").textContent=t("map_n",{n:num(n)});$("mapalt").textContent=t("map_alt",{n:num(n)});}
+function mapCount(r){const n=r.filter(a=>a.lat!=null).length;$("mapalt").textContent=t("map_alt",{n:num(n)});}
 function reports(){chips();feed();}
 
 /* News: key developments, headlines, statements */
 function news(){
   const AI=D.ai||[];$("aibox").hidden=!AI.length;
   $("ai").innerHTML=AI.map(p=>`<li>${esc(LANG==="fa"&&p.fa?p.fa:p.en)}<div class="refs">${p.sources.map(x=>`<a href="${esc(x.link)}" target="_blank" rel="noopener" dir="ltr">${esc(x.source.split(" (")[0])}</a>`).join("")}</div></li>`).join("");
-  $("ainote").textContent=t("ai_note",{m:D.ai_model||""});
   const SS=D.statements||[],kinds=["official","osint","state_media"].filter(k=>SS.some(x=>x.kind===k));
   $("stchips").innerHTML=SS.length?`<button class="chip" data-f="" aria-pressed="${!SFILTER}">${t("all")} ${num(SS.length)}</button>`+
     kinds.map(k=>`<button class="chip" data-f="${k}" aria-pressed="${SFILTER===k}">${T[LANG].kind[k]} ${num(SS.filter(x=>x.kind===k).length)}</button>`).join(""):"";
-  const sall=SS.filter(x=>!SFILTER||x.kind===SFILTER),srows=sall.slice(0,STN);$("stn").textContent=num(sall.length);
+  const sall=SS.filter(x=>!SFILTER||x.kind===SFILTER),srows=sall.slice(0,STN);
   $("stmore").hidden=sall.length<=STN;$("stmore").textContent=t("more",{n:num(sall.length-STN)});
-  $("st").innerHTML=srows.length?srows.map(n=>`<li><span class="tm">${(Date.now()-new Date(n.t))>864e5?fmtTime(n.t,{day:"numeric",month:"short"})+" ":""}${fmtTime(n.t,{hour:"2-digit",minute:"2-digit",hour12:false})}</span><div><a class="pt" href="${esc(n.link)}" target="_blank" rel="noopener" dir="${rtl(n.point)?"rtl":"ltr"}">${esc(n.point)}</a><div class="src"><span class="kd ${esc(n.kind)}">${T[LANG].kind[n.kind]||esc(n.kind)}</span>${esc(n.source)}${SEP()}${esc(n.affil)}${(n.topics||[]).length?SEP()+n.topics.map(x=>T[LANG].topic[x]||x).join(LANG==="fa"?"، ":", "):""}${SEP()}${ago(n.t)}</div></div></li>`).join("")
+  $("st").innerHTML=srows.length?srows.map(n=>`<li><span class="tm">${(Date.now()-new Date(n.t))>864e5?fmtTime(n.t,{day:"numeric",month:"short"})+" ":""}${fmtTime(n.t,{hour:"2-digit",minute:"2-digit",hour12:false})}</span><div><span class="kd ${esc(n.kind)}">${T[LANG].kind[n.kind]||esc(n.kind)}</span><a class="pt" href="${esc(n.link)}" target="_blank" rel="noopener" dir="${rtl(n.point)?"rtl":"ltr"}">${esc(n.point)}</a><div class="src">${esc(n.source)}${SEP()}${esc(n.affil)}${(n.topics||[]).length?SEP()+n.topics.map(x=>T[LANG].topic[x]||x).join(LANG==="fa"?"، ":", "):""}${SEP()}${ago(n.t)}</div></div></li>`).join("")
     :`<li class="empty">${t("st_none")}</li>`;
   $("hl").innerHTML=D.news.length?D.news.map(n=>`<li><span class="tm">${fmtTime(n.t,{hour:"2-digit",minute:"2-digit",hour12:false})}</span><div><a href="${esc(n.link)}" target="_blank" rel="noopener" dir="${rtl(n.title)?"rtl":"ltr"}">${esc(n.title)}</a><div class="src">${esc(n.source)}${n.esc?`<span class="tag">${t("esc")}</span>`:""}</div></div></li>`).join("")
     :`<li class="empty">${t("news_none")}</li>`;
@@ -867,10 +934,10 @@ function accuracy(){const A=D.forecast,el=$("accb");$("accuracy").hidden=!A||!A.
   el.innerHTML=h+t("acc_notes",{n:num(A.events||0),v:A.verified?dt(A.verified):"–",c:A.checked?dt(A.checked):"–"});}
 function about(){
   accuracy();
-  $("alinks").innerHTML=`<a href="${esc(D.telegram)}" target="_blank" rel="noopener">${t("l_tg")} <bdi dir="ltr">${esc(D.channel)}</bdi></a><a href="${REPO}" target="_blank" rel="noopener">${t("l_src")}</a><a href="data/brief.json">${t("l_raw")}</a>`+
+  $("alinks").innerHTML=`<a href="${esc(D.telegram)}" target="_blank" rel="noopener">${t("l_tg")} <bdi dir="ltr">${esc(D.channel)}</bdi></a><a href="${REPO}" target="_blank" rel="noopener">${t("l_src")}</a><a href="data/active_zones.json">${t("l_rawr")}</a><a href="data/brief.json">${t("l_raw")}</a>`+
     (D.has_map?`<a href="map.html" download="quiet_lantern_map.html">${t("map_dl")}</a>`:"");
 }
-function mapPanel(){chips();mapCount(rows());flList();$("maplinks").innerHTML=D.has_map?`<a class="linkbtn" href="map.html" download="quiet_lantern_map.html">${t("map_dl")}</a>`:"";}
+function mapPanel(){chips();mapCount(rows());flList();}
 const PANELS={overview,map:mapPanel,reports,news,about};
 
 /* Sections (tabs). Selection by activation: arrows move focus, Enter or Space opens; the address keeps #section */
@@ -930,7 +997,7 @@ function initMap(){
     mk.bindPopup(()=>pop(a),{maxWidth:300,autoPanPadding:[24,24]});g.push(mk);byK[a.k]={a,g,mk};});
   const pts=Object.values(byK).map(x=>[x.a.lat,x.a.lon]);
   if(pts.length>1)m.fitBounds(pts,{padding:[30,30],maxZoom:7});
-  el.querySelector(".msg")?.remove();
+  el.querySelector(".msg")?.remove();LG.add(el.querySelector(".leaflet-bar"));
   MAP={m,filter(r){layer.clearLayers();r.forEach(a=>{const x=byK[a.k];if(x)x.g.forEach(l=>layer.addLayer(l));});mapCount(r);},
     lang(){m.closePopup();this.filter(rows());},
     show(k){const x=byK[k];if(!x)return;const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;m.invalidateSize();
@@ -962,14 +1029,13 @@ function flLayer(relang){if(!MAP||!FL.data)return;const L_=window.L,m=MAP.m;
 function flShow(i){const mk=FL.byI[i];if(!MAP||!mk)return;if(!FL.on){FL.on=true;chips();flLayer();}
   $("mapc").scrollIntoView({block:"nearest"});MAP.m.setView(mk.getLatLng(),Math.max(MAP.m.getZoom(),7));mk.openPopup();}
 function flList(){const d=FL.data,box=$("flp");if(!D.has_flights){box.hidden=true;return;}box.hidden=false;
-  if(!d){$("fll").innerHTML=`<li class="empty">${t(FL.failed?"fl_na":"loading")}</li>`;$("flsub").textContent="";$("flnote").innerHTML=t("fl_credit")+".";return;}
+  if(!d){$("fll").innerHTML=`<li class="empty">${t(FL.failed?"fl_na":"loading")}</li>`;$("flsub").textContent="";return;}
   const late=flLate(d),U=d.unusual||[];
-  $("flsub").textContent=(late?t("fl_late")+SEP():"")+(d.fetched_utc?t("fl_upd",{t:fmtTime(d.fetched_utc,{hour:"2-digit",minute:"2-digit",hour12:false})+" "+t("irst")}):"");
-  $("flsub").style.color=late?"var(--orange)":"";
-  $("fll").innerHTML=U.length?U.slice(0,12).map((f,i)=>`<li><div><b><bdi>${esc(flName(f))}</bdi></b>${f.type?` <span class="w"><bdi>${esc(f.type)}</bdi></span>`:""}<div class="w">${esc(T[LANG].fl_why[f.why]||"")}${SEP()}${t("fl_alt")}: ${f.alt!=null?esc(t("fl_ft",{n:num(f.alt)})):"–"}</div></div>`+
-    `<button data-fi="${i}" aria-label="${esc(t("onmap_l",{p:flName(f)}))}">${t("fl_show")}</button><div class="m">${t("fl_seen")}: ${flTime(f.t)}</div></li>`).join("")
+  $("flsub").textContent=late?t("fl_late"):"";
+  $("fll").innerHTML=U.length?U.slice(0,12).map((f,i)=>`<li><div><b><bdi>${esc(flName(f))}</bdi></b> <span class="w">${esc(T[LANG].fl_why[f.why]||"")}</span></div>`+
+    `<button data-fi="${i}" aria-label="${esc(t("onmap_l",{p:flName(f)}))}">${t("fl_show")}</button></li>`).join("")
     :`<li class="empty">${t("fl_none")}</li>`;
-  $("flnote").innerHTML=t("fl_credit")+".";}
+}
 $("fll").addEventListener("click",e=>{const b=e.target.closest("[data-fi]");if(b)flShow(+b.dataset.fi);});
 /* The map takes the rest of the screen under the header, status line and filters */
 function fitMap(){const el=$("mapc");if(root.dataset.tab!=="map"||el.classList.contains("full"))return;
@@ -1057,7 +1123,7 @@ function hleg(u){
   $("hleg").innerHTML=`<span class="dt">${hfmt(ts,{day:"numeric",month:"short",year:"numeric"})}</span>`+
     HPAIRS.map(([p,v],k)=>`<button data-sp="${p}" class="${HC.off[p]?"off":""}" aria-pressed="${!HC.off[p]}"><i style="border-top-color:${cssv(v)};border-top-style:${k?"dashed":"solid"}" aria-hidden="true"></i>${pairName(p)} <b>${hpc(u.data[k+1][i])}</b></button>`).join("")+
     (any?"":`<span>${t("nodata")}</span>`)+
-    (d.events||[]).filter(e=>Math.abs(hx(e.date)-ts)<=2.5*86400).map(e=>`<span>${esc(LANG==="fa"?e.fa:e.en)}</span>`).join("");
+    (u.bbox&&u.bbox.width/(devicePixelRatio||1)>=560?[]:d.events||[]).filter(e=>Math.abs(hx(e.date)-ts)<=2.5*86400).map(e=>`<span>${esc(LANG==="fa"?e.fa:e.en)}</span>`).join("");
 }
 function setRange(days){
   HC.range=days;HC.zoomed=false;const u=HC.u;
@@ -1094,6 +1160,88 @@ $("mapfull").onclick=()=>{const f=!$("mapc").classList.contains("full");
   if(f){setFull(true);history.pushState({utmFull:1},"");}else if(history.state&&history.state.utmFull)history.back();else setFull(false);};
 addEventListener("popstate",()=>{if($("mapc").classList.contains("full"))setFull(false);});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&$("mapc").classList.contains("full"))$("mapfull").click();});
+
+/* Appearance: Auto follows the system; Light or Dark is the reader's choice, kept in this browser.
+   The script in the head applies it before the first paint */
+const THM=["auto","light","dark"],THC={light:"#ecebe7",dark:"#1c1d20"};
+const themeNow=()=>root.dataset.theme||"auto";
+function syncTheme(){const v=themeNow();document.querySelectorAll("[data-th]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.th===v));}
+function setTheme(v){if(v==="light"||v==="dark"){root.dataset.theme=v;localStorage.setItem("utm_theme",v);}else{delete root.dataset.theme;localStorage.removeItem("utm_theme");v="auto";}
+  document.querySelectorAll("meta[name=theme-color]").forEach((m,i)=>m.content=v==="auto"?(i?THC.dark:THC.light):THC[v]);
+  syncTheme();if(HC.u)drawHist();}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-th]");if(b)setTheme(b.dataset.th);});
+const themeSeg=()=>`<div class="seg" role="group" aria-label="${esc(t("th_aria"))}">${THM.map(v=>`<button data-th="${v}">${t("th_"+v)}</button>`).join("")}</div>`;
+
+/* Sheet: the secondary text of each card, opened only when the reader asks for it with an info button */
+let SHEET=null;
+const P=s=>`<p>${s}</p>`;
+const INFO={
+  theme:()=>({h:t("th_aria"),b:themeSeg()}),
+  data:()=>{const n=new Date(),I=S.ind||{},st=S.st||"live";
+    return {h:t("data_h"),b:P(`<b>${t(st)}.</b> ${t(st+"_d")}`)+
+      P(`${t("updated")}: ${fmtTime(S.generated,{day:"numeric",month:"short",...HM})} ${t("irst")}${SEP()}${ago(S.generated)}`)+
+      ($("sigsum").textContent?P(esc($("sigsum").textContent)):"")+
+      (S.ind&&!I.evac24&&!I.notam24?P(t("n_none")):"")+
+      P(`${dateNow(n)}${SEP()}${t("irst")} <bdi>${clockAt("Asia/Tehran",n)}</bdi>${SEP()}UTC <bdi>${clockAt("UTC",n)}</bdi>`)};},
+  sig:()=>({h:t("sig_h"),b:`<ul>${(D.signals||[]).map(g=>`<li><b>${t("s_"+g.id)}</b>: ${sv(g)}${SEP()}${stl(g)}<br><span class="dim">${esc(sb(g))}</span></li>`).join("")}</ul>`+P(t("sig_note"))+`<p class="dim">${t("sig_src")}</p>`}),
+  odds:()=>({h:t("odds_h"),b:`<ul>${D.odds.map(r=>`<li><a href="${esc(r.url)}" target="_blank" rel="noopener">${pairName(r.pair)}, ${t(r.horizon==="week"?"d7":"d30")}: ${pct(r.pct)}</a><br><span class="dim">${t("by")} ${r.deadline_iso?fmtTime(r.deadline_iso,{day:"numeric",month:"short",year:"numeric"}):esc(r.deadline)}</span></li>`).join("")}</ul>`+P(t("odds_note"))+`<p class="dim">${t("odds_src")}</p>`}),
+  hist:()=>({h:t("hist_h"),b:P(t("hist_note"))}),
+  map:()=>({h:t("map_h"),b:P(esc($("mapalt").textContent))+(D.has_map?`<p><a href="map.html" download="quiet_lantern_map.html">${t("map_dl")}</a></p>`:"")}),
+  fl:()=>({h:t("fl_h"),b:(FL.data&&FL.data.fetched_utc?P(t("fl_upd",{t:fmtTime(FL.data.fetched_utc,HM)+" "+t("irst")})):"")+P(t("fl_note"))+P(t("fl_credit")+".")}),
+  ai:()=>({h:t("ai_h"),b:P(esc(t("ai_note",{m:D.ai_model||""})))+`<p class="dim">${t("ai_src")}</p>`}),
+  st:()=>({h:t("st_h"),b:P(t("st_note"))})
+};
+function fillSheet(){const c=INFO[SHEET]();$("sh-h").textContent=c.h;$("shb").innerHTML=c.b;syncTheme();}
+function openSheet(k){if(!INFO[k])return;SHEET=k;fillSheet();const d=$("sheet");if(!d.open)d.showModal();}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-info]");if(b)openSheet(b.dataset.info);});
+$("sheet").addEventListener("close",()=>{SHEET=null;});
+$("sheet").addEventListener("click",e=>{const d=$("sheet");if(e.target===d){const r=d.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();}});
+$("shx").onclick=()=>$("sheet").close();
+$("shb").addEventListener("click",e=>{if(e.target.closest('a[href^="#"]'))$("sheet").close();});
+/* Sources: the source lines of a news card show only when the reader turns them on */
+document.addEventListener("click",e=>{const b=e.target.closest(".srct");if(!b)return;const p=b.closest(".panel"),on=!p.classList.contains("src-on");
+  p.classList.toggle("src-on",on);b.setAttribute("aria-pressed",on);});
+
+/* Liquid Glass refraction, ported from iyinchao/liquid-glass-studio (MIT, © 2024 Charles Yin). The studio's shader
+   bends the blurred backdrop at the rim of a rounded shape by Snell's law (edge factor -tan(θt-θi), θi from the depth
+   into the rim, refraction index 1.4) and splits it slightly by colour. Here that edge formula draws a displacement
+   map once per size, and an SVG filter applies it to the backdrop after the blur. Chromium only: other engines and
+   small-memory devices keep the frosted base, and Reduce Transparency or Increase Contrast turn it off. Nothing moves */
+const LG=(()=>{
+  const ua=navigator.userAgentData,on=(ua&&ua.brands?ua.brands.some(b=>/Chromium/.test(b.brand)):/Chrome\//.test(navigator.userAgent))&&(navigator.deviceMemory||8)>2;
+  const off=matchMedia("(prefers-reduced-transparency: reduce), (prefers-contrast: more)"),els=new Set(),made={};let defs=null,n=0,ro=null;
+  const TH=14,IOR=1.4,SPLIT=[1.14,1,0.86];
+  function dmap(w,h,r,D){const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d"),im=x.createImageData(w,h),p=im.data;
+    const hw=w/2,hh=h/2,th=Math.min(TH,hw,hh);
+    for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=(j*w+i)*4,px=i+.5-hw,py=j+.5-hh,qx=Math.abs(px)-(hw-r),qy=Math.abs(py)-(hh-r);
+      let d,nx,ny;if(qx>0&&qy>0){const l=Math.hypot(qx,qy);d=l-r;nx=qx/l;ny=qy/l;}else if(qx>qy){d=qx-r;nx=1;ny=0;}else{d=qy-r;nx=0;ny=1;}
+      let dx=0,dy=0;const di=-d;
+      if(di>0&&di<th){const s=1-di/th,ti=Math.asin(s*s),tt=Math.asin(Math.sin(ti)/IOR),f=-Math.tan(tt-ti);
+        dx=-Math.sign(px)*nx*f;dy=-Math.sign(py)*ny*f;}
+      p[k]=128+dx*127;p[k+1]=128+dy*127;p[k+2]=128;p[k+3]=255;}
+    x.putImageData(im,0,0);return c.toDataURL();}
+  function filter(w,h,r){const key=w+"x"+h+"r"+r;if(made[key])return made[key];
+    if(!defs){const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("aria-hidden","true");s.style.cssText="position:absolute;width:0;height:0";
+      s.innerHTML="<defs></defs>";document.body.appendChild(s);defs=s.firstChild;}
+    const id="lg"+(++n),S=2*Math.min(9,h/4),M=["1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0","0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0","0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0"];
+    const f=document.createElementNS("http://www.w3.org/2000/svg","filter");
+    [["id",id],["x",0],["y",0],["width",w],["height",h],["filterUnits","userSpaceOnUse"],["color-interpolation-filters","sRGB"]].forEach(([a,v])=>f.setAttribute(a,v));
+    f.innerHTML=`<feImage href="${dmap(w,h,r)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"/>`+
+      SPLIT.map((k,i)=>`<feDisplacementMap in="SourceGraphic" in2="m" scale="${(S*k).toFixed(2)}" xChannelSelector="R" yChannelSelector="G" result="d${i}"/><feColorMatrix in="d${i}" values="${M[i]}" result="c${i}"/>`).join("")+
+      `<feComposite in="c0" in2="c1" operator="arithmetic" k2="1" k3="1" result="rg"/><feComposite in="rg" in2="c2" operator="arithmetic" k2="1" k3="1"/>`;
+    defs.appendChild(f);return made[key]=id;}
+  function apply(el){if(!el.isConnected)return;el.style.backdropFilter="";
+    const cs=getComputedStyle(el),b=cs.backdropFilter;if(off.matches||!b||b==="none")return;
+    const w=Math.round(el.offsetWidth),h=Math.round(el.offsetHeight);if(w<16||h<16||w*h>700000)return;
+    const r=Math.round(Math.min(parseFloat(cs.borderTopLeftRadius)||0,w/2,h/2));
+    el.style.backdropFilter=b+" url(#"+filter(w,h,r)+")";}
+  function add(el){if(!on||!el||els.has(el))return;els.add(el);
+    if(!ro)ro=new ResizeObserver(es=>es.forEach(e=>apply(e.target)));ro.observe(el);}
+  off.addEventListener?.("change",()=>els.forEach(apply));
+  return {add};
+})();
+document.querySelectorAll("[data-lg]").forEach(LG.add);
 
 chrome();
 route(location.hash,false);

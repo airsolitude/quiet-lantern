@@ -56,7 +56,7 @@ Mainly from location-based reports by citizens and field sources. Only general c
 Mostly no. Most reports are submitted by people on the ground and have not been independently confirmed. Treat the map as a sign of where to pay attention, not as proof.
 
 **Does it track me?**
-No. There are no accounts, no cookies and no analytics. Your language choice stays on your own device.
+No. There are no accounts, no cookies and no analytics. Your language and light or dark choice stay on your own device.
 
 **Who runs it?**
 An independent volunteer project. It is not linked to any government, party or organisation, and it has no funding or ads.

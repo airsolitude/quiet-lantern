@@ -82,12 +82,16 @@ TEMPLATE = r"""<!doctype html>
 <meta name="theme-color" content="#ecebe7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1c1d20" media="(prefers-color-scheme: dark)">
 <title>Quiet Lantern · offline map</title>
+<script>/* Appearance: the dashboard's saved choice (Light or Dark) when there is one, otherwise the system's */
+try{var th=localStorage.getItem("utm_theme");if(th==="light"||th==="dark"){document.documentElement.dataset.theme=th;
+var m=document.querySelectorAll("meta[name=theme-color]");for(var i=0;i<m.length;i++)m[i].content=th==="dark"?"#1c1d20":"#ecebe7";}}catch(e){}</script>
 <style>__LEAFLET_CSS__</style>
 <style>
 /* Same tokens as the dashboard: warm paper grey by day, charcoal by night, following the system appearance.
    Sizes in rem so text follows the reader's size setting; controls keep a 44 pt hit region on touch screens */
 :root{--bg:#ecebe7;--land:#f2f1ed;--iran:#f8f7f4;--border:#b5b4ae;--prov:#dcdbd6;--water:#cfd8de;--text:#1d1d1f;--muted:#58585d;--panel:rgba(248,247,244,.9);--edge:#dcdbd6;--fill:rgba(120,120,128,.12);--accent:#0066cc}
-@media (prefers-color-scheme:dark){:root{--bg:#1c1d20;--land:#2a2b2f;--iran:#303136;--border:#55565c;--prov:#3b3c41;--water:#1a2129;--text:#e6e6e3;--muted:#aaaaaf;--panel:rgba(42,43,47,.92);--edge:#3b3c41;--fill:rgba(120,120,128,.16);--accent:#4ea3ff}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1d20;--land:#2a2b2f;--iran:#303136;--border:#55565c;--prov:#3b3c41;--water:#1a2129;--text:#e6e6e3;--muted:#aaaaaf;--panel:rgba(42,43,47,.92);--edge:#3b3c41;--fill:rgba(120,120,128,.16);--accent:#4ea3ff}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#1c1d20;--land:#2a2b2f;--iran:#303136;--border:#55565c;--prov:#3b3c41;--water:#1a2129;--text:#e6e6e3;--muted:#aaaaaf;--panel:rgba(42,43,47,.92);--edge:#3b3c41;--fill:rgba(120,120,128,.16);--accent:#4ea3ff}:root[data-theme="light"]{color-scheme:light}
 html,body{margin:0;height:100%;background:var(--water);font:.9375rem/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Tahoma,sans-serif;color:var(--text);-webkit-text-size-adjust:100%}
 #map{position:fixed;inset:0;background:var(--water)}
 .box{position:fixed;z-index:1000;background:var(--panel);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);
@@ -155,7 +159,7 @@ function drawCities(){cities.clearLayers();const z=map.getZoom();
     cities.addLayer(L.marker([la,lo],{interactive:false,icon:L.divIcon({className:"city"+(cap?" cap":""),html:esc(LANG==="fa"&&fa?fa:en),iconSize:null,iconAnchor:[-5,7]})}));});}
 map.on("zoomend",drawCities);
 /* Optional street tiles (CARTO allows use without a referring site); the built-in map stays underneath */
-const dark=matchMedia("(prefers-color-scheme:dark)").matches;
+const TH=document.documentElement.dataset.theme,dark=TH?TH==="dark":matchMedia("(prefers-color-scheme:dark)").matches;
 const tiles=L.tileLayer(`https://{s}.basemaps.cartocdn.com/${dark?"dark_all":"light_all"}/{z}/{x}/{y}{r}.png`,{subdomains:"abcd",maxZoom:18,
   attribution:'© OpenStreetMap contributors © CARTO'});
 let tilesOn=false,tileErr=0;tiles.on("tileerror",()=>{if(++tileErr===3){toggleTiles(false);note(t("offline"));}});
