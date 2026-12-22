@@ -25,7 +25,7 @@ import time
 
 import requests
 
-from feed import FORCES
+from policy import withheld_story
 
 DEFAULT_MODELS = [
     "z-ai/glm-5.3:free",              # free
@@ -112,7 +112,7 @@ def _validate(data, items):
         fa = re.sub(r"\s+([.,;:،؛])", r"\1", fa)
         if not cites or len(en) < 15:
             continue  # uncited points are dropped
-        if FORCES.search(en) or FORCES.search(fa):
+        if withheld_story(en, fa):
             continue
         topic = str(p.get("topic") or "other").lower()
         topic = topic if topic in TOPICS else "other"

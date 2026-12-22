@@ -11,7 +11,8 @@ from datetime import datetime, timedelta, timezone
 
 import requests
 
-from feed import API, HEADERS, LAYERS, SHIP_COLOR, configured, is_sensitive, is_ship_layer
+from feed import API, HEADERS, LAYERS, SHIP_COLOR, configured, is_ship_layer
+from policy import withheld_report
 
 LOOKBACK_HOURS = int(os.getenv("MESH_LOOKBACK_HOURS", "24"))
 MAX_ITEMS = int(os.getenv("MESH_MAX_ITEMS", "400"))
@@ -108,7 +109,7 @@ def to_zone(detail, layer):
         info0 = json.loads(detail.get("info") or "{}")
     except ValueError:
         info0 = {}
-    if is_sensitive(info0.get("description"), info0.get("description:en"), detail.get("title"), detail.get("name")):
+    if withheld_report(info0.get("description"), info0.get("description:en"), detail.get("title"), detail.get("name")):
         return None
     pt = _point(detail.get("coordinates"))
     if not pt:

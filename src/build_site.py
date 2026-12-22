@@ -1,6 +1,7 @@
 """Build the GitHub Pages dashboard in ./public.
 
-public/index.html  - dashboard (English / Persian, light / dark), rendered client-side from site/template.html
+public/index.html  - dashboard (English / Persian, light / dark), rendered client-side from site/template.html,
+                     with the stylesheet and scripts in site/app/ inlined where the template names them
 public/vendor/     - self-hosted Leaflet (map), uPlot (chart) and the Persian font, all loaded on demand
 public/map.html    - the self-contained offline map (mesh_map_offline.html), download only
 public/data/*.json - the raw data behind the page (flights.json loads with the Map tab only)
@@ -150,6 +151,18 @@ def make_forecast(fc):
     return card, acc
 
 
+INCLUDE = re.compile(r"^/\*@include (app/[\w.-]+)\*/\n", re.M)
+
+
+def expand(page):
+    """Inline site/app/* where the template has a line /*@include app/<file>*/ (one file per line, kept verbatim),
+    so the page stays a single file with no extra requests while its parts are edited separately."""
+    def one(m):
+        with open(os.path.join(SITE, m.group(1)), encoding="utf-8") as f:
+            return f.read()
+    return INCLUDE.sub(one, page)
+
+
 def minify(page):
     """Light, safe minification: drop CSS comments and indentation, and JS block comments on their own lines.
     String contents are untouched (no line is joined), so behaviour cannot change."""
@@ -244,7 +257,7 @@ def main():
     status.update(top=alerts[:5], count_alerts=len(alerts), fc=fc_card)
     enc = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     with open(os.path.join(SITE, "template.html"), encoding="utf-8") as f:
-        page = minify(f.read()).replace("__STATUS__", enc(status)).replace("__DATA__", enc(payload))
+        page = minify(expand(f.read())).replace("__STATUS__", enc(status)).replace("__DATA__", enc(payload))
     shutil.copytree(os.path.join(SITE, "vendor"), os.path.join(PUB, "vendor"), dirs_exist_ok=True)
     with open(os.path.join(PUB, "index.html"), "w", encoding="utf-8") as f:
         f.write(page)
