@@ -79,39 +79,45 @@ TEMPLATE = r"""<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#eeede9" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1e1f22" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ecebe7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1d20" media="(prefers-color-scheme: dark)">
 <title>Quiet Lantern · offline map</title>
 <style>__LEAFLET_CSS__</style>
 <style>
-:root{--bg:#eeede9;--land:#f2f1ed;--iran:#f6f5f2;--border:#b5b4ae;--prov:#d9d8d3;--water:#cfd8de;--text:#1d1d1f;--muted:#5a5a5e;--panel:rgba(246,245,242,.92);--edge:#d9d8d3}
-@media (prefers-color-scheme:dark){:root{--bg:#1e1f22;--land:#2a2b2f;--iran:#303136;--border:#55565c;--prov:#3a3b40;--water:#1a2129;--text:#e6e6e3;--muted:#a3a3a8;--panel:rgba(42,43,47,.94);--edge:#3a3b40}}
-html,body{margin:0;height:100%;background:var(--water);font:14px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Tahoma,sans-serif;color:var(--text)}
+/* Same tokens as the dashboard: warm paper grey by day, charcoal by night, following the system appearance.
+   Sizes in rem so text follows the reader's size setting; controls keep a 44 pt hit region on touch screens */
+:root{--bg:#ecebe7;--land:#f2f1ed;--iran:#f8f7f4;--border:#b5b4ae;--prov:#dcdbd6;--water:#cfd8de;--text:#1d1d1f;--muted:#58585d;--panel:rgba(248,247,244,.9);--edge:#dcdbd6;--fill:rgba(120,120,128,.12);--accent:#0066cc}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1d20;--land:#2a2b2f;--iran:#303136;--border:#55565c;--prov:#3b3c41;--water:#1a2129;--text:#e6e6e3;--muted:#aaaaaf;--panel:rgba(42,43,47,.92);--edge:#3b3c41;--fill:rgba(120,120,128,.16);--accent:#4ea3ff}}
+html,body{margin:0;height:100%;background:var(--water);font:.9375rem/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Tahoma,sans-serif;color:var(--text);-webkit-text-size-adjust:100%}
 #map{position:fixed;inset:0;background:var(--water)}
 .box{position:fixed;z-index:1000;background:var(--panel);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);
-  border:.5px solid var(--edge);border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.12);padding:10px 12px}
+  border:1px solid var(--edge);border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.1);padding:10px 12px}
 #head{top:max(10px,env(safe-area-inset-top));left:10px;right:10px;max-width:520px;display:flex;gap:10px;align-items:center;justify-content:space-between}
-#head b{font-weight:600}#head small{display:block;color:var(--muted);font-size:12px}
-#head button{all:unset;cursor:pointer;padding:4px 10px;border-radius:999px;border:.5px solid var(--edge);font-size:13px;white-space:nowrap}
-#legend{bottom:max(22px,env(safe-area-inset-bottom));left:10px;max-width:min(320px,calc(100% - 20px));font-size:12.5px;max-height:40vh;overflow:auto}
-#legend label{display:flex;align-items:center;gap:7px;padding:2px 0;cursor:pointer}
+#head b{font-weight:600}#head small{display:block;color:var(--muted);font-size:.8125rem}
+#head button{all:unset;position:relative;cursor:pointer;display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:999px;background:var(--fill);font-size:.8125rem;font-weight:600;white-space:nowrap}
+#head button::before{content:"";position:absolute;inset:-6px 0}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#legend{bottom:max(22px,env(safe-area-inset-bottom));left:10px;max-width:min(320px,calc(100% - 20px));font-size:.875rem;max-height:40vh;overflow:auto}
+#legend label{display:flex;align-items:center;gap:8px;min-height:32px;cursor:pointer}
+@media (pointer:coarse){#legend label{min-height:44px}}
 #legend i{width:9px;height:9px;border-radius:50%;flex:none}
-#legend .m{color:var(--muted);margin-top:6px;font-size:11.5px}
-#banner{top:72px;left:50%;transform:translateX(-50%);font-size:13px;display:none}
+#legend .m{color:var(--muted);margin-top:6px;font-size:.75rem}
+#banner{top:76px;left:50%;transform:translateX(-50%);font-size:.8125rem;display:none}
+@media (prefers-reduced-transparency:reduce){.box,.leaflet-popup-content-wrapper,.leaflet-popup-tip{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--iran)!important}}
 .leaflet-container{background:var(--water);font:inherit}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--panel);color:var(--text);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
-.leaflet-popup-content{margin:10px 12px;font-size:13px;line-height:1.5}
-.pop b{display:block;font-weight:600}.pop .m{color:var(--muted);font-size:12px;margin-top:4px}
-.city{color:var(--muted);font-size:11px;white-space:nowrap;text-shadow:0 0 3px var(--land),0 0 3px var(--land);pointer-events:none}
+.leaflet-popup-content{margin:10px 12px;font-size:.875rem;line-height:1.5}
+.pop b{display:block;font-weight:600}.pop .m{color:var(--muted);font-size:.8125rem;margin-top:4px}
+.city{color:var(--muted);font-size:.6875rem;white-space:nowrap;text-shadow:0 0 3px var(--land),0 0 3px var(--land);pointer-events:none}
 .city.cap{color:var(--text);font-weight:600}
-.leaflet-control-attribution{font-size:10px;background:var(--panel)!important;color:var(--muted)}
+.leaflet-control-attribution{font-size:.6875rem;background:var(--panel)!important;color:var(--muted)}
 .leaflet-control-attribution a{color:inherit}
 html[lang=fa] body{font-family:-apple-system,BlinkMacSystemFont,"SF Arabic",Vazirmatn,Tahoma,sans-serif}
 </style>
 </head>
 <body>
 <div id="map" role="application" aria-label="Map of reports"></div>
-<div id="head" class="box"><div><b>Quiet Lantern</b><small id="sub"></small></div>
+<div id="head" class="box"><div><b id="ttl" translate="no">Quiet Lantern</b><small id="sub"></small></div>
   <div style="display:flex;gap:6px"><button id="lang">فارسی</button><button id="tiles"></button></div></div>
 <div id="banner" class="box"></div>
 <div id="legend" class="box"></div>
@@ -123,13 +129,16 @@ let LANG=/^fa/.test(navigator.language||"")?"fa":"en";
 const T={en:{sub:"Reports, last {h} h · "+D.stamp.en,tiles_on:"Street map",tiles_off:"Simple map",lang:"فارسی",
   none:"No reports in the last {h} hours.",nolive:"No live data in this cycle.",src:"Quiet Lantern",
   air:"Air traffic",ship:"Ship traffic",ver:"verified",offline:"Street map needs a connection; showing the built-in map."},
- fa:{sub:"گزارش‌های {h} ساعت گذشته · "+D.stamp.fa,tiles_on:"نقشه خیابان‌ها",tiles_off:"نقشه ساده",lang:"English",
+ fa:{sub:"گزارش‌های {h} ساعت گذشته، "+D.stamp.fa,tiles_on:"نقشه خیابان‌ها",tiles_off:"نقشه ساده",lang:"English",
   none:"در {h} ساعت گذشته گزارشی ثبت نشده است.",nolive:"در این دوره داده زنده‌ای دریافت نشد.",src:"سوسو",
   air:"ترافیک هوایی",ship:"ترافیک دریایی",ver:"تأییدشده",offline:"نقشه خیابان‌ها به اینترنت نیاز دارد؛ نقشه داخلی نمایش داده می‌شود."}};
 const t=(k)=>T[LANG][k].replace("{h}",LANG==="fa"?(+D.hours).toLocaleString("fa-IR"):D.hours);
+/* Report types arrive in title case ("Field Report"); like the dashboard, English uses sentence case */
+const sc=x=>String(x||"").split(" ").map((w,i)=>i&&!/^[A-Z]{2,}$/.test(w)?w.toLowerCase():w).join(" ");
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const cs=getComputedStyle(document.documentElement),v=n=>cs.getPropertyValue(n).trim();
-const map=L.map("map",{preferCanvas:true,zoomSnap:1,minZoom:4,maxZoom:12,worldCopyJump:false,attributionControl:true}).setView([32.4,53.7],5);
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const map=L.map("map",{preferCanvas:true,zoomSnap:1,minZoom:4,maxZoom:12,worldCopyJump:false,attributionControl:true,zoomAnimation:!RM,fadeAnimation:!RM,markerZoomAnimation:!RM}).setView([32.4,53.7],5);
 map.attributionControl.setPrefix("Leaflet").addAttribution("Natural Earth · geoBoundaries");
 const ren=L.canvas({padding:.5});
 map.createPane("base");map.getPane("base").style.zIndex=200;
@@ -159,18 +168,18 @@ const fmt=iso=>iso?new Intl.DateTimeFormat(LANG==="fa"?"fa-IR-u-ca-persian":"en-
 D.alerts.forEach(a=>{if(a.lat==null)return;const g=groups[a.type]||(groups[a.type]={a,n:0,l:L.layerGroup().addTo(layers),on:true});g.n++;
   if(a.r)g.l.addLayer(L.circle([a.lat,a.lon],{radius:a.r,color:a.color,weight:1,fillOpacity:.12,interactive:false,renderer:ren}));
   g.l.addLayer(L.circleMarker([a.lat,a.lon],{radius:a.danger?7:5.5,color:"#fff",weight:1,fillColor:a.color,fillOpacity:.92,renderer:ren})
-    .bindPopup(()=>`<div class="pop" dir="${LANG==="fa"?"rtl":"ltr"}"><b>${esc(LANG==="fa"&&a.type_fa?a.type_fa:a.type)}</b>${esc(a.place)}<div>${esc(LANG==="fa"&&a.fa?a.fa:a.en)}</div><div class="m">${fmt(a.t)}${a.verified?" · "+t("ver"):""}</div></div>`,{maxWidth:280}));});
+    .bindPopup(()=>`<div class="pop" dir="${LANG==="fa"?"rtl":"ltr"}"><b>${esc(LANG==="fa"&&a.type_fa?a.type_fa:sc(a.type))}</b>${esc(a.place)}<div>${esc(LANG==="fa"&&a.fa?a.fa:a.en)}</div><div class="m">${fmt(a.t)}${a.verified?" · "+t("ver"):""}</div></div>`,{maxWidth:280}));});
 const tgroups={};[["aircraft","air","#1e88e5"],["ships","ship","#00897b"]].forEach(([k,lab,c])=>{const it=(D.traffic||{})[k]||[];if(!it.length)return;
   const l=L.layerGroup();it.forEach(([la,lo,tip])=>l.addLayer(L.circleMarker([la,lo],{radius:3,weight:0,fillColor:c,fillOpacity:.8,renderer:ren}).bindTooltip(tip)));
   tgroups[k]={l,lab,c,n:it.length,on:false};});
 function legend(){
-  $("legend").innerHTML=Object.entries(groups).sort((a,b)=>b[1].n-a[1].n).map(([k,g])=>`<label><input type="checkbox" data-g="${esc(k)}" ${g.on?"checked":""}><i style="background:${esc(g.a.color)}"></i>${esc(LANG==="fa"&&g.a.type_fa?g.a.type_fa:k)} (${LANG==="fa"?g.n.toLocaleString("fa-IR"):g.n})</label>`).join("")+
+  $("legend").innerHTML=Object.entries(groups).sort((a,b)=>b[1].n-a[1].n).map(([k,g])=>`<label><input type="checkbox" data-g="${esc(k)}" ${g.on?"checked":""}><i style="background:${esc(g.a.color)}"></i>${esc(LANG==="fa"&&g.a.type_fa?g.a.type_fa:sc(k))} (${LANG==="fa"?g.n.toLocaleString("fa-IR"):g.n})</label>`).join("")+
     Object.entries(tgroups).map(([k,g])=>`<label><input type="checkbox" data-tg="${k}" ${g.on?"checked":""}><i style="background:${g.c}"></i>${t(g.lab)} (${LANG==="fa"?g.n.toLocaleString("fa-IR"):g.n})</label>`).join("")+
     `<div class="m">${t("src")}</div>`;
 }
 $("legend").onchange=e=>{const x=e.target;if(x.dataset.g){const g=groups[x.dataset.g];g.on=x.checked;g.on?layers.addLayer(g.l):layers.removeLayer(g.l);}
   if(x.dataset.tg){const g=tgroups[x.dataset.tg];g.on=x.checked;g.on?g.l.addTo(map):map.removeLayer(g.l);}};
-function render(){document.documentElement.lang=LANG;document.documentElement.dir="ltr";["head","legend","banner"].forEach(i=>$(i).dir=LANG==="fa"?"rtl":"ltr");$("sub").textContent=t("sub");$("lang").textContent=t("lang");
+function render(){document.documentElement.lang=LANG;document.documentElement.dir="ltr";["head","legend","banner"].forEach(i=>$(i).dir=LANG==="fa"?"rtl":"ltr");$("ttl").textContent=t("src");$("sub").textContent=t("sub");$("lang").textContent=t("lang");
   $("tiles").textContent=tilesOn?t("tiles_off"):t("tiles_on");legend();drawCities();
   if(!D.live)note(t("nolive"));else if(!D.alerts.length)note(t("none"));}
 $("lang").onclick=()=>{LANG=LANG==="fa"?"en":"fa";map.closePopup();render();};
