@@ -16,25 +16,49 @@ addEventListener("popstate",()=>{if($("mapc").classList.contains("full"))setFull
 addEventListener("keydown",e=>{if(e.key==="Escape"&&$("mapc").classList.contains("full"))$("mapfull").click();});
 
 /* Sidebar: closed until the reader opens it with the button at the start of the header. On wide screens it stays as
-   they left it (kept in this browser); on narrower ones it opens over the page and closes on a choice, Escape or a tap outside.
-   Closed, the sections stay in the header (wide, tablet) or the tab bar at the bottom (phone) */
-const WIDE=matchMedia("(min-width:1000px)");
-function syncSide(){const on=root.dataset.side==="on",b=$("sbt"),l=t(on?"side_hide":"side_show");
-  b.setAttribute("aria-expanded",on);b.setAttribute("aria-label",l);b.title=l;$("scrim").hidden=!(on&&!WIDE.matches);tabsSel();}
-function setSide(on,user){if(on)root.dataset.side="on";else delete root.dataset.side;
-  if(user&&WIDE.matches)localStorage.setItem("utm_side",on?"on":"off");syncSide();fitMap();}
+   they left it (kept in this browser) and the content moves aside; on narrower ones it opens over the page and closes on
+   a choice, Escape or a tap outside, and focus returns to the button. Closed, the sections are in the header (wide, tablet)
+   or the tab bar at the bottom (phone). It slides in from the leading edge (right in Persian); the content, the header
+   items and the glass follow it frame by frame (transform only), or switch at once with Reduce Motion */
+const WIDE=matchMedia("(min-width:1000px)"),RM=matchMedia("(prefers-reduced-motion: reduce)");
+const EASE="cubic-bezier(.32,.72,0,1)";
+function syncSide(){const on=root.dataset.side==="on",b=$("sbt"),l=t(on?"side_hide":"side_show"),ov=on&&!WIDE.matches;
+  b.setAttribute("aria-expanded",on);b.setAttribute("aria-label",l);b.title=l;$("scrim").hidden=!ov;
+  $("side").inert=!on;$("main").inert=ov;tabsSel();}
+function setSide(on,user){const anim=user&&!RM.matches,els=[$("main"),document.querySelector(".bar>.clock")];
+  const f=anim?els.map(e=>e.getBoundingClientRect().left):null;
+  if(on)root.dataset.side="on";else delete root.dataset.side;
+  if(user&&WIDE.matches)localStorage.setItem("utm_side",on?"on":"off");menu(false);syncSide();fitBar();
+  if(anim)els.forEach((e,i)=>{const dx=f[i]-e.getBoundingClientRect().left;if(Math.abs(dx)>1)e.animate([{transform:`translateX(${dx}px)`},{transform:"none"}],{duration:420,easing:EASE});});
+  if(window.LGB)LGB(600);fitMap();}
 $("sbt").onclick=()=>{const on=root.dataset.side!=="on";setSide(on,true);
-  if(on&&!WIDE.matches){const s=document.querySelector(".tab[aria-selected=true]");if(s)s.focus();}};
-$("scrim").onclick=()=>setSide(false);
-$("tabs").addEventListener("click",e=>{if(e.target.closest("[role=tab]")&&root.dataset.side==="on"&&!WIDE.matches)setSide(false);});
-addEventListener("keydown",e=>{if(e.key==="Escape"&&root.dataset.side==="on"&&!WIDE.matches){setSide(false);$("sbt").focus();}});
+  if(on&&!WIDE.matches)setTimeout(()=>{const s=document.querySelector(".si[aria-current]")||document.querySelector(".si");if(s)s.focus({preventScroll:true});},60);};
+const closeOver=()=>{if(root.dataset.side==="on"&&!WIDE.matches){setSide(false,true);$("sbt").focus({preventScroll:true});}};
+$("scrim").onclick=()=>closeOver();
+/* A choice in the overlay sidebar closes it; a sheet it opens takes focus from the header button, so focus returns there */
+$("side").addEventListener("click",e=>{const x=e.target.closest("a,button:not([data-th]):not([data-l])");if(x)closeOver();});
+addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("menu").hidden){menu(false);$("more").focus();return;}
+  if(root.dataset.side==="on"&&!WIDE.matches&&!$("sheet").open)closeOver();});
 WIDE.addEventListener?.("change",()=>setSide(WIDE.matches&&localStorage.getItem("utm_side")==="on"));
+/* Header: re-fit on resize (once per frame) and when the font arrives */
+let FB=0;addEventListener("resize",()=>{if(!FB)FB=requestAnimationFrame(()=>{FB=0;fitBar();});},{passive:true});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitBar);
+
+/* More menu (narrow headers): Tehran time, appearance and language. Escape or a tap outside closes it, focus returns to its button */
+function menu(open){const m=$("menu"),b=$("more");if(open===!m.hidden)return;b.setAttribute("aria-expanded",open);
+  if(open){m.hidden=false;const s=m.querySelector("[aria-pressed=true]");if(s)s.focus();}
+  else if(RM.matches||!m.animate)m.hidden=true;
+  else m.animate([{opacity:1,transform:"none"},{opacity:0,transform:"scale(.96) translateY(-4px)"}],{duration:140,easing:"ease-in"}).onfinish=()=>{if(b.getAttribute("aria-expanded")==="false")m.hidden=true;};}
+$("more").onclick=()=>menu($("menu").hidden);
+document.addEventListener("pointerdown",e=>{if(!$("menu").hidden&&!e.target.closest("#menu,#more"))menu(false);});
+$("menu").addEventListener("focusout",e=>{if(e.relatedTarget&&!e.relatedTarget.closest("#menu,#more"))menu(false);});
 
 /* Share: the system share sheet where there is one, else copy the link; if that is not allowed, a sheet with the link */
 const shareURL=()=>location.origin+location.pathname+(root.dataset.tab==="overview"?"":"#"+root.dataset.tab);
-$("share").onclick=async()=>{const b=$("share"),url=shareURL();
+const doShare=async b=>{const url=shareURL(),l=b.querySelector("span")||b;
   if(navigator.share){try{await navigator.share({title:document.title,url});}catch(e){}return;}
-  try{await navigator.clipboard.writeText(url);b.textContent=t("copied");setTimeout(()=>b.textContent=t("share"),2500);}catch(e){openSheet("share");}};
+  try{await navigator.clipboard.writeText(url);l.textContent=t("copied");setTimeout(()=>l.textContent=t("share"),2500);}catch(e){openSheet("share");}};
+$("share").onclick=()=>doShare($("share"));$("share2").onclick=()=>doShare($("share2"));
 /* "Find reports near you" opens Reports with the search field ready */
 $("findplace").addEventListener("click",()=>requestAnimationFrame(()=>$("q").focus()));
 
@@ -46,7 +70,9 @@ function syncTheme(){const v=themeNow();document.querySelectorAll("[data-th]").f
 function setTheme(v){if(v==="light"||v==="dark"){root.dataset.theme=v;localStorage.setItem("utm_theme",v);}else{delete root.dataset.theme;localStorage.removeItem("utm_theme");v="auto";}
   document.querySelectorAll("meta[name=theme-color]").forEach((m,i)=>m.content=v==="auto"?(i?THC.dark:THC.light):THC[v]);
   syncTheme();if(HC.u)drawHist();}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-th]");if(b)setTheme(b.dataset.th);});
+/* The new appearance cross-fades in where the browser can (View Transitions); at once with Reduce Motion */
+document.addEventListener("click",e=>{const b=e.target.closest("[data-th]");if(!b||b.getAttribute("aria-pressed")==="true")return;
+  if(document.startViewTransition&&!RM.matches)document.startViewTransition(()=>setTheme(b.dataset.th));else setTheme(b.dataset.th);});
 const themeSeg=()=>`<div class="seg" role="group" aria-label="${esc(t("th_aria"))}">${THM.map(v=>`<button data-th="${v}">${t("th_"+v)}</button>`).join("")}</div>`;
 
 /* Sheet: the secondary text of each card, opened only when the reader asks for it with an info button */
@@ -67,7 +93,10 @@ const INFO={
   map:()=>({h:t("map_h"),b:P(esc($("mapalt").textContent))+(D.has_map?`<p><a href="map.html" download="quiet_lantern_map.html">${t("map_dl")}</a></p>`:"")}),
   fl:()=>({h:t("fl_h"),b:(FL.data&&FL.data.fetched_utc?P(t("fl_upd",{t:fmtTime(FL.data.fetched_utc,HM)+" "+t("irst")})):"")+P(t("fl_note"))+P(t("fl_credit")+".")}),
   ai:()=>({h:t("ai_h"),b:P(esc(t("ai_note",{m:D.ai_model||""})))+`<p class="dim">${t("ai_src")}</p>`}),
-  st:()=>({h:t("st_h"),b:P(t("st_note"))})
+  st:()=>({h:t("st_h"),b:P(t("st_note"))}),
+  offline:()=>({h:t("side_off"),b:P(t("off_1"))+P(`${t("updated")}: ${fmtTime(S.generated,{day:"numeric",month:"short",...HM})} ${t("irst")}${SEP()}${ago(S.generated)}`)+
+    (D.has_map?P(t("off_map"))+`<p><a href="map.html" download="quiet_lantern_map.html">${t("map_dl")}</a></p>`:"")+
+    (D.telegram?P(t("off_tg"))+`<p><a href="${esc(D.telegram)}" target="_blank" rel="noopener">${t("l_tg")} <bdi dir="ltr">${esc(D.channel)}</bdi></a></p>`:"")})
 };
 function fillSheet(){const c=INFO[SHEET]();$("sh-h").textContent=c.h;$("shb").innerHTML=c.b;syncTheme();}
 function openSheet(k){if(!INFO[k])return;SHEET=k;fillSheet();const d=$("sheet");if(!d.open)d.showModal();}

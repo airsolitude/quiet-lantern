@@ -3,6 +3,8 @@ const S=__STATUS__;
 const T={
  en:{brand:"Quiet Lantern",tagline:"Iran situational awareness",irst:"Tehran",skip:"Skip to content",
   tab_overview:"Overview",tab_map:"Map",tab_reports:"Reports",tab_news:"News",tab_about:"About",tabs_aria:"Sections",lang_aria:"Language",
+  sig_h:"Early-warning signals",method_h:"Methodology and sources",l_tg:"Updates on Telegram",more_l:"More options",side_l:"Sidebar",side_fc:"Chance of a new round of strikes",side_fc_l:"Escalation forecast",side_go:"Shortcuts",side_off:"Offline use",side_meth:"Sources and method",side_share:"Share and follow",side_set:"Appearance and language",
+  off_1:"This page keeps a copy of itself and its latest data in this browser, so it opens even without internet.",off_map:"The offline map works with no internet connection. Download it now and keep it on your device.",off_tg:"If this site cannot be reached, the same updates are published on Telegram.",
   live:"Live",stale:"Delayed",off:"No live feed",updated:"Data compiled",ago:"ago",min:"min",h:"h",d:"d",now:"just now",
   lvl_k:"Ground activity level",prep_h:"Preparedness steps",newdata:"New data · Refresh",offline:"Offline (saved data)",
   share:"Share link",copied:"Link copied",find_place:"Search reports by city or area",side_hide:"Hide sidebar",side_show:"Show sidebar",
@@ -30,6 +32,8 @@ const T={
   dr:{market:"market odds",market_change:"change in market odds",coverage:"news coverage volume",coverage_jump:"news coverage volume",coverage_z30:"news coverage volume",tone:"news tone",tone_change:"news tone",oil_change:"oil price"}},
  fa:{brand:"سوسو",tagline:"پایش وضعیت ایران",irst:"تهران",skip:"رفتن به محتوا",
   tab_overview:"نمای کلی",tab_map:"نقشه",tab_reports:"گزارش‌ها",tab_news:"اخبار",tab_about:"درباره",tabs_aria:"بخش‌ها",lang_aria:"زبان",
+  sig_h:"نشانه‌های هشدار زودهنگام",method_h:"روش‌شناسی و منابع",l_tg:"کانال تلگرام",more_l:"گزینه‌های بیشتر",side_l:"نوار کناری",side_fc:"احتمال دور تازه حملات",side_fc_l:"پیش‌بینی تشدید درگیری",side_go:"دسترسی سریع",side_off:"استفاده آفلاین",side_meth:"منابع و روش",side_share:"اشتراک و دنبال کردن",side_set:"ظاهر و زبان",
+  off_1:"این صفحه نسخه‌ای از خود و تازه‌ترین داده‌هایش را در همین مرورگر نگه می‌دارد تا بدون اینترنت هم باز شود.",off_map:"نقشه آفلاین بدون اینترنت کار می‌کند. همین حالا آن را دانلود کنید و روی دستگاه خود نگه دارید.",off_tg:"اگر این سایت در دسترس نبود، همین به‌روزرسانی‌ها در تلگرام هم منتشر می‌شود.",
   live:"زنده",stale:"با تأخیر",off:"بدون داده زنده",updated:"به‌روزرسانی داده",ago:"پیش",min:"دقیقه",h:"ساعت",d:"روز",now:"لحظاتی پیش",
   lvl_k:"سطح فعالیت میدانی",prep_h:"گام‌های آمادگی",newdata:"بارگذاری داده تازه",offline:"آفلاین (داده ذخیره‌شده)",
   share:"اشتراک‌گذاری پیوند",copied:"پیوند کپی شد",find_place:"جستجوی گزارش‌ها بر اساس شهر یا منطقه",side_hide:"پنهان کردن نوار کناری",side_show:"نمایش نوار کناری",
@@ -98,12 +102,12 @@ const clockAt=(tz,n)=>dtf(LANG==="fa"?"fa-IR":"en-GB",{timeZone:tz,...HM}).forma
 const dateNow=n=>LANG==="fa"
     ?dtf("fa-IR-u-ca-persian",{timeZone:"Asia/Tehran",weekday:"long",day:"numeric",month:"long"}).format(n).replace(/,/g,"،")
     :dtf("en-GB",{timeZone:"Asia/Tehran",weekday:"short",day:"numeric",month:"short"}).format(n);
-function clocks(){$("ct").textContent=clockAt("Asia/Tehran",new Date());}
+function clocks(){$("ct").textContent=$("ct2").textContent=clockAt("Asia/Tehran",new Date());}
 /* The pill says how fresh the data is at a glance: Live, Delayed or No live feed, and how long ago it was compiled.
    Without a connection the page (from the saved copy) says so */
 function status(){
   const mins=(Date.now()-new Date(S.generated))/60000,st=!S.live?"off":mins>120?"stale":"live",net=navigator.onLine===false;
-  $("pill").className="pill "+(net&&st==="live"?"stale":st);$("pillt").textContent=(net?t("offline"):t(st))+SEP()+ago(S.generated);S.st=st;
+  $("pill").className="pill "+(net&&st==="live"?"stale":st);$("pillt").textContent=(net?t("offline"):t(st))+SEP()+ago(S.generated);S.st=st;sideStatus();
 }
 function renderStatus(){
   const lv=S.level;$("status").style.setProperty("--lv",LVC[lv]||"var(--label-3)");
@@ -147,6 +151,24 @@ function item(a){const p=LANG==="fa"&&a.fa?a.fa:a.en,ty=typeName(a),pl=placeName
 function renderLatest(){const top=S.top||[];
   $("latest").innerHTML=top.length?top.map(item).join(""):`<li class="empty">${t("feed_none")}</li>`;
   $("allrep").textContent=t("all_rep",{n:num(S.count_alerts)});}
-function tabsSel(){const cur=root.dataset.tab;$("tabs").setAttribute("aria-orientation",root.dataset.side==="on"?"vertical":"horizontal");document.querySelectorAll("[role=tab]").forEach(a=>{const on=a.dataset.tab===cur;a.setAttribute("aria-selected",on);a.tabIndex=on?0:-1;});}
-function boot(){texts();$("tabs").setAttribute("aria-label",t("tabs_aria"));tabsSel();clocks();renderStatus();renderLatest();}
+/* The selected section: tab bar and sidebar. A soft pill slides to it (only after the first placement, so the page opens still) */
+function tabsSel(){const cur=root.dataset.tab;document.querySelectorAll("[role=tab]").forEach(a=>{const on=a.dataset.tab===cur;a.setAttribute("aria-selected",on);a.tabIndex=on?0:-1;});
+  document.querySelectorAll(".si[data-go]").forEach(a=>{if(a.dataset.go===cur)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});pills();}
+function pills(){const a=document.querySelector(".tab[aria-selected=true]"),p=document.querySelector(".tsel"),s=document.querySelector(".si[aria-current]"),q=document.querySelector(".ssel");
+  if(a&&p&&a.offsetWidth){p.style.cssText=`width:${a.offsetWidth}px;height:${a.offsetHeight}px;transform:translate(${a.offsetLeft}px,${a.offsetTop}px)`;}
+  if(q){q.hidden=!s;if(s&&s.offsetHeight)q.style.transform=`translateY(${s.closest("li").offsetTop}px)`;}
+  requestAnimationFrame(()=>root.classList.add("pl"));}
+/* Header: always one line. When it does not fit, the Tehran time goes first, then appearance and language move into
+   the "more" menu, then the section names give way to their icons (names stay as labels and tooltips), then the brand name */
+const HD=["","nc","m","nc m","nc m ic","nc m ic nb"];
+function fitBar(){const b=$("bar"),tr=$("tabrow"),tb=$("tabs"),inHead=getComputedStyle(tr).position==="relative";
+  for(const h of HD){if(h)root.dataset.hd=h;else delete root.dataset.hd;
+    if(b.scrollWidth<=b.clientWidth+1&&(!inHead||tb.offsetWidth<=tr.clientWidth+1))break;}
+  const ic=/ic/.test(root.dataset.hd||"");document.querySelectorAll(".tab").forEach(a=>{if(ic)a.title=a.textContent;else a.removeAttribute("title");});pills();}
+/* Sidebar summary: the ground activity level with its freshness, and the forecast's three numbers */
+function sideStatus(){const lv=S.level,F=S.fc,H=F&&F.h,p=$("pill");
+  $("sstl").textContent=lv?(T[LANG].lv[lv]||lv):"–";$("sstl").style.color=LVC[lv]||"";
+  $("sstp").className="sst-f "+p.className.replace("pill","").trim();$("sstf").textContent=$("pillt").textContent;
+  $("sfc").hidden=!H;if(H)$("sfn").innerHTML=["24h","7d","30d"].map(k=>`<span><b>${fcp((H[k]||{}).p)}</b><small>${t("fc_"+k)}</small></span>`).join("");}
+function boot(){texts();$("tabs").setAttribute("aria-label",t("tabs_aria"));tabsSel();clocks();renderStatus();renderLatest();fitBar();}
 boot();

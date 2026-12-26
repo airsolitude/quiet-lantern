@@ -18,6 +18,7 @@ function chrome(){
       .map(([h,n])=>`<p><b>${t(h)}.</b> ${t(n)}</p>`).join(""):""));
   document.querySelectorAll("[data-l]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===LANG));
   $("langg").setAttribute("aria-label",t("lang_aria"));
+  const tg=$("stg");tg.closest("li").hidden=!D.telegram;if(D.telegram)tg.href=D.telegram;
   $("mapfull").setAttribute("aria-label",t("full"));
   $("q").placeholder=t("search");
   syncTheme();syncSide();if(SHEET)fillSheet();
@@ -134,7 +135,7 @@ $("tabs").addEventListener("keydown",e=>{const tabs=[...document.querySelectorAl
 function route(h,user){h=(h||"").replace(/^#/,"");
   if(!h)return selectTab(user?"overview":root.dataset.tab,{url:!!user});
   if(PANELS[h])return selectTab(h,{top:user});
-  const el=document.getElementById(h),p=el&&el.closest("[role=tabpanel]");
+  const el=document.getElementById(h),p=el&&(el.closest("[role=tabpanel]")||el.closest("#status")&&$("p-overview"));
   if(!p)return;selectTab(p.id.slice(2),{url:false});if(el.tagName==="DETAILS")el.open=true;
   requestAnimationFrame(()=>el.scrollIntoView({block:"start"}));}
 document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(!a||a.closest("[role=tablist]")||a.classList.contains("skip"))return;
