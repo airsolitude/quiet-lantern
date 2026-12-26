@@ -159,8 +159,11 @@ function pills(){if(typeof MO=="object")MO.up();}
    the "more" menu, then the section names give way to their icons (names stay as labels and tooltips), then the brand name */
 const HD=["","nc","m","nc m","nc m ic","nc m ic nb"];
 function fitBar(){const b=$("bar"),tr=$("tabrow"),tb=$("tabs"),inHead=getComputedStyle(tr).position==="relative";
+  /* Fits when every item in the bar's flow stays inside its padding (so nothing comes closer than --bar-p to the glass rim) */
+  const fits=()=>{const r=b.getBoundingClientRect(),c=getComputedStyle(b),L=r.left+parseFloat(c.paddingLeft)-1,R=r.right-parseFloat(c.paddingRight)+1;
+    return [...b.children].every(e=>{const q=e.getBoundingClientRect(),p=getComputedStyle(e).position;return !q.width||p==="fixed"||p==="absolute"||q.left>=L&&q.right<=R;});};
   for(const h of HD){if(h)root.dataset.hd=h;else delete root.dataset.hd;
-    if(b.scrollWidth<=b.clientWidth+1&&(!inHead||tb.offsetWidth<=tr.clientWidth+1))break;}
+    if(fits()&&(!inHead||tb.offsetWidth<=tr.clientWidth+1))break;}
   const ic=/ic/.test(root.dataset.hd||"");document.querySelectorAll(".tab").forEach(a=>{if(ic)a.title=a.textContent;else a.removeAttribute("title");});pills();}
 /* Sidebar summary: the ground activity level with its freshness, and the forecast's three numbers */
 function sideStatus(){const lv=S.level,F=S.fc,H=F&&F.h,p=$("pill");

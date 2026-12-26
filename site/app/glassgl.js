@@ -158,6 +158,7 @@ float al=(1.-smoothstep(-.75/DPR,.75/DPR,d))*RK.z;gl_FragColor=vec4(o*al,al);}`;
     const dark=(b[0]*.2126+b[1]*.7152+b[2]*.0722)<.4?1:0;
     const nv=(k,d)=>{const v=cs.getPropertyValue(k).trim().split(/\s+/).map(parseFloat);return d.map((x,i)=>isNaN(v[i])?x:v[i]);};
     const [bc,bb]=nv("--lgl-blur",[6,8]);
+    SR=parseFloat(cs.getPropertyValue("--lgl-sel"))||0;
     return {b,t,dark,card:parseFloat(cs.getPropertyValue("--lgl-card"))||.4,bar:parseFloat(cs.getPropertyValue("--lgl-bar"))||.45,rim:nv("--lgl-rim",[1,1,.6]),bc,bb};}
   const rad=el=>{let r=RAD.get(el);if(r==null){r=parseFloat(getComputedStyle(el).borderTopLeftRadius)||0;RAD.set(el,r);}return r;};
   const GL=".panel,details.box";
@@ -170,19 +171,20 @@ float al=(1.-smoothstep(-.75/DPR,.75/DPR,d))*RK.z;gl_FragColor=vec4(o*al,al);}`;
     [document.getElementById("tabrow"),document.getElementById("side")].forEach(el=>{if(!el)return;const cs=getComputedStyle(el),a=+cs.opacity;
       if(cs.position!=="fixed"||cs.visibility==="hidden"||a<.01)return;const r=el.getBoundingClientRect();if(r.width>16&&r.right>0&&r.left<innerWidth)out.push([r.left,r.top,r.width,r.height,rad(el),theme.bar,a]);});
     return [out,hb];}
-  /* Clear glass buttons (and pills while they move, motion.js) drawn by the canvases: in the header and sidebar by the front one,
+  /* Clear glass buttons and the selection pills (motion.js, at rest and moving) drawn by the canvases: in the header and sidebar by the front one,
      in cards by the back one; not in the menu, the sheet or the map (CSS draws those). [x,y,w,h,radius,tint 0,alpha,press,hover,clip] */
-  const GB=".sbt,#more,.seg,.ib,.srct,.onmap,.more,.chip,.hreset";
+  const GB=".sbt,#more,.seg,.ib,.srct,.onmap,.more,.chip,.hreset";let SR=0;
   function btns(H){const f=[],b=[],V=innerWidth;
     const add=(el,a,k,hv,rr)=>{const r=el.getBoundingClientRect();if(r.width<8||r.bottom<0||r.top>H||r.right<0||r.left>V)return;
       const z=el.__g;let o=a;for(let x=k==null?el:el.parentElement;x&&x!==z.c;x=x.parentElement)o*=+getComputedStyle(x).opacity;o*=+getComputedStyle(z.c).opacity;if(o<.01)return;
-      const c=(el.closest(".hscroll,.sd")||z.c).getBoundingClientRect();
+      const c=(el.closest(".hscroll,.sd,#tabrow")||z.c).getBoundingClientRect();
       (z.f?f:b).push([r.left,r.top,r.width,r.height,Math.min(rr||rad(el),r.height/2,r.width/2),0,o,k==null?Math.max(0,Math.min(1,(1-(parseFloat(getComputedStyle(el).scale)||1))*20)):k,hv,[c.left,c.top,c.width,c.height]]);};
     const cls=el=>{if(el.__g===undefined){const c=el.closest(".menu,dialog,#mapc")?null:el.closest(".top,.side,.panel,details.box");
       el.__g=c&&{c,f:!c.matches(".panel,details.box")};if(el.__g&&el.matches(GB))el.classList.add("g");}return el.__g;};
-    document.querySelectorAll(GB).forEach(el=>{if(!cls(el)||el.getAttribute("aria-pressed")==="true"||el.getAttribute("aria-expanded")==="true"||getComputedStyle(el).visibility==="hidden")return;
-      add(el,1,null,el.matches(":hover")?1:0);});
-    if(typeof MO=="object")MO.P.forEach(p=>{if(p.m>.01&&!p.el.hidden&&cls(p.el))add(p.el,p.m,p.m,0,p.R);});
+    document.querySelectorAll(GB).forEach(el=>{if(!cls(el)||getComputedStyle(el).visibility==="hidden")return;
+      add(el,1,null,el.getAttribute("aria-pressed")==="true"||el.getAttribute("aria-expanded")==="true"||el.matches(":hover")?1:0);});
+    /* Selection lenses (motion.js pills), at rest and moving: clear glass at the pill's current (stretched) rect; magnified while moving */
+    if(typeof MO=="object")MO.P.forEach(p=>{if(p.on&&!p.el.hidden&&cls(p.el)){p.el.classList.add("g");add(p.el,1,p.m,SR,p.R);}});
     return [f,b];}
   function sizeAll(){const w=innerWidth,h=Math.max(innerHeight,bk.c.clientHeight||0);let d=Math.min(devicePixelRatio||1,2);
     if(w*h*d*d>3.2e6)d=Math.sqrt(3.2e6/(w*h));let ch=false;[bk,fr].forEach(x=>{if(x.r.size(w,h,d))ch=true;});return ch;}

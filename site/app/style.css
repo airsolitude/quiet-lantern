@@ -1,4 +1,5 @@
-/* Persian: Vazirmatn (OFL), subset to Persian letters, digits and punctuation, weights 400-700 (about 30 KB).
+/* Persian: Vazirmatn (OFL), subset to the letters Persian uses (no Urdu, Sindhi or Kurdish extras), Arabic and Persian digits
+   and punctuation, weights 400-700 (about 23 KB).
    Apple devices use SF Arabic from the system and never download it. Latin text uses the system font. */
 @font-face{font-family:"UTM Fa";src:url(vendor/vazirmatn-fa.woff2) format("woff2");font-weight:400 700;font-display:swap;
   unicode-range:U+0600-06FF,U+200C-200F,U+00AB,U+00BB}
@@ -6,6 +7,10 @@
   color-scheme:light dark;
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,"UTM Fa",sans-serif;
   --r:20px;--r-s:12px;--bar:56px;
+  /* Spacing scale (4/8/12/16/20/24/32): --page-m outer margin (16 phone, 20 tablet, 24 desktop), --card-p inner padding of
+     every card (20, clear of the glass's 20 px refraction rim), --gap between cards, --bar-p from a bar's rim to its buttons */
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s7:32px;
+  --page-m:16px;--card-p:20px;--gap:12px;--bar-p:8px;
   /* Type roles from the iOS default text styles, in rem so text follows the reader's size setting:
      footnote 13, subhead 15, body 17, title 3 20 (title 2 22 wide), title 1 28, the level word larger */
   --fs-m:.8125rem;--fs-s:.9375rem;--fs-b:1.0625rem;--fs-h:1.25rem;--fs-n:1.75rem;--fs-lt:2.5rem;--fs-tab:.75rem;
@@ -15,12 +20,14 @@
   --separator:#dcdbd6;--separator-2:#c9c8c2;
   --fill-2:rgba(120,120,128,0.12);--seg-on:#fdfcfa;
   --accent:#0066cc;--accent-fill:#0062c4;--accent-text:#0058b0;
-  /* Navigation and selection (sidebar rows, header tabs, tab bar, sidebar button) look like the chosen segment of the
-     appearance and language switches: the raised --seg-on pill with --seg-sh, neutral text. Blue is for links and buttons only */
-  --seg-sh:inset 1px 1px 0 var(--glass-hi),inset -1px -1px 0 var(--glass-hi-2),0 1px 3px rgba(0,0,0,.16);--cg-rim:inset 1px 1px 0 var(--glass-hi),inset -1px -1px 0 var(--glass-hi-2),0 0 0 .5px var(--glass-edge);
+  /* Selection (header tabs, tab bar, sidebar rows, every segmented control, open sidebar/menu buttons) is a fully clear
+     glass lens, as liquid-glass-studio's default shape: no fill, no blur, no shadow. WebGL draws it (glassgl.js); without
+     WebGL --sel-rim draws a hairline rim and inner highlight. The chosen label is --label and bold, its icon filled.
+     Reduce Transparency and Increase Contrast keep a solid --seg-on pill with a ring */
+  --sel-rim:inset 1px 1px 0 rgba(255,255,255,.9),inset -1px -1px 0 rgba(255,255,255,.45),0 0 0 1px rgba(0,0,0,.1);--cg-rim:inset 1px 1px 0 var(--glass-hi),inset -1px -1px 0 var(--glass-hi-2),0 0 0 .5px var(--glass-edge);
   /* Motion: one spring-like curve (fast start, long settle) for movement, a short ease-out for fades */
   --ease:cubic-bezier(.32,.72,0,1);--ease-out:cubic-bezier(.2,.8,.2,1);--dur:.42s;--dur-s:.2s;--sw:272px;
-  --amber:#835a0d;--red:#b8001a;--green:#1b6e30;
+  --amber:#835a0d;--red:#b8001a;--red-fill:#b8001a;--green:#1b6e30;
   /* Liquid Glass (after liquid-glass-studio): cards and boxes take --glass, the header and tab bar --glass-bar, the sheet and
      popups --glass-thick; controls inside a card are a lighter lens (--glass-ctl) with no backdrop of their own.
      --rim-* light the specular rim (top left strong, bottom right at 80 %, the sides faint); --fresnel brightens the edge */
@@ -35,7 +42,7 @@
   --lgl-card:.62;--lgl-bar:.68;
   /* Glass blur and rim (WebGL): the backdrop seen through the body is blurred (Gaussian, sigma half these px: cards, bars),
      crisp only in the outer rim; rim strength as fractions of the studio's Fresnel, glare and dark edge */
-  --lgl-blur:6 8;--lgl-rim:.72 .5 .45;
+  --lgl-blur:6 8;--lgl-rim:.72 .5 .45;--lgl-sel:0;
   /* Odds chart series: blue and plum, told apart by colour vision types and by line (solid, dashed) */
   --chart-1:#2f7fd0;--chart-2:#8e1c5e;
 }
@@ -46,9 +53,9 @@
     --bg-grouped:#1c1d20;--bg-cell:#2a2b2f;--bg-2:#242528;
     --label:#e6e6e3;--label-2:#aaaaaf;--label-3:#9d9da3;--placeholder:#a5a5aa;
     --separator:#3b3c41;--separator-2:#4d4e54;
-    --fill-2:rgba(120,120,128,0.16);--seg-on:#5b5c62;
+    --fill-2:rgba(120,120,128,0.16);--seg-on:#5b5c62;--sel-rim:inset 1px 1px 0 rgba(255,255,255,.2),inset -1px -1px 0 rgba(255,255,255,.08),0 0 0 1px rgba(255,255,255,.14);
     --accent:#4ea3ff;--accent-fill:#0a68c8;--accent-text:#64b1ff;
-    --amber:#ebb34b;--red:#ff7468;--green:#4cc96a;
+    --amber:#ebb34b;--red:#ff7468;--red-fill:#d13b30;--green:#4cc96a;
     --glass:rgba(42,43,47,0.68);--glass-bar:rgba(42,43,47,0.86);--glass-thick:rgba(42,43,47,0.9);--glass-ctl:rgba(255,255,255,0.04);
     --glass-hi:rgba(255,255,255,0.13);--glass-hi-2:rgba(255,255,255,0.06);--glass-edge:rgba(255,255,255,0.06);--cg:rgba(255,255,255,0.03);
     --rim-a:rgba(255,255,255,0.13);--rim-a2:rgba(255,255,255,0.09);--rim-b:rgba(255,255,255,0.03);--fresnel:rgba(255,255,255,0.025);
@@ -63,9 +70,9 @@
     --bg-grouped:#1c1d20;--bg-cell:#2a2b2f;--bg-2:#242528;
     --label:#e6e6e3;--label-2:#aaaaaf;--label-3:#9d9da3;--placeholder:#a5a5aa;
     --separator:#3b3c41;--separator-2:#4d4e54;
-    --fill-2:rgba(120,120,128,0.16);--seg-on:#5b5c62;
+    --fill-2:rgba(120,120,128,0.16);--seg-on:#5b5c62;--sel-rim:inset 1px 1px 0 rgba(255,255,255,.2),inset -1px -1px 0 rgba(255,255,255,.08),0 0 0 1px rgba(255,255,255,.14);
     --accent:#4ea3ff;--accent-fill:#0a68c8;--accent-text:#64b1ff;
-    --amber:#ebb34b;--red:#ff7468;--green:#4cc96a;
+    --amber:#ebb34b;--red:#ff7468;--red-fill:#d13b30;--green:#4cc96a;
     --glass:rgba(42,43,47,0.68);--glass-bar:rgba(42,43,47,0.86);--glass-thick:rgba(42,43,47,0.9);--glass-ctl:rgba(255,255,255,0.04);
     --glass-hi:rgba(255,255,255,0.13);--glass-hi-2:rgba(255,255,255,0.06);--glass-edge:rgba(255,255,255,0.06);--cg:rgba(255,255,255,0.03);
     --rim-a:rgba(255,255,255,0.13);--rim-a2:rgba(255,255,255,0.09);--rim-b:rgba(255,255,255,0.03);--fresnel:rgba(255,255,255,0.025);
@@ -75,9 +82,11 @@
     --chart-1:#8cc4ff;--chart-2:#e0559f;
 }
 /* Increase Contrast */
-@media (prefers-contrast: more){:root{--label-2:#3f3f43;--label-3:#46464a;--placeholder:#46464a;--separator:#a9a8a2;--separator-2:#8d8c86;--seg-sh:0 0 0 1px var(--separator-2),0 1px 3px rgba(0,0,0,.2)}}
-@media (prefers-contrast: more) and (prefers-color-scheme: dark){:root:not([data-theme="light"]){--label-2:#d0d0d4;--label-3:#c4c4c8;--placeholder:#c4c4c8;--separator:#626369;--separator-2:#7a7b82;--seg-sh:0 0 0 1px var(--separator-2),0 1px 3px rgba(0,0,0,.2)}}
-@media (prefers-contrast: more){:root[data-theme="dark"]{--label-2:#d0d0d4;--label-3:#c4c4c8;--placeholder:#c4c4c8;--separator:#626369;--separator-2:#7a7b82;--seg-sh:0 0 0 1px var(--separator-2),0 1px 3px rgba(0,0,0,.2)}}
+@media (prefers-contrast: more){:root{--label-2:#3f3f43;--label-3:#46464a;--placeholder:#46464a;--separator:#a9a8a2;--separator-2:#8d8c86}}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark){:root:not([data-theme="light"]){--label-2:#d0d0d4;--label-3:#c4c4c8;--placeholder:#c4c4c8;--separator:#626369;--separator-2:#7a7b82}}
+@media (prefers-contrast: more){:root[data-theme="dark"]{--label-2:#d0d0d4;--label-3:#c4c4c8;--placeholder:#c4c4c8;--separator:#626369;--separator-2:#7a7b82}}
+@media (min-width:761px){:root{--page-m:20px;--gap:16px;--bar-p:12px}}
+@media (min-width:1000px){:root{--page-m:24px}}
 @media (min-width:900px){:root{--fs-h:1.375rem;--fs-n:2.125rem;--fs-lt:2.75rem}}
 html[lang=fa]{--sans:-apple-system,BlinkMacSystemFont,"SF Arabic","UTM Fa","Segoe UI",Roboto,Tahoma,sans-serif;--fs-tab:.8125rem}
 
@@ -101,7 +110,7 @@ button,a,summary,[role=tab]{touch-action:manipulation;-webkit-tap-highlight-colo
 h1,h2,h3{text-wrap:balance}
 p,li{text-wrap:pretty}
 .dim{color:var(--label-2)}
-.wrap{max-width:1280px;margin-inline:auto;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+.wrap{max-width:1280px;margin-inline:auto;padding-inline:max(var(--page-m),env(safe-area-inset-left)) max(var(--page-m),env(safe-area-inset-right))}
 .skip{position:fixed;top:8px;inset-inline-start:12px;z-index:3000;padding:10px 14px;background:var(--label);color:var(--bg-grouped);transform:translateY(-300%)}
 .skip:focus{transform:none}
 [hidden]{display:none!important}
@@ -110,7 +119,8 @@ p,li{text-wrap:pretty}
    appearance and language, on one floating glass bar inset from the window edges. When it does not fit (fitBar in boot.js
    sets html[data-hd]): nc hides the time, m moves appearance, language and the time into the "more" menu, ic shows the
    sections as icons, nb drops the brand name. Phones keep the sections in a tab bar at the bottom */
-.top{position:sticky;top:0;z-index:1000;padding:calc(6px + env(safe-area-inset-top)) 8px 0}
+.top{position:sticky;top:0;z-index:1000;padding:calc(var(--s2) + env(safe-area-inset-top)) 0 0}
+.top .wrap{max-width:none;padding-inline:calc(max(var(--page-m),env(safe-area-inset-left)) + var(--bar-p)) calc(max(var(--page-m),env(safe-area-inset-right)) + var(--bar-p))}
 /* Liquid Glass (after liquid-glass-studio) on cards, boxes, bars, the sheet and map controls. Every browser gets the
    frosted base: translucent fill, blur, saturation, a Fresnel brightening at the edge and a specular rim. Chromium also
    gets the studio's own rendering in WebGL (glassgl.js, html.lgw). Reduce Transparency and Increase Contrast make it solid */
@@ -124,7 +134,7 @@ p,li{text-wrap:pretty}
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 
 /* The header is one floating glass bar; its glass sits on a layer of its own, so the fixed tab bar and sidebar inside the header stay fixed to the window */
-.topbg{position:absolute;inset:calc(6px + env(safe-area-inset-top)) 8px 0;border-radius:20px;z-index:-1;--lg-blur:20px;background:var(--glass-bar);box-shadow:inset 0 -1px 0 var(--glass-edge),inset 0 1px 0 var(--glass-hi-2)}
+.topbg{position:absolute;inset:calc(var(--s2) + env(safe-area-inset-top)) max(var(--page-m),env(safe-area-inset-right)) 0 max(var(--page-m),env(safe-area-inset-left));border-radius:20px;z-index:-1;--lg-blur:20px;background:var(--glass-bar);box-shadow:inset 0 -1px 0 var(--glass-edge),inset 0 1px 0 var(--glass-hi-2)}
 .topbg::after{display:none}
 .bar{position:relative;display:flex;flex-wrap:nowrap;align-items:center;gap:12px;min-height:var(--bar)}
 .brand{flex:none;margin:0;font-size:min(var(--fs-b),24px);font-weight:600;letter-spacing:-.01em;line-height:1.15;white-space:nowrap;display:flex;align-items:center;gap:10px}
@@ -133,26 +143,27 @@ p,li{text-wrap:pretty}
 .clock>span,.mclk{display:inline-flex;gap:5px;unicode-bidi:isolate}.clock b,.mclk b{font-weight:400;color:var(--label)}
 .ctrls{flex:none;display:flex;gap:8px;align-items:center}
 .hbtn{all:unset;cursor:pointer;display:none;flex:none;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;color:var(--label);box-sizing:border-box;transition:background-color var(--dur-s) var(--ease-out),box-shadow var(--dur-s) var(--ease-out),transform var(--dur-s) var(--ease-out)}
-.hbtn[aria-expanded=true]{background:var(--seg-on);box-shadow:var(--seg-sh)}
+
 .hbtn svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.6}
 .hbtn svg circle+circle{fill:currentColor;stroke:none}
 html[data-hd~=nc] .clock{display:none}
 html[data-hd~=m] .ctrls{display:none}html[data-hd~=m] #more{display:inline-flex}
 html[data-hd~=m] .tabrow{margin-inline-end:auto}
 html[data-hd~=nb] .brand span{display:none}
+/* With the time hidden, the trailing controls still keep the end of the bar */
+html[data-hd~=nc] :is(.ctrls,#more){margin-inline-start:auto}
 /* Segmented control: a tinted track with the chosen segment raised; each segment keeps a 44 pt hit region */
-.seg{position:relative;display:inline-flex;gap:2px;padding:2px;border-radius:12px}
+.seg{position:relative;display:inline-flex;gap:2px;padding:3px;border-radius:13px}
 .seg>.sp{border-radius:10px}
-.seg button{all:unset;position:relative;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:32px;padding:0 12px;border-radius:10px;font-size:min(var(--fs-s),20px);font-weight:500;color:var(--label);box-sizing:border-box;transition:background-color var(--dur-s) var(--ease-out),box-shadow var(--dur-s) var(--ease-out)}
+.seg button{all:unset;position:relative;z-index:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:32px;padding:0 12px;border-radius:10px;font-size:min(var(--fs-s),20px);font-weight:500;color:var(--label-2);box-sizing:border-box;transition:background-color var(--dur-s) var(--ease-out),box-shadow var(--dur-s) var(--ease-out)}
 .seg button::before{content:"";position:absolute;inset:-6px -1px}
 .seg button:not([aria-pressed=true]):hover{background:var(--fill-2)}
-/* The chosen segment is a small lens: the same specular rim as the glass around it */
-.seg button[aria-pressed=true]{font-weight:600}
-/* Until motion.js places the sliding pill (.sx on its parent), the chosen segment, tab or row carries the pill colour */
-:is(.seg,.tabs,.sl):not(.sx) :is([aria-pressed=true],.tab[aria-selected=true],.si[aria-current]){background:var(--seg-on);box-shadow:var(--seg-sh)}
+.seg button[aria-pressed=true]{font-weight:600;color:var(--label)}
+/* Until motion.js places the sliding lens (.sx on its parent), the chosen segment, tab or row carries the clear rim */
+:is(.seg,.tabs,.sl):not(.sx) :is([aria-pressed=true],.tab[aria-selected=true],.si[aria-current]),.sbt[aria-expanded=true],.hbtn[aria-expanded=true]{background:none;box-shadow:var(--sel-rim)}
 .seg button:focus-visible{outline-offset:1px}
 /* More menu: a small glass popover under its button; it grows from the button's corner */
-.menu{position:absolute;top:calc(100% + 10px);inset-inline-end:max(4px,env(safe-area-inset-right));z-index:5;width:min(300px,calc(100vw - 32px));display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:22px;
+.menu{position:absolute;top:calc(100% + var(--s3));inset-inline-end:max(var(--page-m),env(safe-area-inset-right));z-index:5;width:min(300px,calc(100vw - 2 * var(--page-m)));display:flex;flex-direction:column;gap:var(--s3);padding:var(--s4);border-radius:24px;
   background:var(--glass-thick);--lg-blur:24px;box-shadow:inset 0 0 16px var(--fresnel),0 0 0 .5px var(--glass-edge),var(--glass-shadow);transform-origin:top right;animation:pop var(--dur) var(--ease) backwards}
 html[dir=rtl] .menu{transform-origin:top left}
 .menu .seg{display:flex}.menu .seg button{flex:1;min-height:38px}
@@ -164,7 +175,7 @@ html:not([data-hd~=nc]) .mclk{display:none}
    raised segment pill, which slides */
 .tabrow{position:relative;flex:1 1 0;min-width:0;display:flex;justify-content:center}
 .tabs{position:relative;flex:none;display:flex;gap:2px}
-.tsel,.sp{position:absolute;left:0;top:0;transform-origin:0 0;border-radius:999px;background:var(--seg-on);box-shadow:var(--seg-sh);pointer-events:none}
+.tsel,.sp{position:absolute;left:0;top:0;transform-origin:0 0;border-radius:999px;box-shadow:var(--sel-rim);pointer-events:none}
 .tab{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;text-decoration:none;color:var(--label-2);font-size:min(var(--fs-s),17px);font-weight:600;white-space:nowrap;cursor:pointer;transition:color .3s var(--ease-out)}
 .tab svg{width:20px;height:20px;stroke:currentColor;fill:none;fill-opacity:0;stroke-width:1.7;flex:none;transition:fill-opacity .3s var(--ease-out)}
 .tab:hover{color:var(--label)}
@@ -174,9 +185,10 @@ html:not([data-hd~=nc]) .mclk{display:none}
 html[data-hd~=ic] .tab{padding:0 12px}
 html[data-hd~=ic] .tab span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-main{padding-block:16px 32px}
-.panel{border-radius:var(--r);padding:20px;min-width:0}
-.ph{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;margin-bottom:12px;flex-wrap:wrap}
+main{padding-block:var(--page-m) var(--s7)}
+.panel{border-radius:var(--r);padding:var(--card-p);min-width:0}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:var(--s2) var(--s3);margin-bottom:var(--s3)}
+.ph>h2{flex:1 1 auto;min-width:0}.ph>:not(h2){flex:none}
 /* Secondary text lives behind an explicit tap: an info button opens a sheet, a Sources toggle shows the source lines */
 .pa{display:inline-flex;align-items:center;gap:10px;margin-inline-start:auto}
 .ib{all:unset;position:relative;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;border-radius:50%;color:var(--accent-text);box-sizing:border-box}
@@ -197,9 +209,11 @@ html[lang=fa] .note{line-height:1.8}
 /* Status card: the answer to "how is it right now". Overview: level and meaning, then the three counts that
    matter most. Wide screens put the counts in a column beside the level. Other sections: one compact line */
 .status{display:grid;gap:0 40px;grid-template-columns:minmax(0,1fr);align-items:start}
-.status .k{font-size:var(--fs-s);color:var(--label-2);font-weight:400;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.status .k{font-size:var(--fs-s);color:var(--label-2);font-weight:400;display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap}
 /* Phones: the info button keeps the top corner, so the label and the freshness pill share the first line */
-@media (max-width:760px){html[data-tab=overview] .status .k{position:relative;padding-inline-end:40px;min-height:28px}html[data-tab=overview] .status .k .ib{position:absolute;top:0;inset-inline-end:0}}
+/* Phones: the label and the freshness pill share the first line (footnote size); the info button sits at the end of the level word's line */
+@media (max-width:760px){html[data-tab=overview] .status>div:first-child{position:relative}html[data-tab=overview] .status .k{gap:var(--s2);min-height:28px;font-size:var(--fs-m)}
+  html[data-tab=overview] .status .pill{font-size:var(--fs-m)}html[data-tab=overview] .status .k .ib{position:absolute;top:40px;inset-inline-end:0}html[data-tab=overview] .lvl{padding-inline-end:44px}}
 .lvl{margin:4px 0 6px;font-size:min(var(--fs-lt),13vw);font-weight:600;letter-spacing:-.02em;line-height:1.1;color:var(--lv,var(--label))}
 html[lang=fa] .lvl{line-height:1.3;margin-block:2px 4px}
 .mean{margin:0;font-size:var(--fs-b);max-width:56ch}
@@ -221,16 +235,16 @@ html[lang=fa] .lvl{line-height:1.3;margin-block:2px 4px}
 .ntc.watch{border-color:var(--amber)}.ntc.watch i{background:var(--amber)}
 .ntc.ok{color:var(--label-2)}
 a.ntc::before{content:"";position:absolute;inset:-5px 0}
-.meta{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;margin-top:8px}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--s5);margin-top:var(--s2)}
 .meta:empty,.meta:not(:has(:not([hidden]))){display:none}
 .meta .linkbtn{font-size:var(--fs-b)}
-.pill{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-s);font-weight:600;padding:2px 8px;border:1px solid var(--separator-2);border-radius:999px;color:var(--label)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-s);font-weight:600;padding:2px 10px;white-space:nowrap;border:1px solid var(--separator-2);border-radius:999px;color:var(--label)}
 .pill .dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
 .pill.stale .dot{background:var(--amber)}.pill.off .dot{background:var(--red)}
 .newdata{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:var(--r-s);font-size:var(--fs-s);font-weight:600;background:var(--accent-fill);color:#fff}
 /* With the sidebar open the content is narrower: the two columns wait for a wider window */
 @media (min-width:900px){
-  html[data-tab=overview]:not([data-side=on]) .status{grid-template-columns:minmax(0,1fr) minmax(260px,340px);padding:24px 28px}
+  html[data-tab=overview]:not([data-side=on]) .status{grid-template-columns:minmax(0,1fr) minmax(260px,340px)}
   html[data-tab=overview]:not([data-side=on]) .facts{grid-column:2;grid-row:1/span 2;margin:0;grid-template-columns:minmax(0,1fr);border-block:0;align-self:stretch;align-content:start}
   html[data-tab=overview]:not([data-side=on]) .facts h2{padding:0 0 4px}
   html[data-tab=overview]:not([data-side=on]) .fact{flex-direction:row;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-top:1px solid var(--separator)}
@@ -239,7 +253,7 @@ a.ntc::before{content:"";position:absolute;inset:-5px 0}
   html[data-tab=overview]:not([data-side=on]) .fact dd{margin:0;padding:0;font-size:var(--fs-h)}
 }
 @media (min-width:1240px){
-  html[data-tab=overview][data-side=on] .status{grid-template-columns:minmax(0,1fr) minmax(260px,340px);padding:24px 28px}
+  html[data-tab=overview][data-side=on] .status{grid-template-columns:minmax(0,1fr) minmax(260px,340px)}
   html[data-tab=overview][data-side=on] .facts{grid-column:2;grid-row:1/span 2;margin:0;grid-template-columns:minmax(0,1fr);border-block:0;align-self:stretch;align-content:start}
   html[data-tab=overview][data-side=on] .facts h2{padding:0 0 4px}
   html[data-tab=overview][data-side=on] .fact{flex-direction:row;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-top:1px solid var(--separator)}
@@ -287,9 +301,9 @@ html:not([data-tab=overview]) .notices{display:flex}
 html:not([data-tab=overview]) .meta{margin-top:0}
 
 /* Panels: only the selected one is shown, before and after script runs */
-.tp{display:none;margin-top:14px}
+.tp{display:none;margin-top:var(--gap)}
 html[data-tab=overview] #p-overview,html[data-tab=map] #p-map,html[data-tab=reports] #p-reports,html[data-tab=news] #p-news,html[data-tab=about] #p-about{display:block}
-.grid{display:grid;gap:14px}
+.grid{display:grid;gap:var(--gap)}
 .ov{align-items:start;grid-template-columns:minmax(0,1fr);grid-template-areas:"latest" "sig" "odds" "hist"}
 @media (min-width:1000px){.ov{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-areas:"sig latest" "odds latest" "hist hist"}}
 @media (min-width:1000px) and (max-width:1179px){html[data-side=on] .ov{grid-template-columns:minmax(0,1fr);grid-template-areas:"latest" "sig" "odds" "hist"}}
@@ -371,8 +385,8 @@ html[lang=fa] .desc{line-height:1.75}
 .chip{all:unset;position:relative;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;font-size:var(--fs-s);color:var(--label);box-sizing:border-box}
 .chip::before{content:"";position:absolute;inset:-4px 0}
 .chip i{width:8px;height:8px;border-radius:50%}
-.chip[aria-pressed=true],.srct[aria-pressed=true]{background:var(--accent-fill);color:#fff;font-weight:600;box-shadow:inset 1px 1px 0 rgba(255,255,255,.35),inset -1px -1px 0 rgba(255,255,255,.12),0 1px 3px rgba(0,0,0,.18)}
-.chip[aria-pressed=true] i{box-shadow:0 0 0 1.5px #fff}
+/* A chosen filter chip or Sources toggle: clear glass like the rest, its label blue and bold inside a blue hairline */
+.chip[aria-pressed=true],.srct[aria-pressed=true]{background:none;color:var(--accent-text);font-weight:600;box-shadow:inset 0 0 0 1.5px var(--accent-text)}
 .col{max-width:880px}
 .feed .rep{content-visibility:auto;contain-intrinsic-size:auto 96px}
 
@@ -381,11 +395,11 @@ html[lang=fa] .desc{line-height:1.75}
 .mapbar h2{margin:0;font-size:var(--fs-h);font-weight:600}
 .mapc{position:relative;height:clamp(320px,calc(100svh - 330px),1000px);border-radius:var(--r);overflow:hidden;background:var(--bg-2);contain:strict;box-shadow:0 0 0 .5px var(--glass-edge),var(--card-shadow)}
 .mapc.full{position:fixed;inset:0;z-index:2000;height:auto;border-radius:0;border:0}
-.mapbtn{all:unset;position:absolute;z-index:1001;top:118px;left:10px;cursor:pointer;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:14px}
+.mapbtn{all:unset;position:absolute;z-index:1001;top:124px;left:12px;cursor:pointer;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:14px}
 .mapbtn.lg{background:var(--cg);--lg-blur:3px}
 .mapbtn svg,.leaflet-bar a{filter:drop-shadow(0 0 1.5px var(--bg-cell)) drop-shadow(0 0 .5px var(--bg-cell))}
 .mapbtn svg{width:18px;height:18px;stroke:var(--label);fill:none;stroke-width:1.7}
-.maperr{position:absolute;z-index:1001;inset-inline:10px;bottom:28px;margin:0;padding:10px 14px;border-radius:16px;font-size:var(--fs-s);line-height:1.5;color:var(--label);background:var(--glass-thick)}
+.maperr{position:absolute;z-index:1001;inset-inline:12px;bottom:32px;margin:0;padding:10px 14px;border-radius:16px;font-size:var(--fs-s);line-height:1.5;color:var(--label);background:var(--glass-thick)}
 .maperr a{color:var(--accent-text)}
 .mapalt{font-size:var(--fs-s);color:var(--label-2);margin:6px 0 0}.mapalt .linkbtn{font-size:var(--fs-s);min-height:40px}
 .leaflet-tile-pane{filter:brightness(.95) saturate(.85)}
@@ -398,6 +412,7 @@ html[lang=fa] .desc{line-height:1.75}
 .leaflet-bar a:last-child{border-bottom:0!important}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--glass-thick)!important;-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);color:var(--label)!important;box-shadow:inset 1px 1px 0 var(--glass-hi),inset -1px -1px 0 var(--glass-hi-2),0 0 0 .5px var(--glass-edge),var(--glass-shadow)!important}
 .leaflet-popup-content-wrapper{border-radius:16px!important}
+.leaflet-left .leaflet-control{margin-left:12px!important}.leaflet-top .leaflet-control{margin-top:12px!important}
 .leaflet-popup-content{margin:12px 14px!important}
 .leaflet-control-attribution{background:var(--bg-cell)!important;color:var(--label-2)!important;font-size:var(--fs-m)!important}
 .leaflet-control-attribution a{color:var(--label-2)!important}
@@ -436,14 +451,14 @@ html[lang=fa] .desc{line-height:1.75}
 .st .pt{display:inline}
 
 /* About */
-details.box{border-radius:var(--r);margin:0 0 10px}
-summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:10px 20px;font-weight:600;font-size:var(--fs-b)}
+details.box{border-radius:var(--r);margin:0 0 var(--s3)}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:10px var(--card-p);font-weight:600;font-size:var(--fs-b)}
 details.prep>summary{padding:0}
 html[lang=fa] ol{list-style-type:persian}
 summary::-webkit-details-marker{display:none}
 summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--label-3);border-bottom:2px solid var(--label-3);transform:translateY(-2px) rotate(45deg);margin-inline-end:4px;flex:none}
 details[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
-details.box .body{padding:0 20px 16px;color:var(--label-2);font-size:var(--fs-b);max-width:72ch}
+details.box .body{padding:0 var(--card-p) var(--card-p);color:var(--label-2);font-size:var(--fs-b);max-width:72ch}
 details .body p{margin:0 0 10px}details .body a{color:var(--accent-text)}
 .ah{margin:4px 0 6px;font-size:var(--fs-h);font-weight:600}
 .alinks{display:flex;flex-wrap:wrap;gap:4px 20px;margin:0 0 14px}
@@ -470,11 +485,10 @@ html[lang=fa] .sh-b{line-height:1.8}
 /* Controls inside a glass card are a lighter lens: tint and rim with no backdrop of their own, so glass never stacks on glass */
 .hreset,.fll button{position:relative}.hreset::before,.fll button::before{content:"";position:absolute;inset:-4px 0}
 /* Sidebar button: opens and closes the sidebar. The choice is kept in this browser on wide screens */
-.sbt{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border-radius:12px;color:var(--label);box-sizing:border-box;margin-inline-start:-10px;transition:background-color var(--dur-s) var(--ease-out),box-shadow var(--dur-s) var(--ease-out),transform var(--dur-s) var(--ease-out)}
+.sbt{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border-radius:12px;color:var(--label);box-sizing:border-box;transition:background-color var(--dur-s) var(--ease-out),box-shadow var(--dur-s) var(--ease-out),transform var(--dur-s) var(--ease-out)}
 .sbt svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round}
 .sbt svg path{transition:transform var(--dur) var(--ease)}
 html[dir=rtl] .sbt svg{transform:scaleX(-1)}
-.sbt[aria-expanded=true]{background:var(--seg-on);box-shadow:var(--seg-sh)}
 /* Buttons are the clearest glass (liquid-glass-studio with no tint): no fill of their own, a hairline specular rim. In WebGL
    (html.lgw) the canvases draw them as lenses (.g, glassgl.js) and the CSS rim steps aside. Pressed (.pr) the rim brightens;
    with a mouse they lift 1 px */
@@ -482,7 +496,7 @@ html[dir=rtl] .sbt svg{transform:scaleX(-1)}
 .sbt:hover,.hbtn:hover,.ib:hover,.onmap:hover,.rep[data-k]:hover .onmap,.chip:not([aria-pressed=true]):hover,.more:hover,.srct:not([aria-pressed=true]):hover{background:var(--fill-2)}
 .pr:not([aria-pressed=true]):not([aria-expanded=true]){box-shadow:inset 1px 1px 0 var(--glass-hi),inset -1px -1px 0 var(--glass-hi),0 0 0 .5px var(--glass-edge)}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){:is(.sbt,.hbtn,.ib,.srct,.onmap,.more,.chip,.hreset,.mapbtn):hover{translate:0 -1px}}
-.lgw .g:not([aria-expanded=true]):not([aria-pressed=true]){background:none;box-shadow:none}
+.lgw .g:not([aria-pressed=true]){background:none;box-shadow:none}
 .scrim{position:fixed;inset:0;z-index:990;background:rgba(0,0,0,.16);animation:fade var(--dur-s) var(--ease-out)}
 @keyframes fade{from{opacity:0}}
 
@@ -490,13 +504,13 @@ html[dir=rtl] .sbt svg{transform:scaleX(-1)}
    Closed by default; it slides in with the spring curve and fades, and is inert while closed. Wide screens: the content
    moves aside; narrower: it lies over the page with a light scrim. Contents: the ground activity level and its freshness,
    the forecast's three numbers, the sections, shortcuts, share and Telegram, appearance and language */
-.side{position:fixed;z-index:1001;top:calc(var(--bar) + 16px + env(safe-area-inset-top));bottom:max(12px,env(safe-area-inset-bottom));inset-inline-start:max(12px,env(safe-area-inset-left));
+.side{position:fixed;z-index:1001;top:calc(var(--bar) + var(--s2) + var(--page-m) + env(safe-area-inset-top));bottom:max(var(--page-m),env(safe-area-inset-bottom));inset-inline-start:max(var(--page-m),env(safe-area-inset-left));
   width:min(var(--sw),calc(100vw - 48px));border-radius:24px;--lg-blur:20px;background:var(--glass-bar);display:flex;
   transform:translateX(calc(-100% - 24px));opacity:0;visibility:hidden;
   transition:transform var(--dur) var(--ease),opacity var(--dur-s) var(--ease-out) .08s,visibility 0s var(--dur)}
 html[dir=rtl] .side{transform:translateX(calc(100% + 24px))}
 html[data-side=on] .side{transform:none;opacity:1;visibility:visible;transition:transform var(--dur) var(--ease),opacity var(--dur-s) var(--ease-out),visibility 0s}
-.sd{flex:1;min-width:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:10px 10px 14px}
+.sd{flex:1;min-width:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:var(--s3)}
 .sd::-webkit-scrollbar{display:none}
 /* Summary: level and freshness, then the forecast numbers; each part opens its place on the overview */
 .sst{border-radius:16px;background:var(--glass-ctl);box-shadow:inset 1px 1px 0 var(--glass-hi),inset -1px -1px 0 var(--glass-hi-2),0 0 0 .5px var(--glass-edge)}
@@ -524,22 +538,21 @@ html[data-side=on] .side{transform:none;opacity:1;visibility:visible;transition:
 .si svg{width:22px;height:22px;flex:none;stroke:var(--label-2);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .si span{overflow:hidden;text-overflow:ellipsis}
 .si:hover{background:var(--fill-2)}
-.si[aria-current]{color:var(--label);font-weight:600}.si[aria-current]:hover{background:none}
+#snav .si{color:var(--label-2)}.si[aria-current]{color:var(--label);font-weight:600}.si[aria-current]:hover{background:none}
 .si[aria-current] svg{stroke:var(--label);fill:var(--label);fill-opacity:.2;stroke-width:1.9}
 .si:focus-visible{outline-offset:-3px}
-.ssel{position:absolute;inset-inline:0;top:0;height:44px;transform-origin:0 0;border-radius:12px;background:var(--seg-on);box-shadow:var(--seg-sh);pointer-events:none}
+.ssel{position:absolute;inset-inline:0;top:0;height:44px;transform-origin:0 0;border-radius:12px;box-shadow:var(--sel-rim);pointer-events:none}
 .sset .seg{display:flex;width:100%;box-sizing:border-box;margin-top:8px}.sset .seg:first-of-type{margin-top:0}
 .sset .seg button{flex:1;min-height:36px;padding:0 6px}
 @media (min-width:1000px){
   html{scroll-padding-block:calc(var(--bar) + 16px) 16px}
-  .top .wrap{max-width:none;padding-inline:24px}
-  html[data-side=on] main.wrap{margin-inline:calc(var(--sw) + 12px) auto;max-width:1240px;padding-inline:28px}
+  html[data-side=on] main.wrap{margin-inline:calc(var(--sw) + var(--page-m)) auto}
   /* Sidebar open: the sections, appearance and language are in it, so they leave the header (fading in place) and the time slides to the end */
   .bar>.tabrow,.ctrls,#more{transition:opacity var(--dur-s) var(--ease-out),transform var(--dur) var(--ease),visibility 0s}
   html[data-side=on] .bar>.tabrow,html[data-side=on] .ctrls,html[data-side=on] #more{position:absolute;opacity:0;visibility:hidden;pointer-events:none;transform:scale(.96);
     transition:opacity .14s ease-in,transform var(--dur) var(--ease),visibility 0s var(--dur)}
   html[data-side=on] .bar>.tabrow{inset:0}
-  html[data-side=on] .ctrls,html[data-side=on] #more{inset-inline-end:24px}
+  html[data-side=on] .ctrls,html[data-side=on] #more{inset-inline-end:calc(var(--page-m) + var(--bar-p))}
 }
 /* Closed on wide screens and tablets, the tab bar sits inside the glass header and takes no glass of its own (no glass on glass) */
 @media (min-width:761px){.tabrow.lg{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}.tabrow.lg::after{display:none}}
@@ -548,7 +561,7 @@ html[data-side=on] .side{transform:none;opacity:1;visibility:visible;transition:
   :root{--bar:52px}
   html{scroll-padding-block:calc(var(--bar) + 12px) 104px}
   .bar{gap:10px}
-  .tabrow{position:fixed;inset-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right));inset-block-end:calc(8px + env(safe-area-inset-bottom));z-index:1500;max-width:520px;margin-inline:auto;padding:4px;border-radius:32px;
+  .tabrow{position:fixed;inset-inline:max(var(--page-m),env(safe-area-inset-left)) max(var(--page-m),env(safe-area-inset-right));inset-block-end:calc(8px + env(safe-area-inset-bottom));z-index:1500;max-width:520px;margin-inline:auto;padding:4px;border-radius:32px;
     transition:transform var(--dur) var(--ease),opacity var(--dur-s) var(--ease-out),visibility 0s}
   html[data-side=on] .tabrow{transform:translateY(calc(100% + 16px));opacity:0;visibility:hidden;transition:transform var(--dur) var(--ease),opacity var(--dur-s) var(--ease-out),visibility 0s var(--dur)}
   .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;width:100%;padding:0}
@@ -556,21 +569,29 @@ html[data-side=on] .side{transform:none;opacity:1;visibility:visible;transition:
   .tab{flex-direction:column;justify-content:center;gap:2px;min-height:54px;padding:4px 2px;border-radius:26px;font-size:min(var(--fs-tab),14px);font-weight:600;line-height:1.15;text-align:center;white-space:normal}
   .tab svg{width:24px;height:24px}
   html[data-hd~=ic] .tab{padding:4px 2px}html[data-hd~=ic] .tab span{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal}
-  main{padding-block:12px 104px}
-  .panel{padding:16px}
+  main{padding-block:var(--s3) 104px}
   .status{grid-template-columns:minmax(0,1fr)}
   .sig{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}
   .sig .st{grid-column:1;grid-row:2;order:3}
   .sig .v{grid-row:1/3;grid-column:2;align-self:center}
   .mapc{height:clamp(300px,calc(100svh - 300px),760px)}
-  .grid{gap:10px}.tp{margin-top:10px}
-  .hscroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding:4px 16px}.hscroll::-webkit-scrollbar{display:none}.hscroll .chip{flex:none}
+  .hscroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1 * var(--page-m));padding:4px var(--page-m)}.hscroll::-webkit-scrollbar{display:none}.hscroll .chip{flex:none}
 }
-@media (max-width:760px){.top .wrap{padding-inline:10px}}
 /* Phones, sections other than the overview: the one-line status keeps the level word and the freshness pill; its label is read out only */
-@media (max-width:760px){html:not([data-tab=overview]) #lvlk{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+@media (max-width:760px){html:not([data-tab=overview]) #lvlk{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  /* the level word leads; the freshness pill (footnote size) and the info button follow on the same line */
+  html:not([data-tab=overview]) .status>div:first-child{gap:4px var(--s2)}html:not([data-tab=overview]) .lvl{order:-1;font-size:var(--fs-b)}
+  html:not([data-tab=overview]) .status .k{gap:var(--s2)}html:not([data-tab=overview]) .status .pill{font-size:var(--fs-m)}}
+/* Phones: the offline-map notice keeps clear of the attribution, which can take two lines */
+@media (max-width:560px){.maperr{bottom:52px}}
 /* Larger text on a narrow screen (em media queries follow the reader's text size, so a 390 px phone
    reaches this from about 125 % text): the three-column figures stack, one row each, so nothing is cut */
+@media (max-width:26em){
+  .facts{grid-template-columns:minmax(0,1fr)}
+  .fact{flex-direction:row;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0}
+  .fact+.fact{padding-inline-start:0;border-inline-start:0;border-top:1px solid var(--separator)}
+  .fact dd{margin:0;padding:0;font-size:var(--fs-h)}
+}
 @media (max-width:21em){
   .fcn,.facts{grid-template-columns:minmax(0,1fr)}
   .fcn>div,.fact{display:flex;flex-direction:row;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0}
@@ -599,6 +620,8 @@ dialog.sheet[open]::backdrop{animation:fade var(--dur-s) var(--ease-out)}
    Small-memory devices and Data Saver (html.lg-lite, set before first paint) keep the glass look on solid cards, without backdrop blur */
 @media (prefers-reduced-transparency:reduce){.side,.menu,.lg,.panel,details.box,.topbg,dialog.sheet,.leaflet-bar,.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--bg-cell)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}body::before{display:none}
   .sbt,.hbtn,.seg,.ib,.srct,.onmap,.more,.chip,.refs a,.hreset,.fll button{background:var(--fill-2)}}
+/* Accessibility: with Reduce Transparency or Increase Contrast the selection stays a solid pill with a ring */
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.tsel,.sp,.ssel,:is(.seg,.tabs,.sl):not(.sx) :is([aria-pressed=true],.tab[aria-selected=true],.si[aria-current]),.sbt[aria-expanded=true],.hbtn[aria-expanded=true]{background:var(--seg-on)!important;box-shadow:0 0 0 1px var(--separator-2),0 1px 3px rgba(0,0,0,.16)!important}}
 @media (prefers-contrast:more){.side,.menu,.lg,.panel,details.box,.topbg,dialog.sheet,.leaflet-bar,.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--bg-cell)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 0 0 1px var(--separator-2)!important}
   .lg::after,.panel::after,details.box::after{display:none}body::before{display:none}
   .sbt,.hbtn,.ib,.srct,.onmap,.more,.chip,.refs a,.hreset,.fll button,.seg,.search{background:var(--fill-2);box-shadow:0 0 0 1px var(--separator-2)}}

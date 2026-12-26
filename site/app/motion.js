@@ -1,8 +1,8 @@
 /* Motion, after iOS 26 Liquid Glass. The selection pills (header tabs and phone tab bar, sidebar rows, every segmented
    control) travel on a spring: response .5 s, damping .72 (about 4 % overshoot; settled in about .55 s). While travelling
    a pill stretches along its path (to about 22 %, leading edge ahead, a little thinner across) and squashes slightly on
-   arrival (a livelier second spring, response .25 s, damping .42, follows the speed); in WebGL it turns into a clear glass
-   lens (glassgl.js draws it, the pill fades to 28 %) until it settles. A tap mid-flight retargets from the current position
+   arrival (a livelier second spring, response .25 s, damping .42, follows the speed). The pill itself is a fully clear
+   glass lens, at rest and moving: in WebGL glassgl.js draws it at the pill's current rect (magnified a little while moving). A tap mid-flight retargets from the current position
    and speed. Every button, tab and row presses in (scale .95, at most 6 px a side) and springs back with a slight overshoot
    (a CSS linear() spring, damping .5, .48 s); Enter and Space too. Reduce Motion: pills jump, presses only dim briefly.
    One rAF loop, running only while a pill moves */
@@ -16,7 +16,7 @@ const MO=(()=>{const root=document.documentElement,RM=matchMedia("(prefers-reduc
   function put(p){const s=p.s,w=p.w,h=p.h,e=p.ax?[w*(1+s),h*(1-.45*s),p.d*s*w*.3,0]:[w*(1-.45*s),h*(1+s),0,p.d*s*h*.3],
       sx=e[0]/p.bw,sy=e[1]/p.bh,R=Math.min(p.R,e[0]/2,e[1]/2),t=p.el.style;
     t.transform=`translate(${p.x+(w-e[0])/2+e[2]}px,${p.y+(h-e[1])/2+e[3]}px) scale(${sx},${sy})`;
-    t.borderRadius=A(sx-1)+A(sy-1)<1e-3?"":`${R/sx}px/${R/sy}px`;t.opacity=p.m>.01&&p.g&&root.classList.contains("lgw")?1-.72*p.m:"";}
+    t.borderRadius=A(sx-1)+A(sy-1)<1e-3?"":`${R/sx}px/${R/sy}px`;}
   const rest=(p,x,y,w,h)=>Object.assign(p,{x,y,w,h,tx:x,ty:y,tw:w,th:h,vx:0,vy:0,vw:0,vh:0,s:0,vs:0,m:0,run:0});
   function up(){const snap=RM.matches||dir!==root.dir;dir=root.dir;
     document.querySelectorAll(".seg").forEach(s=>{if(!s.querySelector(":scope>.sp")){const i=document.createElement("i");i.className="sp";i.ariaHidden="true";s.prepend(i);}});
