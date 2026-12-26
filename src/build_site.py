@@ -170,6 +170,8 @@ def minify(page):
     def css(m):
         body = re.sub(r"/\*.*?\*/", "", m.group(1), flags=re.S)
         body = "\n".join(l.strip() for l in body.splitlines() if l.strip())
+        # no space is needed around { } ; , > (the stylesheet has no strings other than content:"")
+        body = re.sub(r"\s*([{};,>])\s*", r"\1", body).replace(";}", "}")
         return "<style>" + body + "</style>"
     page = re.sub(r"<style>(.*?)</style>", css, page, flags=re.S)
 
@@ -186,7 +188,10 @@ def minify(page):
             if st:
                 out.append(st)
         return m.group(1) + "\n".join(out) + "</script>"
-    return re.sub(r"(<script>)(.*?)</script>", js, page, flags=re.S)
+    page = re.sub(r"(<script>)(.*?)</script>", js, page, flags=re.S)
+    # markup indentation (outside scripts and the stylesheet): a newline already separates the words, so no space is lost
+    parts = re.split(r"(<script.*?</script>|<style>.*?</style>)", page, flags=re.S)
+    return "".join(x if i % 2 else re.sub(r"\n[ \t]+", "\n", x) for i, x in enumerate(parts))
 
 
 def main():

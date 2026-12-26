@@ -39,16 +39,16 @@ gl_FragColor=vec4(mix(c,lc,ln),1.);}`;
   /* One pass of a separable Gaussian (15 taps, sigma = 3.5 taps) into a half-size texture: DIR is the step in CSS px */
   const BLR="precision highp float;uniform sampler2D T;uniform vec2 R,DIR,TS;void main(){vec2 uv=gl_FragCoord.xy/TS,st=DIR/R;vec3 c=vec3(0.);float s=0.;for(int i=-7;i<=7;i++){float f=float(i),w=exp(-f*f/24.5);c+=texture2D(T,uv+st*f).rgb*w;s+=w;}gl_FragColor=vec4(c/s,1.);}";
   /* MODE 0: the backdrop texture as it is; 1: a surface's shadow (10 px below, 25 px spread, 9 %); 2: the glass */
-  const MAIN=COM+`uniform sampler2D T,B;uniform vec4 RC,RK;uniform float MODE,DARK;uniform vec3 TINT,RIM;
-const float TH=20.,RD=70.71,NL=1.886;
+  const MAIN=COM+`uniform sampler2D T,B;uniform vec4 RC,RK;uniform float MODE,DARK;uniform vec3 TINT,RIM,BZ;
+const float NL=1.886;
 float sd(vec2 p,vec4 r,float rd,out vec2 n){vec2 h=r.zw*.5,d=p-r.xy-h,s=vec2(d.x<0.?-1.:1.,d.y<0.?-1.:1.);rd=min(rd,min(h.x,h.y));
 vec2 q=abs(d)-h+rd;if(q.x>0.&&q.y>0.)n=normalize(q)*s;else if(q.x>q.y)n=vec2(s.x,0.);else n=vec2(0.,s.y);
 return length(max(q,0.))+min(max(q.x,q.y),0.)-rd;}
 vec3 tx(vec2 p){return texture2D(T,vec2(p.x/R.x,1.-p.y/R.y)).rgb;}
 vec3 tb(vec2 p){return texture2D(B,vec2(p.x/R.x,1.-p.y/R.y)).rgb;}
 vec3 tm(vec2 p,float k){return mix(tx(p),tb(p),k);}
-float shd(vec2 p){vec4 r=RC;r.y+=10.;vec2 n;return exp(-abs(sd(p,r,RK.x,n))/25.)*.09;}
-float ef(float nd){if(nd>=TH)return 0.;float x=1.-max(nd,0.)/TH,ti=asin(min(x*x,1.)),tt=asin(sin(ti)/1.4);return -tan(tt-ti);}
+float shd(vec2 p){vec4 r=RC;r.y+=BZ.x*.5;vec2 n;return exp(-abs(sd(p,r,RK.x,n))/(BZ.x*1.25))*.09;}
+float ef(float nd){if(nd>=BZ.x)return 0.;float x=1.-max(nd,0.)/BZ.x,ti=asin(min(x*x,1.)),tt=asin(sin(ti)/1.4);return -tan(tt-ti);}
 float lf(float x){return x>.00885645167?pow(x,.333333333):7.78703703704*x+.13793103448;}
 float li(float x){return x>.04045?pow((x+.055)/1.055,2.4):x/12.92;}
 float co(float x){return x<=.0031308?12.92*x:1.055*pow(x,.41666666666)-.055;}
@@ -61,9 +61,9 @@ x=max(x*mat3(3.2406255,-1.537208,-.4986286,-.9689307,1.8757561,.0415175,.0557101
 void main(){vec2 p=P();
 if(MODE<.5){gl_FragColor=vec4(tx(p),1.);return;}
 if(MODE<1.5){gl_FragColor=vec4(0.,0.,0.,shd(p)*RK.z);return;}
-vec2 n;float d=sd(p,RC,RK.x,n),nd=-d,e=ef(nd),ta=mix(min(RK.y,.2),RK.y,smoothstep(7.,14.,nd));vec2 f=-n*e*RD;
-float ks=1.-smoothstep(4.,TH,nd),bw=smoothstep(3.,12.,nd);
-vec3 c=e>0.?vec3(tm(p+f*1.14,bw).r-shd(p+f*1.14)*ks,tm(p+f,bw).g-shd(p+f)*ks,tm(p+f*.86,bw).b-shd(p+f*.86)*ks):tb(p)-shd(p)*ks;
+vec2 n;float d=sd(p,RC,RK.x,n),nd=-d,e=ef(nd),ta=mix(min(RK.y,.2),RK.y,smoothstep(7.,14.,nd));vec2 f=-n*e*BZ.y,q=p+(RC.xy+RC.zw*.5-p)*RK.w;
+float ks=(1.-smoothstep(4.,BZ.x,nd))*BZ.z,bw=smoothstep(3.,12.,nd)*BZ.z;
+vec3 c=e>0.?vec3(tm(q+f*1.14,bw).r-shd(q+f*1.14)*ks,tm(q+f,bw).g-shd(q+f)*ks,tm(q+f*.86,bw).b-shd(q+f*.86)*ks):tm(q,BZ.z)-shd(q)*ks;
 vec3 o=mix(c,TINT,ta);
 if(e>0.){float fr=clamp(pow(max(1.2-nd*.185185,0.),5.),0.,1.);
 if(fr>0.){vec3 ft=toL(mix(vec3(1.),TINT,ta*.625));ft.x=clamp(ft.x+4.*fr,0.,100.);o=mix(o,frL(ft),fr*.14*NL*RIM.x);
@@ -83,10 +83,10 @@ float al=(1.-smoothstep(-.75/DPR,.75/DPR,d))*RK.z;gl_FragColor=vec4(o*al,al);}`;
   let W=0,Hh=0,D=1;
   /* Textures: the background (bgT) and its blurred copy (bgB); the front canvas also keeps the page under the bars (pgT)
      and its blurred copy (pgB). Blurred copies are half size, through a half-size scratch texture (tmp) */
-  const mkt=s=>({t:gl.createTexture(),f:gl.createFramebuffer(),w:0,h:0,s:s||1});
-  const bgT=mkt(),bgB=mkt(.5),tmp=mkt(.5),pgT=front?mkt():null,pgB=front?mkt(.5):null;
+  const mkt=(s,F)=>({t:gl.createTexture(),f:gl.createFramebuffer(),w:0,h:0,s:s||1,F:F||gl.RGBA});
+  const bgT=mkt(),bgB=mkt(.5),tmp=mkt(.5),cpT=mkt(1,front?0:gl.RGB),pgT=front?mkt():null,pgB=front?mkt(.5):null;
   function fit(x){gl.bindTexture(gl.TEXTURE_2D,x.t);const w=Math.ceil(cv.width*x.s),h=Math.ceil(cv.height*x.s);if(x.w===w&&x.h===h)return;x.w=w;x.h=h;
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,x.w,x.h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+    gl.texImage2D(gl.TEXTURE_2D,0,x.F,x.w,x.h,0,x.F,gl.UNSIGNED_BYTE,null);
     [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR));
     [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE));
     gl.bindFramebuffer(gl.FRAMEBUFFER,x.f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,x.t,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);}
@@ -107,7 +107,7 @@ float al=(1.-smoothstep(-.75/DPR,.75/DPR,d))*RK.z;gl_FragColor=vec4(o*al,al);}`;
   function size(w,h,dpr){D=dpr;W=w;Hh=h;const pw=Math.round(w*dpr),ph=Math.round(h*dpr);
     if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph;return true;}return false;}
   const U=(n,...v)=>gl["uniform"+v.length+"f"](pm.u(n),...v);
-  function rect(q,mode,r){U("Q",...q);U("MODE",mode);if(r){U("RC",r[0],r[1],r[2],r[3]);U("RK",r[4],r[5],r[6]==null?1:r[6],0);}gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
+  function rect(q,mode,r){U("Q",...q);U("MODE",mode);if(r){U("RC",r[0],r[1],r[2],r[3]);U("RK",r[4],r[5],r[6]==null?1:r[6],(r[7]||0)*.07);}gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
   const hit=(r,c,m)=>!c||!(r[0]-m>c[0]+c[2]||r[1]-m>c[1]+c[3]||r[0]+r[2]+m<c[0]||r[1]+r[3]+m<c[1]);
   /* The page as the back canvas shows it: background, then every card's shadow, then every card's glass (c: a clip) */
   const bind=(a,b)=>{gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,b.t);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,a.t);};
@@ -118,10 +118,10 @@ float al=(1.-smoothstep(-.75/DPR,.75/DPR,d))*RK.z;gl_FragColor=vec4(o*al,al);}`;
   /* cards and bars: [[x,y,w,h,radius,tint]...] in CSS px from the canvas's top left. hb: the bottom of the header,
      above which the front canvas covers the page (content scrolls under the bar, not through it) */
   const prep=(tint,dark,rim)=>{gl.useProgram(pm.p);U("R",W,Hh);U("DPR",D);U("DARK",dark);gl.uniform3fv(pm.u("TINT"),tint);gl.uniform3fv(pm.u("RIM"),rim);
-    gl.uniform1i(pm.u("T"),0);gl.uniform1i(pm.u("B"),1);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);};
-  function draw(cards,bars,tint,dark,hb,rim,bb){prep(tint,dark,rim);
+    gl.uniform1i(pm.u("T"),0);gl.uniform1i(pm.u("B"),1);U("BZ",20,70.71,1);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);};
+  function draw(cards,bars,tint,dark,hb,rim,bb,bt){prep(tint,dark,rim);
     gl.viewport(0,0,cv.width,cv.height);gl.disable(gl.SCISSOR_TEST);
-    if(!front){page(cards,null);return;}
+    if(!front){page(cards,null);lens(bt,rim);return;}
     gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);if(!bars.length&&!(hb>0))return;
     /* The page under the bars, into a texture: only around each bar (as far as its bezel can reach) and under the header */
     fit(pgT);gl.bindFramebuffer(gl.FRAMEBUFFER,pgT.f);gl.enable(gl.SCISSOR_TEST);
@@ -131,7 +131,17 @@ float al=(1.-smoothstep(-.75/DPR,.75/DPR,d))*RK.z;gl_FragColor=vec4(o*al,al);}`;
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);bind(pgT,pgB);gl.enable(gl.SCISSOR_TEST);
     if(hb>0){sc([0,0,W,hb]);rect([0,0,W,hb],0);}gl.disable(gl.SCISSOR_TEST);
     bars.forEach(r=>rect([r[0]-70,r[1]-60,r[2]+140,r[3]+140],1,r));
-    bars.forEach(r=>rect([r[0]-1,r[1]-1,r[2]+2,r[3]+2],2,r));}
+    bars.forEach(r=>rect([r[0]-1,r[1]-1,r[2]+2,r[3]+2],2,r));lens(bt,rim);}
+  /* Buttons and moving pills: the clearest glass (no tint, no blur, no shadow: they sit in a card or a bar, not above it)
+     over what is already drawn here, so first that is copied around each one. The bezel is scaled to the button (at most 35 % of its short side, the studio's
+     20 px on large ones; the shift with it); pressed (r[7]: 0..1) the rim brightens and the middle magnifies up to 7 %; hovered (r[8]) the rim brightens a little */
+  function lens(bt,rim){if(!bt||!bt.length)return;fit(cpT);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,cpT.t);
+    const th=r=>Math.min(20,Math.min(r[2],r[3])*.35);
+    bt.forEach(r=>{const m=th(r)*4+2,x0=Math.max(0,Math.floor((r[0]-m)*D)),y0=Math.max(0,Math.floor((Hh-r[1]-r[3]-m)*D)),
+      x1=Math.min(cv.width,Math.ceil((r[0]+r[2]+m)*D)),y1=Math.min(cv.height,Math.ceil((Hh-r[1]+m)*D));if(x1>x0&&y1>y0)gl.copyTexSubImage2D(gl.TEXTURE_2D,0,x0,y0,x0,y0,x1-x0,y1-y0);});
+    bind(cpT,cpT);gl.enable(gl.SCISSOR_TEST);
+    bt.forEach(r=>{const t=th(r),k=1+.9*r[7]+.35*r[8];U("BZ",t,70.71*t/20,0);U("RIM",rim[0]*k,rim[1]*k,rim[2]);sc(r[9]);rect([r[0]-1,r[1]-1,r[2]+2,r[3]+2],2,r);});
+    gl.disable(gl.SCISSOR_TEST);U("BZ",20,70.71,1);gl.uniform3fv(pm.u("RIM"),rim);}
   const lost=()=>gl.isContextLost();
   return {size,field,draw,sw,lost,gl,kill:()=>{const x=gl.getExtension("WEBGL_lose_context");if(x)x.loseContext();}};
 };
@@ -160,13 +170,28 @@ float al=(1.-smoothstep(-.75/DPR,.75/DPR,d))*RK.z;gl_FragColor=vec4(o*al,al);}`;
     [document.getElementById("tabrow"),document.getElementById("side")].forEach(el=>{if(!el)return;const cs=getComputedStyle(el),a=+cs.opacity;
       if(cs.position!=="fixed"||cs.visibility==="hidden"||a<.01)return;const r=el.getBoundingClientRect();if(r.width>16&&r.right>0&&r.left<innerWidth)out.push([r.left,r.top,r.width,r.height,rad(el),theme.bar,a]);});
     return [out,hb];}
+  /* Clear glass buttons (and pills while they move, motion.js) drawn by the canvases: in the header and sidebar by the front one,
+     in cards by the back one; not in the menu, the sheet or the map (CSS draws those). [x,y,w,h,radius,tint 0,alpha,press,hover,clip] */
+  const GB=".sbt,#more,.seg,.ib,.srct,.onmap,.more,.chip,.hreset";
+  function btns(H){const f=[],b=[],V=innerWidth;
+    const add=(el,a,k,hv,rr)=>{const r=el.getBoundingClientRect();if(r.width<8||r.bottom<0||r.top>H||r.right<0||r.left>V)return;
+      const z=el.__g;let o=a;for(let x=k==null?el:el.parentElement;x&&x!==z.c;x=x.parentElement)o*=+getComputedStyle(x).opacity;o*=+getComputedStyle(z.c).opacity;if(o<.01)return;
+      const c=(el.closest(".hscroll,.sd")||z.c).getBoundingClientRect();
+      (z.f?f:b).push([r.left,r.top,r.width,r.height,Math.min(rr||rad(el),r.height/2,r.width/2),0,o,k==null?Math.max(0,Math.min(1,(1-(parseFloat(getComputedStyle(el).scale)||1))*20)):k,hv,[c.left,c.top,c.width,c.height]]);};
+    const cls=el=>{if(el.__g===undefined){const c=el.closest(".menu,dialog,#mapc")?null:el.closest(".top,.side,.panel,details.box");
+      el.__g=c&&{c,f:!c.matches(".panel,details.box")};if(el.__g&&el.matches(GB))el.classList.add("g");}return el.__g;};
+    document.querySelectorAll(GB).forEach(el=>{if(!cls(el)||el.getAttribute("aria-pressed")==="true"||el.getAttribute("aria-expanded")==="true"||getComputedStyle(el).visibility==="hidden")return;
+      add(el,1,null,el.matches(":hover")?1:0);});
+    if(typeof MO=="object")MO.P.forEach(p=>{if(p.m>.01&&!p.el.hidden&&cls(p.el))add(p.el,p.m,p.m,0,p.R);});
+    return [f,b];}
   function sizeAll(){const w=innerWidth,h=Math.max(innerHeight,bk.c.clientHeight||0);let d=Math.min(devicePixelRatio||1,2);
     if(w*h*d*d>3.2e6)d=Math.sqrt(3.2e6/(w*h));let ch=false;[bk,fr].forEach(x=>{if(x.r.size(w,h,d))ch=true;});return ch;}
+  function all(){const H=bk.c.clientHeight,c=cards(H),[b,hb]=bars(),[gf,gb]=btns(H);
+    bk.r.draw(c,[],theme.t,theme.dark,0,theme.rim,0,gb);fr.r.draw(c,b,theme.t,theme.dark,hb,theme.rim,theme.bb,gf);}
   function frame(){raf=0;if(document.visibilityState!=="visible")return;
     if(bk.r.lost()||fr.r.lost()){stop();return;}
     if(sizeAll()||!theme.done){[bk,fr].forEach(x=>x.r.field(theme.b,theme.dark,0,theme.bc));theme.done=1;}
-    const H=bk.c.clientHeight,c=cards(H),[b,hb]=bars();
-    bk.r.draw(c,[],theme.t,theme.dark,0,theme.rim);fr.r.draw(c,b,theme.t,theme.dark,hb,theme.rim,theme.bb);
+    all();
     if(busy>performance.now())req();}
   const req=()=>{if(!raf&&bk)raf=requestAnimationFrame(frame);};
   const burst=ms=>{busy=Math.max(busy,performance.now()+ms);req();};
@@ -180,7 +205,7 @@ float al=(1.-smoothstep(-.75/DPR,.75/DPR,d))*RK.z;gl_FragColor=vec4(o*al,al);}`;
     /* After a first frame (which also compiles on some drivers), a frame slower than 25 ms means this GPU would stutter
        while scrolling: keep the frosted glass */
     [bk,fr].forEach(x=>x.r.field(theme.b,theme.dark,0,theme.bc));theme.done=1;
-    const once=()=>{const H=bk.c.clientHeight,[b,hb]=bars(),c=cards(H),px=new Uint8Array(4);bk.r.draw(c,[],theme.t,theme.dark,0,theme.rim);fr.r.draw(c,b,theme.t,theme.dark,hb,theme.rim,theme.bb);
+    const once=()=>{const px=new Uint8Array(4);all();
       [bk,fr].forEach(x=>x.r.gl.readPixels(0,0,1,1,x.r.gl.RGBA,x.r.gl.UNSIGNED_BYTE,px));};
     once();const t0=performance.now();once();
     if(performance.now()-t0>(force==="gl"?1e9:25)){stop();return;}

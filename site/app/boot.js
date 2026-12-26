@@ -151,13 +151,10 @@ function item(a){const p=LANG==="fa"&&a.fa?a.fa:a.en,ty=typeName(a),pl=placeName
 function renderLatest(){const top=S.top||[];
   $("latest").innerHTML=top.length?top.map(item).join(""):`<li class="empty">${t("feed_none")}</li>`;
   $("allrep").textContent=t("all_rep",{n:num(S.count_alerts)});}
-/* The selected section: tab bar and sidebar. A soft pill slides to it (only after the first placement, so the page opens still) */
+/* The selected section: tab bar and sidebar. The pill that marks it is placed and moved by motion.js (until then the chosen tab carries the pill colour) */
 function tabsSel(){const cur=root.dataset.tab;document.querySelectorAll("[role=tab]").forEach(a=>{const on=a.dataset.tab===cur;a.setAttribute("aria-selected",on);a.tabIndex=on?0:-1;});
   document.querySelectorAll(".si[data-go]").forEach(a=>{if(a.dataset.go===cur)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});pills();}
-function pills(){const a=document.querySelector(".tab[aria-selected=true]"),p=document.querySelector(".tsel"),s=document.querySelector(".si[aria-current]"),q=document.querySelector(".ssel");
-  if(a&&p&&a.offsetWidth){p.style.cssText=`width:${a.offsetWidth}px;height:${a.offsetHeight}px;transform:translate(${a.offsetLeft}px,${a.offsetTop}px)`;}
-  if(q){q.hidden=!s;if(s&&s.offsetHeight)q.style.transform=`translateY(${s.closest("li").offsetTop}px)`;}
-  requestAnimationFrame(()=>root.classList.add("pl"));}
+function pills(){if(typeof MO=="object")MO.up();}
 /* Header: always one line. When it does not fit, the Tehran time goes first, then appearance and language move into
    the "more" menu, then the section names give way to their icons (names stay as labels and tooltips), then the brand name */
 const HD=["","nc","m","nc m","nc m ic","nc m ic nb"];
