@@ -15,11 +15,20 @@ $("mapfull").onclick=()=>{const f=!$("mapc").classList.contains("full");
 addEventListener("popstate",()=>{if($("mapc").classList.contains("full"))setFull(false);});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&$("mapc").classList.contains("full"))$("mapfull").click();});
 
-/* Sidebar (wide screens): shown or hidden, kept in this browser; hidden, the sections sit in the header as a tab bar */
-function syncSide(){const off=root.dataset.side==="off",b=$("sbt"),l=t(off?"side_show":"side_hide");
-  b.setAttribute("aria-expanded",!off);b.setAttribute("aria-label",l);b.title=l;tabsSel();}
-$("sbt").onclick=()=>{if(root.dataset.side==="off"){delete root.dataset.side;localStorage.removeItem("utm_side");}
-  else{root.dataset.side="off";localStorage.setItem("utm_side","off");}syncSide();fitMap();};
+/* Sidebar: closed until the reader opens it with the button at the start of the header. On wide screens it stays as
+   they left it (kept in this browser); on narrower ones it opens over the page and closes on a choice, Escape or a tap outside.
+   Closed, the sections stay in the header (wide, tablet) or the tab bar at the bottom (phone) */
+const WIDE=matchMedia("(min-width:1000px)");
+function syncSide(){const on=root.dataset.side==="on",b=$("sbt"),l=t(on?"side_hide":"side_show");
+  b.setAttribute("aria-expanded",on);b.setAttribute("aria-label",l);b.title=l;$("scrim").hidden=!(on&&!WIDE.matches);tabsSel();}
+function setSide(on,user){if(on)root.dataset.side="on";else delete root.dataset.side;
+  if(user&&WIDE.matches)localStorage.setItem("utm_side",on?"on":"off");syncSide();fitMap();}
+$("sbt").onclick=()=>{const on=root.dataset.side!=="on";setSide(on,true);
+  if(on&&!WIDE.matches){const s=document.querySelector(".tab[aria-selected=true]");if(s)s.focus();}};
+$("scrim").onclick=()=>setSide(false);
+$("tabs").addEventListener("click",e=>{if(e.target.closest("[role=tab]")&&root.dataset.side==="on"&&!WIDE.matches)setSide(false);});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&root.dataset.side==="on"&&!WIDE.matches){setSide(false);$("sbt").focus();}});
+WIDE.addEventListener?.("change",()=>setSide(WIDE.matches&&localStorage.getItem("utm_side")==="on"));
 
 /* Share: the system share sheet where there is one, else copy the link; if that is not allowed, a sheet with the link */
 const shareURL=()=>location.origin+location.pathname+(root.dataset.tab==="overview"?"":"#"+root.dataset.tab);

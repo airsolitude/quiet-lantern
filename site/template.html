@@ -20,14 +20,14 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23f5a524'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23f5a524' stroke-opacity='.45' stroke-width='2'/%3E%3C/svg%3E">
 <script>
-/* Before first paint: language, appearance, sidebar and the open section (from the address, else the last one used).
+/* Before first paint: language, appearance, sidebar (closed unless the reader opened it on a wide screen) and the open section (from the address, else the last one used).
    Appearance is Auto (follows the system) unless the reader chose Light or Dark; that choice stays in this browser.
    Small-memory devices and Data Saver get the light glass (no backdrop blur on cards) */
 (function(){var d=document.documentElement,s=localStorage,th=s.getItem("utm_theme");
 if(th==="light"||th==="dark"){d.dataset.theme=th;var c=th==="dark"?"#1c1d20":"#ecebe7",m=document.querySelectorAll("meta[name=theme-color]");for(var i=0;i<m.length;i++)m[i].content=c;}
 var l=s.getItem("utm_lang")||((navigator.language||"").indexOf("fa")===0?"fa":"en");d.lang=l;d.dir=l==="fa"?"rtl":"ltr";
 var TABS={overview:1,map:1,reports:1,news:1,about:1},SUB={prepare:"overview",signals:"overview",forecast:"overview",accuracy:"about",method:"about",privacy:"about",disclaimer:"about",license:"about"};
-if(s.getItem("utm_side")==="off")d.dataset.side="off";
+if(s.getItem("utm_side")==="on"&&matchMedia("(min-width:1000px)").matches)d.dataset.side="on";
 var cn=navigator.connection;if((cn&&cn.saveData)||(navigator.deviceMemory&&navigator.deviceMemory<=2))d.classList.add("lg-lite");
 var h=location.hash.slice(1);d.dataset.tab=TABS[h]?h:SUB[h]||(TABS[s.getItem("utm_tab")]?s.getItem("utm_tab"):"overview");})();
 </script>
@@ -40,7 +40,7 @@ var h=location.hash.slice(1);d.dataset.tab=TABS[h]?h:SUB[h]||(TABS[s.getItem("ut
 <header class="top">
   <div class="topbg lg" data-lg="bar" aria-hidden="true"></div>
   <div class="wrap bar">
-    <button class="sbt" id="sbt" aria-controls="tabrow" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M9.5 4.5v15M5.5 8.5h1.5M5.5 11.5h1.5"/></svg></button>
+    <button class="sbt" id="sbt" aria-controls="tabrow" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M9.5 4.5v15M5.5 8.5h1.5M5.5 11.5h1.5"/></svg></button>
     <h1 class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#111"/><circle cx="16" cy="16" r="5" fill="#f5a524"/><circle cx="16" cy="16" r="10" fill="none" stroke="#f5a524" stroke-opacity=".45" stroke-width="2"/></svg><span data-i="brand" translate="no">Quiet Lantern</span></h1>
     <div class="clock" aria-hidden="true"><span><span data-i="irst"></span><b id="ct"></b></span></div>
     <div class="ctrls">
@@ -57,6 +57,7 @@ var h=location.hash.slice(1);d.dataset.tab=TABS[h]?h:SUB[h]||(TABS[s.getItem("ut
     <a class="tab" role="tab" id="t-about" href="#about" data-tab="about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span data-i="tab_about"></span></a>
   </div></div>
 </header>
+<div class="scrim" id="scrim" hidden></div>
 
 <main class="wrap" id="main" tabindex="-1">
   <section class="panel status" id="status" aria-labelledby="lvlk">
@@ -164,7 +165,7 @@ const REPO="https://github.com/airsolitude/quiet-lantern";
 /*@include app/map.js*/
 /*@include app/chart.js*/
 /*@include app/controls.js*/
-/*@include app/glass.js*/
+/*@include app/glassgl.js*/
 /*@include app/start.js*/
 </script>
 </body></html>

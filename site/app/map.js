@@ -27,7 +27,7 @@ function initMap(){
     mk.bindPopup(()=>pop(a),{maxWidth:300,autoPanPadding:[24,24]});g.push(mk);byK[a.k]={a,g,mk};});
   const pts=Object.values(byK).map(x=>[x.a.lat,x.a.lon]);
   if(pts.length>1)m.fitBounds(pts,{padding:[30,30],maxZoom:7});
-  el.querySelector(".msg")?.remove();LG.add(el.querySelector(".leaflet-bar"));
+  el.querySelector(".msg")?.remove();
   MAP={m,filter(r){layer.clearLayers();r.forEach(a=>{const x=byK[a.k];if(x)x.g.forEach(l=>layer.addLayer(l));});mapCount(r);},
     lang(){m.closePopup();this.filter(rows());},
     show(k){const x=byK[k];if(!x)return;const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;m.invalidateSize();
