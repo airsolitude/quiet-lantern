@@ -113,6 +113,8 @@ function renderStatus(){
   const lv=S.level;$("status").style.setProperty("--lv",LVC[lv]||"var(--label-3)");
   $("lvl").textContent=lv?(T[LANG].lv[lv]||lv):"–";
   $("mean").textContent=lv?(T[LANG].mean[lv]||""):"";
+  /* Above Low, what to do comes right under the level: the preparedness steps move up from the end of the card */
+  const act=!!lv&&lv!=="Low";$("prepgo").hidden=!act;$("prepm").hidden=act;
   const SG=(S.signals||[]).filter(g=>!g.info),RK={ok:0,watch:1,alert:2};
   const hot=SG.filter(g=>g.state!=="ok").sort((a,b)=>RK[b.state]-RK[a.state]),al=hot.filter(g=>g.state==="alert").length;
   const lab=g=>{const x=t("s_"+g.id).split(/[,،]/)[0];return (LANG==="en"?x.charAt(0).toLowerCase()+x.slice(1):x)+(g.id.startsWith("odds")?" ("+pairName(g.pair)+")":"");};
