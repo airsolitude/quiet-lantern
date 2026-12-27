@@ -16,7 +16,7 @@ const T={
   n_evac:"Evacuation notices, last 24 h: {n}",n_air:"Airspace notices, last 24 h: {n}",n_none:"No evacuation or airspace notices in the last 24 h",
   sig_none:"All {t} signals are at their normal level.",sig_watch:"Above normal: {l} ({n} of {t} signals).",
   sig_alert:"Above normal: {l} ({n} of {t} signals, {a} high).",
-  facts_h:"Last 24 hours",f_evac:"Evacuation notices",f_air:"Airspace notices",f_rep:"Reports",
+  facts_h:"Last 24 hours",f_evac:"Evacuation notices",f_air:"Airspace notices",f_rep:"Reports",f_alert:"High",f_watch:"Elevated",
   s_odds_us:"Market odds, US–Iran, 7 days",s_odds_il:"Market odds, Israel–Iran, 7 days",s_kinetic:"Kinetic reports, 24 h",s_evac:"Evacuation notices, 24 h",s_airspace:"Airspace notices, 24 h",s_tone:"Escalatory headlines, 24 h",
   latest_h:"Latest reports",all_rep:"All reports ({n})",verified:"Verified",onmap:"Map",onmap_l:"Show on map: {p}",feed_none:"No reports match.",
   fc_h:"Estimated chance of a new round of strikes",fcw:{"24h":"within 24 hours","7d":"within 7 days","30d":"within 30 days"},
@@ -45,7 +45,7 @@ const T={
   n_evac:"هشدار تخلیه در ۲۴ ساعت گذشته: {n}",n_air:"اطلاعیه حریم هوایی در ۲۴ ساعت گذشته: {n}",n_none:"در ۲۴ ساعت گذشته هشدار تخلیه یا اطلاعیه حریم هوایی نبوده است",
   sig_none:"هر {t} نشانه در سطح عادی‌اند.",sig_watch:"بالاتر از سطح عادی: {l} ({n} از {t} نشانه).",
   sig_alert:"بالاتر از سطح عادی: {l} ({n} از {t} نشانه، {a} مورد در سطح بالا).",
-  facts_h:"۲۴ ساعت گذشته",f_evac:"هشدار تخلیه",f_air:"اطلاعیه حریم هوایی",f_rep:"گزارش",
+  facts_h:"۲۴ ساعت گذشته",f_evac:"هشدار تخلیه",f_air:"اطلاعیه حریم هوایی",f_rep:"گزارش",f_alert:"بالا",f_watch:"افزایش‌یافته",
   s_odds_us:"برآورد بازار، آمریکا–ایران، ۷ روز",s_odds_il:"برآورد بازار، اسرائیل–ایران، ۷ روز",s_kinetic:"گزارش‌های درگیری، ۲۴ ساعت",s_evac:"هشدارهای تخلیه، ۲۴ ساعت",s_airspace:"اطلاعیه‌های حریم هوایی، ۲۴ ساعت",s_tone:"سرخط‌های تنش‌زا، ۲۴ ساعت",
   latest_h:"آخرین گزارش‌ها",all_rep:"همه گزارش‌ها ({n})",verified:"تأییدشده",onmap:"نقشه",onmap_l:"نمایش روی نقشه: {p}",feed_none:"گزارشی یافت نشد.",
   fc_h:"برآورد احتمال آغاز دور تازه‌ای از حملات",fcw:{"24h":"تا ۲۴ ساعت","7d":"تا ۷ روز","30d":"تا ۳۰ روز"},
@@ -121,7 +121,8 @@ function renderStatus(){
   const lst=hot.map(lab).join(LANG==="fa"?"، ":", ");
   $("sigsum").textContent=!SG.length?"":!hot.length?t("sig_none",{t:num(SG.length)}):t(al?"sig_alert":"sig_watch",{n:num(hot.length),t:num(SG.length),a:num(al),l:lst});
   const I=S.ind||{},ev=I.evac24||0,nt=I.notam24||0,n=[];
-  const fact=(cls,k,v)=>`<div class="fact ${cls}"><dt><i aria-hidden="true"></i>${t(k)}</dt><dd>${num(v)}</dd></div>`;
+  /* A count above normal says so in words as well as colour (High / Elevated, as the signals card) */
+  const fact=(cls,k,v)=>`<div class="fact ${cls}"><dt><i aria-hidden="true"></i>${t(k)}</dt><dd>${cls?`<small class="fst">${t("f_"+cls)}</small>`:""}${num(v)}</dd></div>`;
   $("facts").innerHTML=S.ind?`<h2 id="facts-h">${t("facts_h")}</h2><dl>`+fact(ev?"alert":"","f_evac",ev)+fact(nt>=3?"alert":nt?"watch":"","f_air",nt)+fact("","f_rep",S.count_alerts||0)+"</dl>":"";
   $("facts").hidden=!S.ind;
   if(ev)n.push(`<a class="ntc alert" href="#reports"><i></i>${esc(t("n_evac",{n:num(ev)}))}</a>`);

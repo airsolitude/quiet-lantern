@@ -230,6 +230,7 @@ html:not([data-tab=overview]) .prepgo{display:none}html[dir=rtl] .prepgo svg{tra
 .fact.alert dt i{background:var(--red)}.fact.watch dt i{background:var(--amber)}
 .fact dd{margin:auto 0 0;padding-top:2px;font-size:var(--fs-n);font-weight:600;line-height:1.2}
 .fact.alert dd{color:var(--red)}
+.fst{margin-inline-end:8px;font-size:var(--fs-s);font-weight:600;color:var(--label);white-space:nowrap}
 .notices{display:none;flex-wrap:wrap;gap:8px}
 .ntc{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:2px 10px;border:1px solid var(--separator-2);border-radius:var(--r-s);font-size:var(--fs-s);text-decoration:none}
 .ntc i{width:8px;height:8px;flex:none;background:var(--label-3)}
