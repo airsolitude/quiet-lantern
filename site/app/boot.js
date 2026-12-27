@@ -149,7 +149,7 @@ function renderForecast(){const F=S.fc,el=$("forecast");el.hidden=!F||!F.h;if(el
     `<p><a href="#accuracy">${t("fc_acc")}</a></p></div></details>`;}
 function item(a){const p=LANG==="fa"&&a.fa?a.fa:a.en,ty=typeName(a),pl=placeName(a.place,a.place_fa),has=a.lat!=null;
   return `<li class="rep"${has?` data-k="${a.k}"`:""}><div class="r1"><span class="tp-l"><i style="background:${esc(a.color)}"></i>${esc(ty)}</span>${a.verified?`<span class="ver">${t("verified")}</span>`:""}<time datetime="${esc(a.t)}" title="${esc(ago(a.t))}"><bdi>${fmtTime(a.t,Date.now()-new Date(a.t)>864e5?{day:"numeric",month:"short",...HM}:HM)}</bdi></time></div>`+
-   `<div class="place"><bdi>${esc(pl)}</bdi></div>`+(p?`<div class="desc" dir="${LANG==="fa"&&a.fa?"rtl":"auto"}">${esc(p)}</div>`:"")+
+   `<div class="place"><bdi>${esc(pl)}</bdi></div>`+(p?`<div class="desc" dir="${LANG==="fa"&&a.fa?"rtl":"auto"}"${LANG==="fa"&&!a.fa?' lang="en"':""}>${esc(p)}</div>`:"")+
    (has?`<button class="onmap" data-k="${a.k}" aria-label="${esc(t("onmap_l",{p:pl||ty}))}" title="${esc(t("onmap_l",{p:pl||ty}))}">${PIN}</button>`:"")+`</li>`;}
 function renderLatest(){const top=S.top||[];
   $("latest").innerHTML=top.length?top.map(item).join(""):`<li class="empty">${t("feed_none")}</li>`;

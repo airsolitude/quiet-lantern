@@ -72,18 +72,18 @@ function feed(){
 function mapCount(r){const n=r.filter(a=>a.lat!=null).length;$("mapalt").textContent=t("map_alt",{n:num(n)});}
 function reports(){chips();feed();}
 
-/* News: key developments, headlines, statements */
+/* News: key developments, headlines, statements. Text in the other language carries its lang, so screen readers switch voice */
 function news(){
   const AI=D.ai||[];$("aibox").hidden=!AI.length;
-  $("ai").innerHTML=AI.map(p=>`<li>${esc(LANG==="fa"&&p.fa?p.fa:p.en)}<div class="refs">${p.sources.map(x=>`<a href="${esc(x.link)}" target="_blank" rel="noopener" dir="ltr">${esc(x.source.split(" (")[0])}</a>`).join("")}</div></li>`).join("");
+  $("ai").innerHTML=AI.map(p=>`<li>${LANG==="fa"&&!p.fa?`<span lang="en" dir="ltr">${esc(p.en)}</span>`:esc(LANG==="fa"?p.fa:p.en)}<div class="refs">${p.sources.map(x=>`<a href="${esc(x.link)}" target="_blank" rel="noopener" dir="ltr">${esc(x.source.split(" (")[0])}</a>`).join("")}</div></li>`).join("");
   const SS=D.statements||[],kinds=["official","osint","state_media"].filter(k=>SS.some(x=>x.kind===k));
   $("stchips").innerHTML=SS.length?`<button class="chip" data-f="" aria-pressed="${!SFILTER}">${t("all")} ${num(SS.length)}</button>`+
     kinds.map(k=>`<button class="chip" data-f="${k}" aria-pressed="${SFILTER===k}">${T[LANG].kind[k]} ${num(SS.filter(x=>x.kind===k).length)}</button>`).join(""):"";
   const sall=SS.filter(x=>!SFILTER||x.kind===SFILTER),srows=sall.slice(0,STN);
   $("stmore").hidden=sall.length<=STN;$("stmore").textContent=t("more",{n:num(sall.length-STN)});
-  $("st").innerHTML=srows.length?srows.map(n=>`<li><span class="tm">${(Date.now()-new Date(n.t))>864e5?fmtTime(n.t,{day:"numeric",month:"short"})+" ":""}${fmtTime(n.t,{hour:"2-digit",minute:"2-digit",hour12:false})}</span><div dir="${rtl(n.point)?"rtl":"ltr"}"><span class="kd ${esc(n.kind)}">${T[LANG].kind[n.kind]||esc(n.kind)}</span><a class="pt" href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.point)}</a><div class="src">${esc(n.source)}${SEP()}${esc(n.affil)}${(n.topics||[]).length?SEP()+n.topics.map(x=>T[LANG].topic[x]||x).join(LANG==="fa"?"، ":", "):""}${SEP()}${ago(n.t)}</div></div></li>`).join("")
+  $("st").innerHTML=srows.length?srows.map(n=>`<li><span class="tm">${(Date.now()-new Date(n.t))>864e5?fmtTime(n.t,{day:"numeric",month:"short"})+" ":""}${fmtTime(n.t,{hour:"2-digit",minute:"2-digit",hour12:false})}</span><div dir="${rtl(n.point)?"rtl":"ltr"}"><span class="kd ${esc(n.kind)}">${T[LANG].kind[n.kind]||esc(n.kind)}</span><a class="pt" href="${esc(n.link)}" target="_blank" rel="noopener" lang="${rtl(n.point)?"fa":"en"}">${esc(n.point)}</a><div class="src">${esc(n.source)}${SEP()}${esc(n.affil)}${(n.topics||[]).length?SEP()+n.topics.map(x=>T[LANG].topic[x]||x).join(LANG==="fa"?"، ":", "):""}${SEP()}${ago(n.t)}</div></div></li>`).join("")
     :`<li class="empty">${t("st_none")}</li>`;
-  $("hl").innerHTML=D.news.length?D.news.map(n=>`<li><span class="tm">${fmtTime(n.t,{hour:"2-digit",minute:"2-digit",hour12:false})}</span><div dir="${rtl(n.title)?"rtl":"ltr"}"><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a><div class="src">${esc(n.source)}${n.esc?`<span class="tag">${t("esc")}</span>`:""}</div></div></li>`).join("")
+  $("hl").innerHTML=D.news.length?D.news.map(n=>`<li><span class="tm">${fmtTime(n.t,{hour:"2-digit",minute:"2-digit",hour12:false})}</span><div dir="${rtl(n.title)?"rtl":"ltr"}"><a href="${esc(n.link)}" target="_blank" rel="noopener" lang="${rtl(n.title)?"fa":"en"}">${esc(n.title)}</a><div class="src">${esc(n.source)}${n.esc?`<span class="tag">${t("esc")}</span>`:""}</div></div></li>`).join("")
     :`<li class="empty">${t("news_none")}</li>`;
 }
 /* How accurate is this: the walk-forward backtest of the escalation forecast */
