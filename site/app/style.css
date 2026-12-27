@@ -583,6 +583,10 @@ html[data-side=on] .side{transform:none;opacity:1;visibility:visible;transition:
   /* the level word leads; the freshness pill (footnote size) and the info button follow on the same line */
   html:not([data-tab=overview]) .status>div:first-child{gap:4px var(--s2)}html:not([data-tab=overview]) .lvl{order:-1;font-size:var(--fs-b)}
   html:not([data-tab=overview]) .status .k{gap:var(--s2)}html:not([data-tab=overview]) .status .pill{font-size:var(--fs-m)}}
+/* Wider screens, sections other than the overview: the level word follows its label, then freshness and the info button
+   (the label line opens up so its parts join the one line in that order) */
+@media (min-width:761px){html:not([data-tab=overview]) .status .k{display:contents}html:not([data-tab=overview]) .lvl{order:1}
+  html:not([data-tab=overview]) .status .pill{order:2}html:not([data-tab=overview]) .status .k .ib{order:3}}
 /* Phones: the offline-map notice keeps clear of the attribution, which can take two lines */
 @media (max-width:560px){.maperr{bottom:52px}}
 /* Larger text on a narrow screen (em media queries follow the reader's text size, so a 390 px phone
