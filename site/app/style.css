@@ -319,7 +319,8 @@ html[data-tab=overview] #p-overview,html[data-tab=map] #p-map,html[data-tab=repo
 .sig .t{font-size:var(--fs-b);line-height:1.4}
 .sig .b{display:none}
 .sig .v{font-size:var(--fs-h);font-weight:600;text-align:end;white-space:nowrap;unicode-bidi:isolate}
-.sig .v small{font-size:var(--fs-s);font-weight:400;color:var(--label-2);margin-inline-start:4px}
+/* Trend: a full-size arrow in the value colour (the direction is the point), with its word for screen readers */
+.sig .v small{font-size:var(--fs-s);font-weight:400;color:var(--label-2);margin-inline-start:4px}.sig .v .tr{display:inline-block;width:1em;text-align:center;font-size:var(--fs-b);font-weight:600;color:inherit}
 .sig .st{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-s);color:var(--label-2);white-space:nowrap}
 .sig .st i{width:8px;height:8px;flex:none;background:var(--green)}
 .sig.watch .st{color:var(--label)}.sig.watch .st i{background:var(--amber)}

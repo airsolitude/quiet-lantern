@@ -38,7 +38,7 @@ const stShow=g=>g.state!=="ok"||(g.id==="flights"&&g.delayed);
 function overview(){
   const SG=D.signals||[],arrow={up:"↑",down:"↓",flat:""};
   $("signals").hidden=!SG.length;
-  $("sigs").innerHTML=SG.map(g=>`<li class="sig ${g.state}${g.info?" info":""}"><div><div class="t">${t("s_"+g.id)}</div></div><div class="v">${sv(g)}${arrow[g.trend]?`<small aria-hidden="true">${arrow[g.trend]}</small>`:""}</div>${stShow(g)?`<span class="st"><i aria-hidden="true"></i>${stl(g)}</span>`:`<span class="vh">${stl(g)}</span>`}</li>`).join("");
+  $("sigs").innerHTML=SG.map(g=>`<li class="sig ${g.state}${g.info?" info":""}"><div><div class="t">${t("s_"+g.id)}</div></div><div class="v">${sv(g)}<small class="tr">${arrow[g.trend]?`<span aria-hidden="true">${arrow[g.trend]}</span><span class="vh">${t("tr_"+g.trend)}</span>`:""}</small></div>${stShow(g)?`<span class="st"><i aria-hidden="true"></i>${stl(g)}</span>`:`<span class="vh">${stl(g)}</span>`}</li>`).join("");
   const pairs={};D.odds.forEach(r=>(pairs[r.pair]=pairs[r.pair]||{})[r.horizon]=r);
   const cell=r=>r?`<a class="meter" href="${esc(r.url)}" target="_blank" rel="noopener"><span class="n" style="color:${pcol(r.pct)}">${pct(r.pct)}</span><span class="track"><span class="fill" style="width:${r.pct}%;background:${pcol(r.pct)}"></span></span></a><div class="od">${t("by")} ${r.deadline_iso?fmtTime(r.deadline_iso,{day:"numeric",month:"short",year:"numeric"}):esc(r.deadline)}</div>`:"–";
   $("odds").innerHTML=Object.keys(pairs).length?`<table class="otable"><tr><th>${t("pair")}</th><th>${t("d7")}</th><th>${t("d30")}</th></tr>`+
