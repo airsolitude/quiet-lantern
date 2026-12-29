@@ -1,18 +1,16 @@
 /* Critical path: fills the status card and the latest reports as soon as they are parsed, before the rest of the page arrives */
-const S=__STATUS__;
 const T={
- en:{brand:"Quiet Lantern",tagline:"Iran situational awareness",irst:"Tehran",skip:"Skip to content",
+ en:{...T0.en,brand:"Quiet Lantern",tagline:"Iran situational awareness",irst:"Tehran",skip:"Skip to content",
   tab_overview:"Overview",tab_map:"Map",tab_reports:"Reports",tab_news:"News",tab_about:"About",tabs_aria:"Sections",lang_aria:"Language",
   sig_h:"Early-warning signals",method_h:"Methodology and sources",l_tg:"Updates on Telegram",more_l:"More options",side_l:"Sidebar",side_fc:"Chance of a new round of strikes",side_fc_l:"Escalation forecast",side_go:"Shortcuts",side_off:"Offline use",side_meth:"Sources and method",side_share:"Share and follow",side_set:"Appearance and language",
   off_1:"This page keeps a copy of itself and its latest data in this browser, so it opens even without internet.",off_map:"The offline map works with no internet connection. Download it now and keep it on your device.",off_tg:"If this site cannot be reached, the same updates are published on Telegram.",
-  live:"Live",stale:"Delayed",off:"No live feed",updated:"Data compiled",ago:"ago",min:"min",h:"h",d:"d",now:"just now",
-  lvl_k:"Ground activity level",prep_h:"Preparedness steps",newdata:"New data · Refresh",offline:"Offline (saved data)",
+  updated:"Data compiled",ago:"ago",min:"min",h:"h",d:"d",now:"just now",
+  prep_h:"Preparedness steps",newdata:"New data · Refresh",offline:"Offline (saved data)",
   share:"Share link",copied:"Link copied",find_place:"Search reports by city or area",side_hide:"Hide sidebar",side_show:"Show sidebar",
   th_aria:"Appearance",th_auto:"Auto",th_light:"Light",th_dark:"Dark",info_l:"Details: {h}",close:"Close",data_h:"About this data",
   live_d:"The data was compiled in the last two hours.",stale_d:"The latest data is more than two hours old.",off_d:"The live sources did not answer in the last run; this is the last saved data.",
-  lv:{Low:"Low",Elevated:"Elevated",High:"High",Severe:"Severe"},
-  mean:{Low:"Reported activity is near its usual level.",Elevated:"Reported activity is above its recent normal. Stay informed and review the preparedness steps.",
-   High:"Reported activity is well above normal. Keep an emergency bag ready and follow official instructions.",Severe:"Reported activity is far above normal. Follow official civil-defence instructions now."},
+  
+  
   n_evac:"Evacuation notices, last 24 h: {n}",n_air:"Airspace notices, last 24 h: {n}",n_none:"No evacuation or airspace notices in the last 24 h",
   sig_none:"All {t} signals are at their normal level.",sig_watch:"Above normal: {l} ({n} of {t} signals).",
   sig_alert:"Above normal: {l} ({n} of {t} signals, {a} high).",
@@ -30,18 +28,17 @@ const T={
   fc_act:"Strikes were reported in the past 7 days. These figures are for a new round after a quiet week.",
   fc_dr:"Driven by",fc_up:"raises it",fc_down:"lowers it",fc_acc:"How accurate is this?",fc_miss:"Not available today: {l}.",
   dr:{market:"market odds",market_change:"change in market odds",coverage:"news coverage volume",coverage_jump:"news coverage volume",coverage_z30:"news coverage volume",tone:"news tone",tone_change:"news tone",oil_change:"oil price"}},
- fa:{brand:"سوسو",tagline:"پایش وضعیت ایران",irst:"تهران",skip:"رفتن به محتوا",
+ fa:{...T0.fa,brand:"سوسو",tagline:"پایش وضعیت ایران",irst:"تهران",skip:"رفتن به محتوا",
   tab_overview:"نمای کلی",tab_map:"نقشه",tab_reports:"گزارش‌ها",tab_news:"اخبار",tab_about:"درباره",tabs_aria:"بخش‌ها",lang_aria:"زبان",
   sig_h:"نشانه‌های هشدار زودهنگام",method_h:"روش‌شناسی و منابع",l_tg:"کانال تلگرام",more_l:"گزینه‌های بیشتر",side_l:"نوار کناری",side_fc:"احتمال دور تازه حملات",side_fc_l:"پیش‌بینی تشدید درگیری",side_go:"دسترسی سریع",side_off:"استفاده آفلاین",side_meth:"منابع و روش",side_share:"اشتراک و دنبال کردن",side_set:"ظاهر و زبان",
   off_1:"این صفحه نسخه‌ای از خود و تازه‌ترین داده‌هایش را در همین مرورگر نگه می‌دارد تا بدون اینترنت هم باز شود.",off_map:"نقشه آفلاین بدون اینترنت کار می‌کند. همین حالا آن را دانلود کنید و روی دستگاه خود نگه دارید.",off_tg:"اگر این سایت در دسترس نبود، همین به‌روزرسانی‌ها در تلگرام هم منتشر می‌شود.",
-  live:"زنده",stale:"با تأخیر",off:"بدون داده زنده",updated:"به‌روزرسانی داده",ago:"پیش",min:"دقیقه",h:"ساعت",d:"روز",now:"لحظاتی پیش",
-  lvl_k:"سطح فعالیت میدانی",prep_h:"گام‌های آمادگی",newdata:"بارگذاری داده تازه",offline:"آفلاین (داده ذخیره‌شده)",
+  updated:"به‌روزرسانی داده",ago:"پیش",min:"دقیقه",h:"ساعت",d:"روز",now:"لحظاتی پیش",
+  prep_h:"گام‌های آمادگی",newdata:"بارگذاری داده تازه",offline:"آفلاین (داده ذخیره‌شده)",
   share:"اشتراک‌گذاری پیوند",copied:"پیوند کپی شد",find_place:"جستجوی گزارش‌ها بر اساس شهر یا منطقه",side_hide:"پنهان کردن نوار کناری",side_show:"نمایش نوار کناری",
   th_aria:"ظاهر",th_auto:"خودکار",th_light:"روشن",th_dark:"تیره",info_l:"جزئیات: {h}",close:"بستن",data_h:"درباره این داده‌ها",
   live_d:"داده‌ها در دو ساعت گذشته گردآوری شده‌اند.",stale_d:"تازه‌ترین داده بیش از دو ساعت پیش گردآوری شده است.",off_d:"منابع زنده در آخرین اجرا پاسخ ندادند؛ این آخرین داده ذخیره‌شده است.",
-  lv:{Low:"پایین",Elevated:"افزایش‌یافته",High:"بالا",Severe:"بحرانی"},
-  mean:{Low:"فعالیت گزارش‌شده نزدیک سطح معمول است.",Elevated:"فعالیت گزارش‌شده بالاتر از سطح عادی اخیر است. در جریان اخبار بمانید و گام‌های آمادگی را مرور کنید.",
-   High:"فعالیت گزارش‌شده بسیار بالاتر از سطح عادی است. کیف اضطراری را آماده نگه دارید و از دستورهای رسمی پیروی کنید.",Severe:"فعالیت گزارش‌شده بسیار فراتر از سطح عادی است. همین حالا از دستورهای رسمی پدافند غیرعامل پیروی کنید."},
+  
+  
   n_evac:"هشدار تخلیه در ۲۴ ساعت گذشته: {n}",n_air:"اطلاعیه حریم هوایی در ۲۴ ساعت گذشته: {n}",n_none:"در ۲۴ ساعت گذشته هشدار تخلیه یا اطلاعیه حریم هوایی نبوده است",
   sig_none:"هر {t} نشانه در سطح عادی‌اند.",sig_watch:"بالاتر از سطح عادی: {l} ({n} از {t} نشانه).",
   sig_alert:"بالاتر از سطح عادی: {l} ({n} از {t} نشانه، {a} مورد در سطح بالا).",
