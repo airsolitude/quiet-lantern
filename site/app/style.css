@@ -393,7 +393,9 @@ html[lang=fa] .desc{line-height:1.75}
 /* A chosen filter chip or Sources toggle: clear glass like the rest, its label blue and bold inside a blue hairline */
 .chip[aria-pressed=true],.srct[aria-pressed=true]{background:none;color:var(--accent-text);font-weight:600;box-shadow:inset 0 0 0 1.5px var(--accent-text)}
 .col{max-width:880px}
-.feed .rep{content-visibility:auto;contain-intrinsic-size:auto 96px}
+/* Reports off screen are laid out later; their placeholder height is close to a real item (one-line text at desktop, wrapped on phones), so the page length barely changes as they render */
+.feed .rep{content-visibility:auto;contain-intrinsic-size:auto 112px}
+@media (max-width:560px){.feed .rep{contain-intrinsic-size:auto 160px}}
 
 /* Map */
 .mapbar{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin-bottom:8px}
