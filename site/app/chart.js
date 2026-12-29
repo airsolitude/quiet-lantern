@@ -71,7 +71,7 @@ function drawHist(){
   setRange(HC.range,true);
   hleg(HC.u);
   const li=d.days.length-1;
-  delete el.dataset.ia;el.setAttribute("aria-label",t("hist_aria",{h:t(HC.h==="week"?"d7":"d30"),v:HPAIRS.map(([p],k)=>pairName(p)+" "+hpc(ys[k][li])).join(", ")}));
+  delete el.dataset.ia;el.setAttribute("aria-label",t("hist_aria",{h:t(HC.h==="week"?"d7":"d30"),v:HPAIRS.map(([p],k)=>pairName(p)+" "+hpc(ys[k][li])).join(LANG==="fa"?"، ":", ")}));
   document.querySelectorAll("[data-hz]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.hz===HC.h));
 }
 function hleg(u){
