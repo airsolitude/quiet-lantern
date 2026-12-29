@@ -1,7 +1,8 @@
 let FILTER=null,SFILTER=null,FEEDN=15,STN=10;
 const DONE=new Set();
 const pct=p=>LANG==="fa"?num(p)+"٪":p+"%";
-const pcol=p=>p>=50?"var(--red)":p>=25?"var(--amber)":"var(--label)";
+/* Market odds: red from 50 %, otherwise neutral (amber means only the Elevated level) */
+const pcol=p=>p>=50?"var(--red)":"var(--label)";
 const rtl=s=>/[\u0600-\u06FF]/.test(s||"");
 /* A theme token's current value (the chart and the outline map draw on canvas with the theme's colours) */
 const cssv=n=>getComputedStyle(root).getPropertyValue(n).trim();
