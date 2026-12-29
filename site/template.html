@@ -28,6 +28,8 @@ if(th==="light"||th==="dark"){d.dataset.theme=th;var c=th==="dark"?"#1c1d20":"#e
 var l=s.getItem("utm_lang")||((navigator.language||"").indexOf("fa")===0?"fa":"en");d.lang=l;d.dir=l==="fa"?"rtl":"ltr";
 var TABS={overview:1,map:1,reports:1,news:1,about:1},SUB={status:"overview",prepare:"overview",signals:"overview",forecast:"overview",accuracy:"about",method:"about",privacy:"about",disclaimer:"about",license:"about"};
 if(s.getItem("utm_side")==="on"&&matchMedia("(min-width:1000px)").matches)d.dataset.side="on";
+/* The header starts folded for the width (boot.js fitBar then settles it), so it never overflows the first paint */
+var w=innerWidth;if(w<1280)d.dataset.hd=w<761?"nc m":w<1000?"nc m ic":"m";
 var cn=navigator.connection;if((cn&&cn.saveData)||(navigator.deviceMemory&&navigator.deviceMemory<=2))d.classList.add("lg-lite");
 var h=location.hash.slice(1);d.dataset.tab=TABS[h]?h:SUB[h]||(TABS[s.getItem("utm_tab")]?s.getItem("utm_tab"):"overview");})();
 </script>
