@@ -518,7 +518,7 @@ html[dir=rtl] .sbt svg{transform:scaleX(-1)}
   transition:transform var(--dur) var(--ease),opacity var(--dur-s) var(--ease-out) .08s,visibility 0s var(--dur)}
 html[dir=rtl] .side{transform:translateX(calc(100% + 24px))}
 html[data-side=on] .side{transform:none;opacity:1;visibility:visible;transition:transform var(--dur) var(--ease),opacity var(--dur-s) var(--ease-out),visibility 0s}
-.sd{flex:1;min-width:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:var(--s3)}
+.sd{flex:1;min-width:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:var(--s3) var(--s3) var(--s5)}
 .sd::-webkit-scrollbar{display:none}
 /* Summary: level and freshness, then the forecast numbers; each part opens its place on the overview */
 .sst{border-radius:16px;background:var(--glass-ctl);box-shadow:inset 1px 1px 0 var(--glass-hi),inset -1px -1px 0 var(--glass-hi-2),0 0 0 .5px var(--glass-edge)}
