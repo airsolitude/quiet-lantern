@@ -25,7 +25,7 @@ const EASE="cubic-bezier(.32,.72,0,1)";
 function syncSide(){const on=root.dataset.side==="on",b=$("sbt"),l=t(on?"side_hide":"side_show"),ov=on&&!WIDE.matches;
   b.setAttribute("aria-expanded",on);b.setAttribute("aria-label",l);b.title=l;$("scrim").hidden=!ov;
   $("side").inert=!on;$("main").inert=ov;tabsSel();}
-function setSide(on,user){const anim=user&&!RM.matches,els=[$("main"),document.querySelector(".bar>.clock")];
+function setSide(on,user){const anim=user&&!RM.matches,els=[$("main"),...document.querySelectorAll(".bar>.clock,.bar>.sbt,.bar>.brand")];
   const f=anim?els.map(e=>e.getBoundingClientRect().left):null;
   if(on)root.dataset.side="on";else delete root.dataset.side;
   if(user&&WIDE.matches)localStorage.setItem("utm_side",on?"on":"off");menu(false);syncSide();fitBar();

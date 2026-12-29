@@ -552,6 +552,9 @@ html[data-side=on] .side{transform:none;opacity:1;visibility:visible;transition:
 @media (min-width:1000px){
   html{scroll-padding-block:calc(var(--bar) + 16px) 16px}
   html[data-side=on] main.wrap{margin-inline:calc(var(--sw) + var(--page-m)) auto}
+  /* Sidebar closed: the header's items line up with the edges of the content column below (1280 px), as the cards do;
+     the glass bar itself keeps the full width. Open, they stay at the page edge beside the sidebar */
+  html:not([data-side=on]) .top .wrap{padding-inline:max(calc(var(--page-m) + var(--bar-p)),calc((100% - 1280px) / 2 + var(--page-m)))}
   /* Sidebar open: the sections, appearance and language are in it, so they leave the header (fading in place) and the time slides to the end */
   .bar>.tabrow,.ctrls,#more{transition:opacity var(--dur-s) var(--ease-out),transform var(--dur) var(--ease),visibility 0s}
   html[data-side=on] .bar>.tabrow,html[data-side=on] .ctrls,html[data-side=on] #more{position:absolute;opacity:0;visibility:hidden;pointer-events:none;transform:scale(.96);
