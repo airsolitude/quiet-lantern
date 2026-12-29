@@ -2,8 +2,10 @@
 const HC={data:null,h:localStorage.getItem("utm_hz")||"week",range:0,off:{},u:null,io:null,loaded:false};
 /* Data Saver: the chart (uPlot and its history, about 60 KB) waits for a tap */
 function watchHist(){if(HC.loaded||HC.io)return;
-  if(navigator.connection&&navigator.connection.saveData){const el=$("hchart");if(!el.querySelector("[data-chart]"))el.innerHTML=`<div class="msg"><button class="more" data-chart>${t("chart_show")}</button></div>`;
-    el.querySelector("[data-chart]").onclick=()=>{el.innerHTML=`<div class="msg">${t("loading")}</div>`;loadHist();};HC.io=1;return;}
+  /* The button sits beside the chart, not inside it: everything in a role=img element is hidden from screen readers */
+  if(navigator.connection&&navigator.connection.saveData){const el=$("hchart"),w=document.createElement("div");el.hidden=true;
+    w.className="hchart hcs";w.innerHTML=`<div class="msg"><button class="more" data-chart data-i="chart_show">${t("chart_show")}</button></div>`;el.after(w);
+    w.querySelector("button").onclick=()=>{w.remove();el.hidden=false;el.innerHTML=`<div class="msg">${t("loading")}</div>`;el.focus({preventScroll:true});loadHist();};HC.io=1;return;}
   if(!("IntersectionObserver" in window))return loadHist();
   HC.io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){HC.io.disconnect();loadHist();}},{rootMargin:"200px"});HC.io.observe($("histp"));}
 function loadHist(){
