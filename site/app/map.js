@@ -11,7 +11,7 @@ function initMap(){
   const L_=window.L,el=$("mapc"),ren=L_.canvas({padding:.4,tolerance:6});
   const m=L_.map(el,{preferCanvas:true,renderer:ren,zoomSnap:1,zoomDelta:1,attributionControl:true,fadeAnimation:false,markerZoomAnimation:false})
     .setView([32.4,53.7],5);
-  m.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+  m.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');m.attributionControl.getContainer().lang="en";
   /* On a slow or filtered connection the street tiles may not arrive: after a few failures say so, and point to the offline map */
   let terr=0;
   L_.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,minZoom:3,keepBuffer:2,updateWhenZooming:false,updateWhenIdle:true,detectRetina:false,

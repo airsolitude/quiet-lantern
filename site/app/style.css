@@ -420,7 +420,10 @@ html[lang=fa] .desc{line-height:1.75}
 .leaflet-left .leaflet-control{margin-left:12px!important}.leaflet-top .leaflet-control{margin-top:12px!important}
 .leaflet-popup-content{margin:12px 14px!important}
 .leaflet-control-attribution{background:var(--bg-cell)!important;color:var(--label-2)!important;font-size:var(--fs-m)!important}
-.leaflet-control-attribution a{color:var(--label-2)!important}
+.leaflet-control-attribution{line-height:24px!important;padding:0 6px!important;direction:ltr;unicode-bidi:isolate}
+/* Attribution links: 24 px tall in the line (WCAG 2.5.8), and the tap area reaches 44 px up into the map above it (none of it below the map edge) */
+.leaflet-control-attribution a{position:relative;display:inline-block;min-height:24px;color:var(--label-2)!important}
+.leaflet-control-attribution a::after{content:"";position:absolute;inset:-20px -4px 0}
 .pop b{display:block;font-weight:600}
 .flm{width:10px;height:10px;box-sizing:border-box;transform:rotate(45deg);background:var(--bg-cell);border:2px solid var(--label);box-shadow:0 0 0 1.5px var(--bg-cell)}
 .fls{margin-top:14px}
