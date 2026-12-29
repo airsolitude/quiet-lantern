@@ -12,7 +12,7 @@
    (it starts clear): the bezel keeps 20 %, and from 7 to 14 px in the body thickens to a text plate (--lgl-card, --lgl-bar)
    so text keeps 4.5:1 over the darkest point of the background.
    It draws only when something moves (scroll, resize, a section, the appearance, a card's size), never on a timer.
-   Not used, and the frosted glass of style.css stays: without WebGL, on software rendering or a slow first frame,
+   Not used, and the frosted glass of style.css stays: without WebGL, on software rendering, a slow first frame or a median frame over 16 ms in the first second,
    with Data Saver, under 3 GB of memory or 4 cores; Reduce Transparency and Increase Contrast make the glass solid */
 const LGLR=(cv,front)=>{
   const o={alpha:!!front,premultipliedAlpha:true,antialias:false,depth:false,stencil:false,powerPreference:"low-power"};
@@ -151,7 +151,7 @@ float al=(1.-smoothstep(-.75/DPR,.75/DPR,d))*RK.z;gl_FragColor=vec4(o*al,al);}`;
   const lite=(cn&&cn.saveData)||(navigator.deviceMemory&&navigator.deviceMemory<3)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<4);
   const solid=matchMedia("(prefers-reduced-transparency: reduce), (prefers-contrast: more)");
   if(force==="css"||(lite&&force!=="gl"))return;
-  let bk=null,fr=null,raf=0,busy=0,theme=null,ro=null,mo=null;const RAD=new WeakMap();
+  let bk=null,fr=null,raf=0,busy=0,theme=null,ro=null,mo=null;let PF=null,PF0=0;const PX=new Uint8Array(4);const RAD=new WeakMap();
   const mk=c=>{const e=document.createElement("canvas");e.className="lgc "+c;e.setAttribute("aria-hidden","true");document.body.prepend(e);return e;};
   const rgb=s=>{s=s.trim();if(s[0]==="#"){if(s.length<7)s="#"+[...s.slice(1)].map(c=>c+c).join("");return [1,3,5].map(i=>parseInt(s.slice(i,i+2),16)/255);}const m=s.match(/[\d.]+/g)||[0,0,0];return m.slice(0,3).map(v=>v/255);};
   function readTheme(){const cs=getComputedStyle(root),b=rgb(cs.getPropertyValue("--bg-grouped")),t=rgb(cs.getPropertyValue("--bg-cell"));
@@ -193,7 +193,9 @@ float al=(1.-smoothstep(-.75/DPR,.75/DPR,d))*RK.z;gl_FragColor=vec4(o*al,al);}`;
   function frame(){raf=0;if(document.visibilityState!=="visible")return;
     if(bk.r.lost()||fr.r.lost()){stop();return;}
     if(sizeAll()||!theme.done){[bk,fr].forEach(x=>x.r.field(theme.b,theme.dark,0,theme.bc));theme.done=1;}
-    all();
+    if(PF){const t0=performance.now();all();bk.r.gl.readPixels(0,0,1,1,bk.r.gl.RGBA,bk.r.gl.UNSIGNED_BYTE,PX);fr.r.gl.readPixels(0,0,1,1,fr.r.gl.RGBA,fr.r.gl.UNSIGNED_BYTE,PX);
+      PF.push(performance.now()-t0);if(PF.length>=8||performance.now()-PF0>1200){const m=PF.slice().sort((a,b)=>a-b)[PF.length>>1];PF=null;if(m>16){stop();return;}}}
+    else all();
     if(busy>performance.now())req();}
   const req=()=>{if(!raf&&bk)raf=requestAnimationFrame(frame);};
   const burst=ms=>{busy=Math.max(busy,performance.now()+ms);req();};
@@ -212,11 +214,14 @@ float al=(1.-smoothstep(-.75/DPR,.75/DPR,d))*RK.z;gl_FragColor=vec4(o*al,al);}`;
     once();const t0=performance.now();once();
     if(performance.now()-t0>(force==="gl"?1e9:25)){stop();return;}
     root.classList.add("lgw");
+    /* Then for about a second the first frames are timed (each waits for the GPU): if the median frame takes over 16 ms,
+       this device would drop frames while scrolling, so the frosted glass of style.css takes over */
+    if(force!=="gl"){PF=[];PF0=performance.now();}
     ro=new ResizeObserver(()=>burst(120));ro.observe(document.body);document.querySelectorAll(GL+",.topbg,#tabrow,#side").forEach(e=>ro.observe(e));
     window.LGB=burst;
     mo=new MutationObserver(m=>{if(m.some(x=>x.attributeName==="data-theme"))retheme();burst(600);});
     mo.observe(root,{attributes:true,attributeFilter:["data-theme","data-tab","data-side","data-hd","lang","dir"]});
-    burst(300);
+    burst(PF?1300:300);
     if(force==="gl")window.__lglT=f=>{const g=[bk.r.gl,fr.r.gl],px=new Uint8Array(4),t0=performance.now();if(f)theme.done=0;raf=1;frame();raf=0;
       g.forEach(x=>x.readPixels(0,0,1,1,x.RGBA,x.UNSIGNED_BYTE,px));return performance.now()-t0;};}
   addEventListener("scroll",req,{passive:true});
