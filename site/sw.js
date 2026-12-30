@@ -2,7 +2,7 @@
    with no internet or on a filtered connection. Page and data: network first, and the saved copy when the network
    fails or takes longer than 6 s. Self-hosted libraries and the font: saved copy first. Nothing from other sites
    (map tiles, sources) is stored, and nothing leaves the device. */
-const V = "ql-1";
+const V = "ql-2";
 const WAIT = 6000;
 
 self.addEventListener("install", e => {
@@ -18,11 +18,12 @@ function save(key, res) {
 }
 /* Network first; the saved copy if the network fails, or is slower than WAIT and a copy exists */
 function networkFirst(req, key) {
+  /* no-cache: always ask the server (a cheap 304 when unchanged), never a stale HTTP-cache copy */
   return new Promise(resolve => {
     let done = false;
     const finish = r => { if (!done && r) { done = true; resolve(r); } };
     const timer = setTimeout(() => caches.match(key).then(finish), WAIT);
-    fetch(req).then(r => { clearTimeout(timer); finish(save(key, r)); })
+    fetch(req, { cache: "no-cache" }).then(r => { clearTimeout(timer); finish(save(key, r)); })
       .catch(() => caches.match(key).then(m => { clearTimeout(timer); if (!done) { done = true; resolve(m || Response.error()); } }));
   });
 }

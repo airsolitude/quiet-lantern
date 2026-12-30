@@ -7,7 +7,7 @@ addEventListener("online",status);addEventListener("offline",status);
 if("serviceWorker" in navigator&&window.isSecureContext)addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});
   /* The Persian font arrived before the offline copy took over the page: keep it with the copy (from the browser cache, no new download) */
   const fu=new URL("vendor/vazirmatn-fa.woff2",location.href).href;
-  if(window.caches&&performance.getEntriesByName(fu).length)caches.open("ql-1").then(c=>c.match(fu).then(m=>m||c.add(fu))).catch(()=>{});});
+  if(window.caches&&performance.getEntriesByName(fu).length)caches.open("ql-2").then(c=>c.match(fu).then(m=>m||c.add(fu))).catch(()=>{});});
 /* Render the other sections in idle time, so switching is instant and find-in-page reaches them */
 (window.requestIdleCallback||(f=>setTimeout(f,300)))(()=>["overview","reports","news","about"].forEach(ensure));
 /* New data: check every 5 min and when the tab becomes visible. Reload by itself only when the reader is idle
