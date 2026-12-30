@@ -276,7 +276,35 @@ def build_message(level, ind, news, now, odds, trigger=None, max_news=8, stateme
             return build_message(level, ind, news, now, odds, trigger, max_news, statements, max_st - 1, ai)
         if max_news > 0:
             return build_message(level, ind, news, now, odds, trigger, max_news - 1, statements, max_st, ai)
+        if max_st > 0:
+            return build_message(level, ind, news, now, odds, trigger, max_news, statements, max_st - 1, ai)
     return msg
+
+
+TG_LIMIT = 4096
+
+
+def visible_len(text):
+    """Length Telegram checks: text after HTML tags are removed and entities parsed."""
+    return len(html.unescape(re.sub(r"<[^>]+>", "", text)))
+
+
+def split_message(msg, limit=TG_LIMIT):
+    """Split on line breaks so each part stays under the limit. Every line closes its own
+    HTML tags, so parts stay valid. A single line longer than the limit is cut as plain text."""
+    parts, cur = [], []
+    for line in msg.split("\n"):
+        if visible_len(line) > limit:
+            line = html.escape(html.unescape(re.sub(r"<[^>]+>", "", line))[: limit - 1] + "…", quote=False)
+        cand = "\n".join(cur + [line])
+        if cur and visible_len(cand) > limit:
+            parts.append("\n".join(cur).strip("\n"))
+            cur = [line]
+        else:
+            cur.append(line)
+    if cur:
+        parts.append("\n".join(cur).strip("\n"))
+    return [x for x in parts if x.strip()]
 
 
 def tg_reason(e):
@@ -296,16 +324,20 @@ def post(msg):
     if not token or not chat:
         print("Missing TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID")
         sys.exit(1)
-    try:
-        r = requests.post(
-            f"https://api.telegram.org/bot{token}/sendMessage",
-            data={"chat_id": chat, "text": msg, "parse_mode": "HTML", "disable_web_page_preview": "true"},
-            timeout=30,
-        )
-        r.raise_for_status()
-    except Exception as e:
-        print(f"Telegram post failed: {tg_reason(e)}")
-        sys.exit(1)
+    parts = split_message(msg) if visible_len(msg) > TG_LIMIT else [msg]
+    if len(parts) > 1:
+        print(f"Brief over Telegram's {TG_LIMIT}-character limit; sending in {len(parts)} parts")
+    for part in parts:
+        try:
+            r = requests.post(
+                f"https://api.telegram.org/bot{token}/sendMessage",
+                data={"chat_id": chat, "text": part, "parse_mode": "HTML", "disable_web_page_preview": "true"},
+                timeout=30,
+            )
+            r.raise_for_status()
+        except Exception as e:
+            print(f"Telegram post failed: {tg_reason(e)}")
+            sys.exit(1)
 
 
 def main():
