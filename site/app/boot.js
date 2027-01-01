@@ -3,6 +3,11 @@ const T={
  en:{...T0.en,brand:"Quiet Lantern",tagline:"Iran situational awareness",irst:"Tehran",skip:"Skip to content",
   tab_overview:"Overview",tab_map:"Map",tab_reports:"Reports",tab_news:"News",tab_about:"About",tabs_aria:"Sections",lang_aria:"Language",
   sig_h:"Early-warning signals",method_h:"Methodology and sources",l_tg:"Updates on Telegram",more_l:"More options",side_l:"Sidebar",side_fc:"Chance of a new round of strikes",side_fc_l:"Escalation forecast",side_go:"Shortcuts",side_off:"Offline use",side_meth:"Sources and method",side_share:"Share and follow",side_set:"Appearance and language",
+  safe_h:"Stay safe",safe_now:"What to do now",safe_near:"Find safe places near me",safe_priv:"Your location is used only on this device to measure distances. It is never sent anywhere.",
+  sp_chip:"Safe places",sp_t:{h:"Hospital",c:"Clinic",f:"Pharmacy",m:"Metro station",o:"Open space (park)"},sp_unnamed:"No name on the map",sp_zoom:"Zoom in to see safe places.",
+  sp_find:"Finding your position on this device…",sp_noloc:"Your position is not available. Allow location for this page, or turn on Safe places on the map.",sp_fail:"Safe places could not be loaded. They are kept for offline use once loaded while connected.",sp_out:"No safe places data for this position.",
+  sp_m:"{n} m",sp_km:"{n} km",sp_note:"From OpenStreetMap (ODbL), which may be incomplete. Metro stations and basements give cover during explosions; parks are open space after an earthquake.",
+  ind_s:"Independent, no trackers, no personal data",ind_h:"Independent",ind:"Quiet Lantern is independent and not affiliated with any country, government, party or group. It is not a spy tool, it collects no personal information from you, and it exists only for people's safety.",ind_more:"The page has no accounts, cookies, analytics or trackers. It loads only from this site; the only outside request is the OpenStreetMap map tiles when you open the map. The source code is public, so anyone can check this.",ind_priv:"Privacy",
   off_1:"This page keeps a copy of itself and its latest data in this browser, so it opens even without internet.",off_map:"The offline map works with no internet connection. Download it now and keep it on your device.",off_tg:"If this site cannot be reached, the same updates are published on Telegram.",
   updated:"Data compiled",ago:"ago",min:"min",h:"h",d:"d",now:"just now",
   prep_h:"Preparedness steps",newdata:"New data · Refresh",offline:"Offline (saved data)",
@@ -32,6 +37,11 @@ const T={
  fa:{...T0.fa,brand:"سوسو",tagline:"پایش وضعیت ایران",irst:"تهران",skip:"رفتن به محتوا",
   tab_overview:"نمای کلی",tab_map:"نقشه",tab_reports:"گزارش‌ها",tab_news:"اخبار",tab_about:"درباره",tabs_aria:"بخش‌ها",lang_aria:"زبان",
   sig_h:"نشانه‌های هشدار زودهنگام",method_h:"روش‌شناسی و منابع",l_tg:"کانال تلگرام",more_l:"گزینه‌های بیشتر",side_l:"نوار کناری",side_fc:"احتمال دور تازه حملات",side_fc_l:"پیش‌بینی تشدید درگیری",side_go:"دسترسی سریع",side_off:"استفاده آفلاین",side_meth:"منابع و روش",side_share:"اشتراک و دنبال کردن",side_set:"ظاهر و زبان",
+  safe_h:"ایمن بمانید",safe_now:"الان چه کنیم",safe_near:"مکان‌های امن نزدیک من",safe_priv:"موقعیت شما فقط روی همین دستگاه برای اندازه‌گیری فاصله استفاده می‌شود و هرگز به جایی فرستاده نمی‌شود.",
+  sp_chip:"مکان‌های امن",sp_t:{h:"بیمارستان",c:"درمانگاه",f:"داروخانه",m:"مترو",o:"فضای باز (پارک)"},sp_unnamed:"بدون نام روی نقشه",sp_zoom:"برای دیدن مکان‌های امن، نقشه را بزرگ کنید.",
+  sp_find:"در حال یافتن موقعیت شما روی همین دستگاه…",sp_noloc:"موقعیت شما در دسترس نیست. اجازه موقعیت را برای این صفحه بدهید، یا «مکان‌های امن» را روی نقشه روشن کنید.",sp_fail:"مکان‌های امن بارگیری نشد. پس از یک بار بارگیری در حالت آنلاین، برای استفاده آفلاین نگه داشته می‌شوند.",sp_out:"برای این موقعیت داده‌ای از مکان‌های امن نیست.",
+  sp_m:"{n} متر",sp_km:"{n} کیلومتر",sp_note:"از اوپن‌استریت‌مپ (ODbL) که ممکن است کامل نباشد. مترو و زیرزمین هنگام انفجار پناه می‌دهند؛ پارک‌ها فضای باز پس از زلزله‌اند.",
+  ind_s:"مستقل، بدون ردیاب، بدون جمع‌آوری اطلاعات شخصی",ind_h:"مستقل",ind:"سوسو مستقل است و به هیچ کشور، دولت، حزب یا گروهی وابسته نیست. ابزار جاسوسی نیست، هیچ اطلاعات شخصی از شما جمع نمی‌کند و فقط برای ایمنی مردم ساخته شده است.",ind_more:"این صفحه حساب کاربری، کوکی، ابزار آمار یا ردیاب ندارد. فقط از همین سایت بارگیری می‌شود؛ تنها درخواست بیرونی، کاشی‌های نقشه اوپن‌استریت‌مپ هنگام باز کردن نقشه است. کد منبع عمومی است و هر کسی می‌تواند این را بررسی کند.",ind_priv:"حریم خصوصی",
   off_1:"این صفحه نسخه‌ای از خود و تازه‌ترین داده‌هایش را در همین مرورگر نگه می‌دارد تا بدون اینترنت هم باز شود.",off_map:"نقشه آفلاین بدون اینترنت کار می‌کند. همین حالا آن را دانلود کنید و روی دستگاه خود نگه دارید.",off_tg:"اگر این سایت در دسترس نبود، همین به‌روزرسانی‌ها در تلگرام هم منتشر می‌شود.",
   updated:"به‌روزرسانی داده",ago:"پیش",min:"دقیقه",h:"ساعت",d:"روز",now:"لحظاتی پیش",
   prep_h:"گام‌های آمادگی",newdata:"بارگذاری داده تازه",offline:"آفلاین (داده ذخیره‌شده)",
@@ -114,6 +124,8 @@ function renderStatus(){
   $("mean").textContent=lv==="Attacks"?atkMean(T[LANG],LANG==="fa"):lv?(T[LANG].mean[lv]||""):"";
   /* Above Low, what to do comes right under the level: the preparedness steps move up from the end of the card */
   const act=!!lv&&lv!=="Low";$("prepgo").hidden=!act;$("prepm").hidden=act;
+  /* Attacks reported now: the link under the level goes to Stay safe, which moves to the top of the overview */
+  if(S.atk)root.dataset.atk="";else delete root.dataset.atk;$("prepgo").href=S.atk?"#safe":"#prepare";$("prepgo").querySelector("span").dataset.i=S.atk?"safe_now":"prep_h";$("prepgo").querySelector("span").textContent=t(S.atk?"safe_now":"prep_h");
   const SG=(S.signals||[]).filter(g=>!g.info),RK={ok:0,watch:1,alert:2};
   const hot=SG.filter(g=>g.state!=="ok").sort((a,b)=>RK[b.state]-RK[a.state]),al=hot.filter(g=>g.state==="alert").length;
   const lab=g=>{const x=t("s_"+g.id).split(/[,،]/)[0];return (LANG==="en"?x.charAt(0).toLowerCase()+x.slice(1):x)+(g.id.startsWith("odds")?" ("+pairName(g.pair)+")":"");};

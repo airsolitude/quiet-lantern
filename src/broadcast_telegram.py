@@ -50,7 +50,7 @@ def map_caption(base_dir):
     lines += footer()
     cap = "\n".join(lines)
     while len(cap) > 1024 and len(lines) > 6:
-        lines.pop(-3)  # trim detail lines above the disclaimer/footer
+        lines.pop(-(len(footer()) + 2))  # trim detail lines above the disclaimer and footer
         cap = "\n".join(lines)
     return cap
 

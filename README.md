@@ -7,6 +7,10 @@ Calm, sourced updates on Iran for civilian safety.
 
 [Open the dashboard](https://airsolitude.github.io/quiet-lantern/) · [Join the Telegram channel](https://t.me/urbantransitmesh) · [فارسی](#سوسو-چیست)
 
+**Independent.** Quiet Lantern is independent and not affiliated with any country, government, party or group. It is not a spy tool, it collects no personal information from you, and it exists only for people's safety. The site has no accounts, cookies, analytics or trackers, and its code is public so anyone can check.
+
+**مستقل.** سوسو مستقل است و به هیچ کشور، دولت، حزب یا گروهی وابسته نیست. ابزار جاسوسی نیست، هیچ اطلاعات شخصی از شما جمع نمی‌کند و فقط برای ایمنی مردم ساخته شده است. سایت حساب کاربری، کوکی، ابزار آمار یا ردیاب ندارد و کد آن عمومی است تا هر کسی بتواند بررسی کند.
+
 ---
 
 ## What is Quiet Lantern?
@@ -19,7 +23,7 @@ The name comes from a lantern you keep low in the dark: enough light to see the 
 
 | | |
 |---|---|
-| **Live map** | Reports from the last 24 hours, such as strikes, explosions, evacuation notices and airspace warnings, placed on a map of Iran. Updated every hour. |
+| **Live map** | Reports from the last 24 hours, such as strikes, explosions, evacuation notices and airspace warnings, placed on a map of Iran. Updated every hour, and every 15 minutes while attacks are being reported. |
 | **Risk level** | One word that sums up ground activity today: Low, Elevated, High or Severe. |
 | **Escalation forecast** | Our statistical estimate of the chance that a new round of strikes starts within 24 hours, 7 days and 30 days, with one plain sentence. It learns from past rounds since 2024 and is never a certainty. How well it did in the past is shown under About. |
 | **Chance of renewed fighting** | What betting markets currently estimate for the next 7 and 30 days. This is the market's guess, not ours. |
@@ -27,6 +31,8 @@ The name comes from a lantern you keep low in the dark: enough light to see the 
 | **Morning brief** | One short summary on Telegram every day at 08:00 Tehran time, in Persian and English. |
 | **Urgent alerts** | Sent only when something changes sharply, for example a new evacuation notice or a sudden rise in attacks. |
 | **Offline map** | Every Telegram post includes a map file that opens without internet, even inside Telegram. |
+| **Stay safe** | Calm, practical steps for when you hear explosions, after an explosion, first aid, a 72-hour kit, internet cuts, earthquakes, and caring for children and older people. Based on Red Cross, Red Crescent, WHO and Ready.gov guidance. Works offline. |
+| **Safe places** | Hospitals, clinics, pharmacies, metro stations and large parks from OpenStreetMap on the map, and the nearest ones to you. Your location stays on your phone and is never sent anywhere. |
 
 ## How to use it
 
@@ -42,6 +48,7 @@ The name comes from a lantern you keep low in the dark: enough light to see the 
 | Elevated | More reports than usual. Worth checking again later. |
 | High | Clearly more attacks or warnings than recent days. Follow local guidance closely. |
 | Severe | Several strong warning signs at once, such as a surge in attacks together with evacuation notices. Act on official instructions. |
+| Attacks reported now | Explosions or strikes are being reported right now, from two or more sources or cities within 3 hours. This is what is happening, not a forecast. It ends by itself 6 hours after the last report. Go to an interior room away from windows and follow official instructions. |
 
 The level is calculated from the number and type of reports compared with the previous six days. It describes today; it does not predict tomorrow.
 
@@ -76,6 +83,8 @@ Each hourly update continues from the copy published with the page. If that copy
 
 ## سوسو چیست؟
 
+**مستقل.** سوسو مستقل است و به هیچ کشور، دولت، حزب یا گروهی وابسته نیست. ابزار جاسوسی نیست، هیچ اطلاعات شخصی از شما جمع نمی‌کند و فقط برای ایمنی مردم ساخته شده است. سایت حساب کاربری، کوکی، ابزار آمار یا ردیاب ندارد و کد آن عمومی است تا هر کسی بتواند بررسی کند.
+
 سوسو یک وب‌سایت و کانال تلگرام رایگان است که گزارش‌های مربوط به ایران را در یک جای آرام و یکجا نشان می‌دهد. برای مردم عادی ساخته شده، داخل و خارج از ایران، که می‌خواهند بدانند منطقه‌شان درگیر است یا نه، بدون اینکه ده‌ها کانال پر از شایعه را دنبال کنند.
 
 سوسو یعنی نور کوچکی که در تاریکی آرام روشن می‌ماند؛ آن‌قدر که راه را ببینی، بی‌آنکه توجه کسی را جلب کنی. نام انگلیسی آن Quiet Lantern یعنی «فانوس آرام» است.
@@ -84,7 +93,7 @@ Each hourly update continues from the copy published with the page. If that copy
 
 | | |
 |---|---|
-| **نقشه زنده** | گزارش‌های ۲۴ ساعت گذشته، مثل حمله، صدای انفجار، هشدار تخلیه و هشدار حریم هوایی، روی نقشه ایران. هر ساعت به‌روز می‌شود. |
+| **نقشه زنده** | گزارش‌های ۲۴ ساعت گذشته، مثل حمله، صدای انفجار، هشدار تخلیه و هشدار حریم هوایی، روی نقشه ایران. هر ساعت، و هنگام گزارش حمله هر ۱۵ دقیقه، به‌روز می‌شود. |
 | **سطح خطر** | یک کلمه که وضعیت امروز را خلاصه می‌کند: کم، افزایش‌یافته، زیاد یا شدید. |
 | **پیش‌بینی تشدید درگیری** | برآورد آماری ما از احتمال آغاز دور تازه‌ای از حملات تا ۲۴ ساعت، ۷ روز و ۳۰ روز آینده، با یک جمله ساده. از دورهای گذشته از ۲۰۲۴ به این سو می‌آموزد و هرگز قطعی نیست. کارنامه آن در گذشته در بخش «درباره» آمده است. |
 | **احتمال از سرگیری درگیری** | برآورد بازارهای پیش‌بینی برای ۷ و ۳۰ روز آینده. این حدس بازار است، نه نظر ما. |
@@ -92,6 +101,8 @@ Each hourly update continues from the copy published with the page. If that copy
 | **خلاصه صبحگاهی** | هر روز ساعت ۸ صبح به وقت تهران، یک خلاصه کوتاه به فارسی و انگلیسی در تلگرام. |
 | **هشدار فوری** | فقط وقتی چیزی ناگهان تغییر کند، مثلاً هشدار تخلیه جدید یا افزایش ناگهانی حملات. |
 | **نقشه آفلاین** | هر پست تلگرام یک فایل نقشه دارد که بدون اینترنت، حتی داخل تلگرام، باز می‌شود. |
+| **ایمن بمانید** | گام‌های آرام و کاربردی برای وقتی صدای انفجار می‌شنوید، پس از انفجار، کمک‌های اولیه، کیف اضطراری ۷۲ ساعته، قطع اینترنت، زلزله، و مراقبت از کودکان و سالمندان. برگرفته از راهنمای صلیب سرخ، هلال احمر، سازمان جهانی بهداشت و Ready.gov. بدون اینترنت هم کار می‌کند. |
+| **مکان‌های امن** | بیمارستان، درمانگاه، داروخانه، مترو و پارک‌های بزرگ از اوپن‌استریت‌مپ روی نقشه، و نزدیک‌ترین‌ها به شما. موقعیت شما روی گوشی‌تان می‌ماند و به هیچ جا فرستاده نمی‌شود. |
 
 ### نحوه استفاده
 
@@ -107,6 +118,7 @@ Each hourly update continues from the copy published with the page. If that copy
 | افزایش‌یافته | گزارش‌ها بیشتر از معمول است. بهتر است بعداً دوباره سر بزنید. |
 | زیاد | حملات یا هشدارها به‌وضوح بیشتر از روزهای اخیر است. دستورالعمل‌های محلی را دقیق دنبال کنید. |
 | شدید | چند نشانه هشدار جدی هم‌زمان، مثلاً افزایش شدید حملات همراه با هشدار تخلیه. طبق دستورهای رسمی عمل کنید. |
+| حمله‌ها در جریان است | همین حالا از دو منبع یا دو شهر یا بیشتر، در ۳ ساعت، گزارش انفجار یا اصابت می‌رسد. این وضعیت واقعی است، نه پیش‌بینی، و ۶ ساعت پس از آخرین گزارش خودبه‌خود پایان می‌یابد. به اتاقی داخلی و دور از پنجره بروید و از دستورهای رسمی پیروی کنید. |
 
 این سطح از تعداد و نوع گزارش‌ها در مقایسه با شش روز گذشته محاسبه می‌شود. وضعیت امروز را توصیف می‌کند و فردا را پیش‌بینی نمی‌کند.
 

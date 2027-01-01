@@ -4,6 +4,7 @@ public/index.html  - dashboard (English / Persian, light / dark), rendered clien
                      with the stylesheet and scripts in site/app/ inlined where the template names them
 public/vendor/     - self-hosted Leaflet (map), uPlot (chart) and the Persian font, all loaded on demand
 public/map.html    - the self-contained offline map (mesh_map_offline.html), download only
+public/safe/       - Stay safe guide (guide.json) and safe places per province from OpenStreetMap, loaded on demand
 public/sw.js       - keeps a copy of the page and its latest data in the browser, so it opens without internet
 public/data/*.json - the raw data behind the page (flights.json loads with the Map tab only)
 """
@@ -300,6 +301,8 @@ def main():
     with open(os.path.join(SITE, "template.html"), encoding="utf-8") as f:
         page = minify(expand(f.read())).replace("__STATUS__", enc(status)).replace("__DATA__", enc(payload))
     shutil.copytree(os.path.join(SITE, "vendor"), os.path.join(PUB, "vendor"), dirs_exist_ok=True)
+    # Stay safe: the guide and the safe-places files (OpenStreetMap), loaded after the page or on demand
+    shutil.copytree(os.path.join(SITE, "safe"), os.path.join(PUB, "safe"), dirs_exist_ok=True)
     shutil.copy(os.path.join(SITE, "sw.js"), os.path.join(PUB, "sw.js"))
     with open(os.path.join(PUB, "index.html"), "w", encoding="utf-8") as f:
         f.write(page)

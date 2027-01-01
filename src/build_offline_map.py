@@ -97,7 +97,7 @@ html,body{margin:0;height:100%;background:var(--water);font:.9375rem/1.45 -apple
 .box{position:fixed;z-index:1000;background:var(--panel);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);
   border:1px solid var(--edge);border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.1);padding:10px 12px}
 #head{top:max(10px,env(safe-area-inset-top));left:10px;right:10px;max-width:520px;display:flex;gap:10px;align-items:center;justify-content:space-between}
-#head b{font-weight:600}#head small{display:block;color:var(--muted);font-size:.8125rem}
+#head b{font-weight:600}#head small{display:block;color:var(--muted);font-size:.8125rem}#head #ind{max-width:26em;margin-top:2px}
 #head button{all:unset;position:relative;cursor:pointer;display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:999px;background:var(--fill);font-size:.8125rem;font-weight:600;white-space:nowrap}
 #head button::before{content:"";position:absolute;inset:-6px 0}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -121,7 +121,7 @@ html[lang=fa] body{font-family:-apple-system,BlinkMacSystemFont,"SF Arabic",Vazi
 </head>
 <body>
 <div id="map" role="application" aria-label="Map of reports"></div>
-<div id="head" class="box"><div><b id="ttl" translate="no">Quiet Lantern</b><small id="sub"></small></div>
+<div id="head" class="box"><div><b id="ttl" translate="no">Quiet Lantern</b><small id="sub"></small><small id="ind"></small></div>
   <div style="display:flex;gap:6px"><button id="lang">فارسی</button><button id="tiles"></button></div></div>
 <div id="banner" class="box"></div>
 <div id="legend" class="box"></div>
@@ -132,9 +132,11 @@ const B=__BASEMAP__, D=__DATA__;
 let LANG=/^fa/.test(navigator.language||"")?"fa":"en";
 const T={en:{sub:"Reports, last {h} h · "+D.stamp.en,tiles_on:"Street map",tiles_off:"Simple map",lang:"فارسی",
   none:"No reports in the last {h} hours.",nolive:"No live data in this cycle.",src:"Quiet Lantern",
+  ind:"Independent: not affiliated with any country, government, party or group. Not a spy tool; collects no personal information. Only for people's safety.",
   air:"Air traffic",ship:"Ship traffic",ver:"verified",offline:"Street map needs a connection; showing the built-in map."},
  fa:{sub:"گزارش‌های {h} ساعت گذشته، "+D.stamp.fa,tiles_on:"نقشه خیابان‌ها",tiles_off:"نقشه ساده",lang:"English",
   none:"در {h} ساعت گذشته گزارشی ثبت نشده است.",nolive:"در این دوره داده زنده‌ای دریافت نشد.",src:"سوسو",
+  ind:"مستقل است و به هیچ کشور، دولت، حزب یا گروهی وابسته نیست. ابزار جاسوسی نیست و هیچ اطلاعات شخصی جمع نمی‌کند. فقط برای ایمنی مردم.",
   air:"ترافیک هوایی",ship:"ترافیک دریایی",ver:"تأییدشده",offline:"نقشه خیابان‌ها به اینترنت نیاز دارد؛ نقشه داخلی نمایش داده می‌شود."}};
 const t=(k)=>T[LANG][k].replace("{h}",LANG==="fa"?(+D.hours).toLocaleString("fa-IR"):D.hours);
 /* Report types arrive in title case ("Field Report"); like the dashboard, English uses sentence case */
@@ -183,7 +185,7 @@ function legend(){
 }
 $("legend").onchange=e=>{const x=e.target;if(x.dataset.g){const g=groups[x.dataset.g];g.on=x.checked;g.on?layers.addLayer(g.l):layers.removeLayer(g.l);}
   if(x.dataset.tg){const g=tgroups[x.dataset.tg];g.on=x.checked;g.on?g.l.addTo(map):map.removeLayer(g.l);}};
-function render(){document.documentElement.lang=LANG;document.documentElement.dir="ltr";["head","legend","banner"].forEach(i=>$(i).dir=LANG==="fa"?"rtl":"ltr");$("ttl").textContent=t("src");$("sub").textContent=t("sub");$("lang").textContent=t("lang");
+function render(){document.documentElement.lang=LANG;document.documentElement.dir="ltr";["head","legend","banner"].forEach(i=>$(i).dir=LANG==="fa"?"rtl":"ltr");$("ttl").textContent=t("src");$("sub").textContent=t("sub");$("ind").textContent=t("ind");$("lang").textContent=t("lang");
   $("tiles").textContent=tilesOn?t("tiles_off"):t("tiles_on");legend();drawCities();
   if(!D.live)note(t("nolive"));else if(!D.alerts.length)note(t("none"));}
 $("lang").onclick=()=>{LANG=LANG==="fa"?"en":"fa";map.closePopup();render();};

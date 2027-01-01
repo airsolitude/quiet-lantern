@@ -1,13 +1,14 @@
 /* Quiet Lantern offline copy. The page, its scripts and its latest data stay in this browser, so the page opens
    with no internet or on a filtered connection. Page and data: network first, and the saved copy when the network
-   fails or takes longer than 6 s. Self-hosted libraries and the font: saved copy first. Nothing from other sites
+   fails or takes longer than 6 s. The Stay safe guide and the safe-places index: the same, and saved at install.
+   Self-hosted libraries, the font and each province's safe places once opened: saved copy first. Nothing from other sites
    (map tiles, sources) is stored, and nothing leaves the device. */
 const V = "ql-2";
 const WAIT = 6000;
 
 self.addEventListener("install", e => {
   self.skipWaiting();
-  e.waitUntil(caches.open(V).then(c => c.add("./")).catch(() => {}));
+  e.waitUntil(caches.open(V).then(c => c.addAll(["./", "safe/guide.json", "safe/index.json"])).catch(() => {}));
 });
 self.addEventListener("activate", e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
@@ -35,7 +36,9 @@ self.addEventListener("fetch", e => {
     e.respondWith(networkFirst(req, "./"));
   } else if (path.startsWith("data/") && path.endsWith(".json")) {
     e.respondWith(networkFirst(req, url.origin + url.pathname));
-  } else if (path.startsWith("vendor/")) {
+  } else if (path === "safe/guide.json" || path === "safe/index.json") {
+    e.respondWith(networkFirst(req, url.origin + url.pathname));
+  } else if (path.startsWith("vendor/") || path.startsWith("safe/p/")) {
     e.respondWith(caches.match(req).then(m => m || fetch(req).then(r => save(req, r))));
   }
 });

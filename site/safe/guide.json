@@ -1,0 +1,127 @@
+{
+ "v": 1,
+ "en": {
+  "intro": "Short, calm steps for staying safe. Based on guidance from the ICRC, the IFRC and Red Crescent, the WHO and Ready.gov, rewritten in plain words. Follow official emergency-management instructions where you are.",
+  "nums": "Emergency numbers in Iran: 115 ambulance, 125 fire, 112 Red Crescent rescue, 194 gas leaks. They work from any phone, also without a SIM card.",
+  "sec": [
+   {"id": "hear", "h": "When you hear explosions", "li": [
+    "Move away from windows and glass at once.",
+    "Go to an inner room, corridor or stairwell with no windows, or to the lowest floor or basement. If a metro station or underground car park is very close, it gives good cover.",
+    "If you are outside, get into the nearest solid building. If there is none, lie flat on the ground or in a ditch, or behind a solid wall, and cover your head and neck with your arms.",
+    "In a car, stop away from tall buildings, get out and take cover if a building is close; otherwise stay low inside.",
+    "Stay where you are until it has been quiet for a while. More explosions can follow the first.",
+    "Do not go outside to watch or film. Keep your phone for short calls and messages."
+   ]},
+   {"id": "after", "h": "After an explosion", "li": [
+    "Check yourself and the people with you for injuries. Call 115 for an ambulance, 125 for fire or 112 for Red Crescent rescue.",
+    "Do not touch unknown metal objects, fragments or anything that did not go off. Keep well away, warn others and tell the emergency services.",
+    "If you smell gas, do not use lighters, switches or the phone inside. Open windows if it is safe, close the main gas valve and go outside. Call 194.",
+    "Stay out of damaged buildings. Wear shoes and watch for broken glass and falling debris.",
+    "Cover your nose and mouth with a damp cloth against dust and smoke.",
+    "Send your family a short SMS that you are safe. Keep lines free for emergencies."
+   ]},
+   {"id": "aid", "h": "First aid basics", "li": [
+    "First make sure the place is safe for you.",
+    "Heavy bleeding: press hard on the wound with a clean cloth, using both hands, and keep pressing. Do not lift it to look. If blood soaks through, add more cloth on top.",
+    "If bleeding from an arm or leg does not stop with pressure and is life-threatening, tie a tight band (tourniquet) 5 to 7 cm above the wound until the bleeding stops, and note the time.",
+    "Someone who does not respond but is breathing: turn them on their side (recovery position) and keep checking their breathing.",
+    "Burns: cool under clean, cool running water for 20 minutes. No ice, oil or toothpaste. Cover loosely with clean cloth or cling film.",
+    "Do not move someone who may have a neck or back injury unless they are in danger where they are.",
+    "Keep the injured person warm and calm until help arrives."
+   ]},
+   {"id": "kit", "h": "72-hour emergency kit", "li": [
+    "Water: about 4 litres per person per day for 3 days, at least 3 of them for drinking.",
+    "Food that needs no cooking for 3 days, and a can opener.",
+    "Regular medicines for at least a week, prescriptions and a first-aid kit.",
+    "ID, passports, birth certificates and other key papers (or copies) in a waterproof bag, and some cash.",
+    "A charged power bank and cables, a torch, a battery or wind-up FM radio and spare batteries.",
+    "A whistle, dust masks, warm clothes, sturdy shoes and a blanket.",
+    "What babies, older family members and pets need."
+   ]},
+   {"id": "net", "h": "When the internet is cut", "li": [
+    "Agree now on two family meeting points, one near home and one farther away, and one relative in another city that everyone calls or texts.",
+    "Write important phone numbers on paper.",
+    "SMS and ordinary calls often work when the internet does not. Keep messages short.",
+    "This page keeps a copy on your phone: open it once while you are online. Download the offline map as well.",
+    "FM radio and television carry official announcements.",
+    "Save battery: lower the brightness and close apps you do not need."
+   ]},
+   {"id": "quake", "h": "Earthquake or explosion?", "li": [
+    "An earthquake shakes the ground for several seconds, often rising and falling, and lamps swing. Drop, take cover under a sturdy table away from windows and hold on. Do not run outside while it shakes; afterwards go to an open space away from buildings.",
+    "An explosion is a sharp bang, sometimes with a pressure wave that rattles windows, over in a moment, and it can repeat. Stay inside, away from windows, in an inner room or on a lower floor.",
+    "If you are not sure, move away from windows first: glass is dangerous in both.",
+    "After an earthquake, open spaces such as parks are safest. During explosions, solid buildings and basements are safer than open ground."
+   ]},
+   {"id": "care", "h": "Children, older people and people with disabilities", "li": [
+    "Tell children calmly what is happening, in simple words. Keep them close and give them a small task, such as holding the torch.",
+    "Teach children their full name, a parent's phone number and the family meeting point.",
+    "Keep frightening videos and news away from young children.",
+    "Plan who helps older people and people with disabilities reach the safe room, and keep their medicines, glasses, hearing aids and mobility aids ready.",
+    "Check on neighbours who live alone."
+   ]}
+  ],
+  "src": "Sources: ICRC (International Committee of the Red Cross), IFRC and Red Crescent first-aid and preparedness guidance, WHO (World Health Organization), Ready.gov. Emergency numbers: Iranian Red Crescent Society and official lists."
+ },
+ "fa": {
+  "intro": "گام‌های کوتاه و آرام برای ایمن ماندن. برگرفته از راهنمای کمیته بین‌المللی صلیب سرخ، فدراسیون بین‌المللی صلیب سرخ و هلال احمر، سازمان جهانی بهداشت و Ready.gov، به زبان ساده. هر جا هستید از دستورهای رسمی مدیریت بحران پیروی کنید.",
+  "nums": "شماره‌های اضطراری در ایران: ۱۱۵ اورژانس، ۱۲۵ آتش‌نشانی، ۱۱۲ امداد و نجات هلال احمر، ۱۹۴ حوادث گاز. از هر تلفنی، حتی بدون سیم‌کارت، کار می‌کنند.",
+  "sec": [
+   {"id": "hear", "h": "وقتی صدای انفجار می‌شنوید", "li": [
+    "فوراً از پنجره و شیشه دور شوید.",
+    "به اتاق، راهرو یا راه‌پله داخلی بدون پنجره، یا به پایین‌ترین طبقه یا زیرزمین بروید. اگر مترو یا پارکینگ زیرزمینی خیلی نزدیک است، پناه خوبی است.",
+    "اگر بیرون هستید، وارد نزدیک‌ترین ساختمان محکم شوید. اگر ساختمانی نیست، روی زمین یا در یک گودال یا پشت دیواری محکم دراز بکشید و سر و گردن را با دست‌ها بپوشانید.",
+    "اگر در خودرو هستید، دور از ساختمان‌های بلند توقف کنید؛ اگر ساختمانی نزدیک است پیاده شوید و پناه بگیرید، وگرنه داخل خودرو خم شوید.",
+    "تا مدتی پس از آرام شدن همان‌جا بمانید. ممکن است انفجارهای بعدی هم رخ دهد.",
+    "برای تماشا یا فیلم‌برداری بیرون نروید. تلفن را برای تماس و پیام کوتاه نگه دارید."
+   ]},
+   {"id": "after", "h": "پس از انفجار", "li": [
+    "خودتان و همراهانتان را از نظر آسیب بررسی کنید. برای اورژانس ۱۱۵، آتش‌نشانی ۱۲۵ یا امداد هلال احمر ۱۱۲ را بگیرید.",
+    "به اشیای فلزی ناشناخته، ترکش یا هر چیزی که منفجر نشده دست نزنید. کاملاً دور بمانید، به دیگران هشدار دهید و به امدادگران خبر دهید.",
+    "اگر بوی گاز می‌آید، در داخل فندک، کلید برق یا تلفن را روشن نکنید. اگر امن است پنجره‌ها را باز کنید، شیر اصلی گاز را ببندید و بیرون بروید. با ۱۹۴ تماس بگیرید.",
+    "وارد ساختمان آسیب‌دیده نشوید. کفش بپوشید و مراقب شیشه شکسته و آوار باشید.",
+    "بینی و دهان را با پارچه مرطوب در برابر گرد و دود بپوشانید.",
+    "با یک پیامک کوتاه به خانواده خبر دهید که سالم هستید. خطوط را برای موارد اضطراری آزاد بگذارید."
+   ]},
+   {"id": "aid", "h": "کمک‌های اولیه پایه", "li": [
+    "اول مطمئن شوید محل برای خودتان امن است.",
+    "خونریزی شدید: با پارچه تمیز و با هر دو دست محکم روی زخم فشار دهید و فشار را ادامه دهید. برای دیدن زخم آن را برندارید. اگر خون از پارچه رد شد، پارچه دیگری رویش بگذارید.",
+    "اگر خونریزی دست یا پا با فشار بند نمی‌آید و جان فرد در خطر است، یک بند محکم (تورنیکه) ۵ تا ۷ سانتی‌متر بالای زخم ببندید تا خونریزی بند بیاید و ساعت آن را یادداشت کنید.",
+    "کسی که پاسخ نمی‌دهد ولی نفس می‌کشد: او را به پهلو بخوابانید (وضعیت بهبود) و تنفسش را مرتب بررسی کنید.",
+    "سوختگی: ۲۰ دقیقه زیر آب روان تمیز و خنک بگیرید. یخ، روغن یا خمیردندان نزنید. با پارچه تمیز یا سلفون آزادانه بپوشانید.",
+    "کسی را که ممکن است گردن یا کمرش آسیب دیده باشد جابه‌جا نکنید، مگر آنکه جایش خطرناک باشد.",
+    "فرد آسیب‌دیده را گرم و آرام نگه دارید تا کمک برسد."
+   ]},
+   {"id": "kit", "h": "کیف اضطراری ۷۲ ساعته", "li": [
+    "آب: حدود ۴ لیتر برای هر نفر در روز برای ۳ روز، دست‌کم ۳ لیتر آن برای نوشیدن.",
+    "غذای بی‌نیاز از پخت برای ۳ روز و دربازکن کنسرو.",
+    "داروهای همیشگی دست‌کم برای یک هفته، نسخه‌ها و جعبه کمک‌های اولیه.",
+    "کارت شناسایی، گذرنامه، شناسنامه و مدارک مهم (یا کپی آن‌ها) در کیسه ضدآب، و کمی پول نقد.",
+    "پاوربانک شارژشده و کابل، چراغ‌قوه، رادیوی FM باتری‌دار یا دستی و باتری یدک.",
+    "سوت، ماسک گرد و غبار، لباس گرم، کفش محکم و پتو.",
+    "آنچه نوزادان، سالمندان خانواده و حیوانات خانگی لازم دارند."
+   ]},
+   {"id": "net", "h": "وقتی اینترنت قطع است", "li": [
+    "همین حالا دو محل دیدار خانوادگی، یکی نزدیک خانه و یکی دورتر، و یک خویشاوند در شهری دیگر تعیین کنید که همه با او تماس بگیرند یا پیامک بدهند.",
+    "شماره تلفن‌های مهم را روی کاغذ بنویسید.",
+    "پیامک و تماس معمولی اغلب وقتی اینترنت قطع است کار می‌کنند. پیام‌ها را کوتاه بنویسید.",
+    "این صفحه نسخه‌ای از خود را روی گوشی نگه می‌دارد: یک بار وقتی آنلاین هستید بازش کنید. نقشه آفلاین را هم دانلود کنید.",
+    "رادیو FM و تلویزیون اطلاعیه‌های رسمی را پخش می‌کنند.",
+    "باتری را حفظ کنید: نور صفحه را کم کنید و برنامه‌های غیرضروری را ببندید."
+   ]},
+   {"id": "quake", "h": "زلزله یا انفجار؟", "li": [
+    "زلزله زمین را چند ثانیه می‌لرزاند، اغلب بالا و پایین، و چراغ‌ها تاب می‌خورند. روی زمین بنشینید، زیر میزی محکم و دور از پنجره پناه بگیرید و آن را نگه دارید. هنگام لرزش بیرون ندوید؛ پس از آن به فضای باز دور از ساختمان‌ها بروید.",
+    "انفجار صدایی تند و ناگهانی است، گاهی با موجی که پنجره‌ها را می‌لرزاند، در یک لحظه تمام می‌شود و ممکن است تکرار شود. داخل بمانید، دور از پنجره، در اتاقی داخلی یا طبقه پایین‌تر.",
+    "اگر مطمئن نیستید، اول از پنجره دور شوید: شیشه در هر دو حالت خطرناک است.",
+    "پس از زلزله، فضاهای باز مثل پارک امن‌ترند. هنگام انفجار، ساختمان محکم و زیرزمین از فضای باز امن‌تر است."
+   ]},
+   {"id": "care", "h": "کودکان، سالمندان و افراد دارای معلولیت", "li": [
+    "با آرامش و با کلمات ساده به کودکان بگویید چه خبر است. آن‌ها را نزدیک خود نگه دارید و کار کوچکی به آن‌ها بدهید، مثل نگه داشتن چراغ‌قوه.",
+    "نام کامل، شماره تلفن پدر یا مادر و محل دیدار خانوادگی را به کودکان یاد بدهید.",
+    "ویدیوها و اخبار ترسناک را از کودکان خردسال دور نگه دارید.",
+    "از پیش مشخص کنید چه کسی به سالمندان و افراد دارای معلولیت کمک می‌کند تا به اتاق امن برسند، و داروها، عینک، سمعک و وسایل کمک‌حرکتی آن‌ها را آماده نگه دارید.",
+    "به همسایه‌هایی که تنها زندگی می‌کنند سر بزنید."
+   ]}
+  ],
+  "src": "منابع: کمیته بین‌المللی صلیب سرخ (ICRC)، راهنمای کمک‌های اولیه و آمادگی فدراسیون بین‌المللی صلیب سرخ و هلال احمر (IFRC)، سازمان جهانی بهداشت (WHO) و Ready.gov. شماره‌های اضطراری: جمعیت هلال احمر ایران و فهرست‌های رسمی."
+ }
+}

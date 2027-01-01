@@ -28,12 +28,13 @@ function initMap(){
   const pts=Object.values(byK).map(x=>[x.a.lat,x.a.lon]);
   if(pts.length>1)m.fitBounds(pts,{padding:[30,30],maxZoom:7});
   el.querySelector(".msg")?.remove();
-  MAP={m,filter(r){layer.clearLayers();r.forEach(a=>{const x=byK[a.k];if(x)x.g.forEach(l=>layer.addLayer(l));});mapCount(r);},
+  MAP={m,ren,filter(r){layer.clearLayers();r.forEach(a=>{const x=byK[a.k];if(x)x.g.forEach(l=>layer.addLayer(l));});mapCount(r);},
     lang(){m.closePopup();this.filter(rows());},
     show(k){const x=byK[k];if(!x)return;const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;m.invalidateSize();
       if(rm){m.setView([x.a.lat,x.a.lon],Math.max(m.getZoom(),8));x.mk.openPopup();}else{m.flyTo([x.a.lat,x.a.lon],Math.max(m.getZoom(),8),{duration:.6});setTimeout(()=>x.mk.openPopup(),650);}}};
   MAP.filter(rows());
   flLayer();
+  if(SAFE.on)spLayer(true);
   if(PENDING!=null){const k=PENDING;PENDING=null;MAP.show(k);}
 }
 let PENDING=null;

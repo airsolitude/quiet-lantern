@@ -63,7 +63,7 @@ function rows(){const q=fold($("q").value.trim()),terms=q?q.split(" "):[];
 function chipsHTML(){return `<button class="chip" data-f="" aria-pressed="${!FILTER}">${t("all")} ${num(D.alerts.length)}</button>`+
   D.by_layer.map(b=>{const c=(D.alerts.find(a=>a.type===b.en)||{}).color||"#8a8f98";
     return `<button class="chip" data-f="${esc(b.en)}" aria-pressed="${FILTER===b.en}"><i style="background:${esc(c)}" aria-hidden="true"></i>${esc(LANG==="fa"?b.fa:typeName({type:b.en}))} ${num(b.n)}</button>`}).join("");}
-function chips(){const h=chipsHTML();$("chips").innerHTML=h;$("mchips").innerHTML=h;$("flc").innerHTML=flChip();}
+function chips(){const h=chipsHTML();$("chips").innerHTML=h;$("mchips").innerHTML=h;$("flc").innerHTML=flChip()+spChip();}
 function feed(){
   const r=rows(),shown=r.slice(0,FEEDN);
   $("feedmore").hidden=r.length<=FEEDN;$("feedmore").textContent=t("more",{n:num(r.length-FEEDN)});

@@ -308,9 +308,10 @@ html:not([data-tab=overview]) .meta{margin-top:0}
 .tp{display:none;margin-top:var(--gap)}
 html[data-tab=overview] #p-overview,html[data-tab=map] #p-map,html[data-tab=reports] #p-reports,html[data-tab=news] #p-news,html[data-tab=about] #p-about{display:block}
 .grid{display:grid;gap:var(--gap)}
-.ov{align-items:start;grid-template-columns:minmax(0,1fr);grid-template-areas:"latest" "sig" "odds" "hist"}
-@media (min-width:1000px){.ov{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-areas:"sig latest" "odds latest" "hist hist"}}
-@media (min-width:1000px) and (max-width:1179px){html[data-side=on] .ov{grid-template-columns:minmax(0,1fr);grid-template-areas:"latest" "sig" "odds" "hist"}}
+.ov{align-items:start;grid-template-columns:minmax(0,1fr);grid-template-areas:"latest" "safe" "sig" "odds" "hist"}
+html[data-atk] .ov{grid-template-areas:"safe" "latest" "sig" "odds" "hist"}
+@media (min-width:1000px){.ov{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-areas:"sig latest" "safe latest" "odds latest" "hist hist"}html[data-atk] .ov{grid-template-areas:"safe latest" "sig latest" "odds latest" "hist hist"}}
+@media (min-width:1000px) and (max-width:1179px){html[data-side=on] .ov{grid-template-columns:minmax(0,1fr);grid-template-areas:"latest" "safe" "sig" "odds" "hist"}html[data-side=on][data-atk] .ov{grid-template-areas:"safe" "latest" "sig" "odds" "hist"}}
 .ov>[data-a]{grid-area:var(--a)}
 
 /* Signals: one row each, the value at the end of the row on the label's line; a state that is not normal sits under its label, so every value lines up at the card edge */
@@ -468,6 +469,8 @@ details[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
 details.box .body{padding:0 var(--card-p) var(--card-p);color:var(--label-2);font-size:var(--fs-b);max-width:72ch}
 details .body p{margin:0 0 10px}details .body a{color:var(--accent-text)}
 .ah{margin:4px 0 6px;font-size:var(--fs-h);font-weight:600}
+.indep-a{margin:0 0 var(--s3);color:var(--label-2);font-size:var(--fs-b);line-height:1.5;max-width:42em}
+.meta .linkbtn.indep{color:var(--label-2);font-size:var(--fs-s)}
 .alinks{display:flex;flex-wrap:wrap;gap:4px 20px;margin:0 0 14px}
 .alinks a{display:inline-flex;align-items:center;gap:.3em;min-height:44px;color:var(--accent-text);font-weight:400;text-decoration:none}
 /* Sheet: the info and appearance popover, on glass. A bottom sheet on phones, centred on wider screens */
@@ -643,3 +646,20 @@ dialog.sheet[open]::backdrop{animation:fade var(--dur-s) var(--ease-out)}
 .lg-lite .panel,.lg-lite details.box{background:var(--bg-cell);-webkit-backdrop-filter:none;backdrop-filter:none}
 @media (forced-colors:active){.tab[aria-selected=true],.si[aria-current]{outline:2px solid Highlight}.seg button[aria-pressed=true],.chip[aria-pressed=true]{outline:2px solid Highlight}}
 @media print{.top,.side,.tabrow,.ctrls,.mapbtn,.onmap,.ib,.srct,body::before{display:none}.panel,details.box{box-shadow:none;background:none}.src,.refs{display:block!important}.tp{display:block!important}body{background:#fff;color:#000}}
+
+/* Stay safe */
+.safen{margin:0 0 var(--s1);font-size:var(--fs-b);font-weight:600;line-height:1.5}
+.nearme svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;margin-inline-end:8px;flex:none}
+.safep{margin:0 0 var(--s2);font-size:var(--fs-s);color:var(--label-2)}
+.guide .gi{font-size:var(--fs-s);color:var(--label-2);line-height:1.55;margin:var(--s2) 0}
+details.gsec{border-top:1px solid var(--separator)}details.gsec>summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+.gsec .body{font-size:var(--fs-b);line-height:1.65}.gsec ul{margin:0 0 var(--s3);padding-inline-start:22px}.gsec li{margin:6px 0}
+#safesrc{font-size:var(--fs-m);color:var(--label-2);margin:var(--s3) 0 0;line-height:1.5}
+.near{list-style:none;margin:0 0 var(--s3);padding:0}.near li{display:flex;align-items:center;gap:var(--s3);min-height:48px;border-top:1px solid var(--separator)}
+.near li>i,.spleg i{flex:none;width:10px;height:10px;border-radius:50%;border:2.5px solid;box-sizing:border-box;display:inline-block}
+.near li>div{flex:1;min-width:0;display:flex;flex-direction:column;font-size:var(--fs-s)}.near li b{font-weight:600}.near li bdi{color:var(--label-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.near .d{font-size:var(--fs-s);color:var(--label-2);white-space:nowrap}.near .onmap{position:static}
+.near li.empty{color:var(--label-2);font-size:var(--fs-s)}
+.spleg{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s4);margin:var(--s2) 0;font-size:var(--fs-s);color:var(--label-2)}.spleg span{display:inline-flex;align-items:center;gap:6px}.spleg small{flex-basis:100%;font-size:var(--fs-m)}
+.spz{margin:var(--s1) 0;font-size:var(--fs-s);color:var(--label-2)}
+.chip .spi{width:9px;height:9px;border-radius:50%;border:2px solid var(--green);background:none;box-sizing:border-box}

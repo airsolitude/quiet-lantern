@@ -1,5 +1,5 @@
 /* Everything re-renders on a language change; panels not yet opened render when first opened */
-function render(){chrome();DONE.forEach(n=>PANELS[n]());if(MAP)MAP.lang();flLayer(true);fitMap();}
+function render(){chrome();DONE.forEach(n=>PANELS[n]());if(MAP)MAP.lang();flLayer(true);fitMap();guide();spNear();spLegend();if(SAFE.on)spDraw();}
 document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{if(LANG===b.dataset.l)return;LANG=b.dataset.l;localStorage.setItem("utm_lang",LANG);render();});
 $("feedmore").onclick=()=>{FEEDN+=30;feed();};
 $("stmore").onclick=()=>{STN+=20;news();};
@@ -94,7 +94,8 @@ const INFO={
   fl:()=>({h:t("fl_h"),b:(FL.data&&FL.data.fetched_utc?P(t("fl_upd",{t:fmtTime(FL.data.fetched_utc,HM)+" "+t("irst")})):"")+P(t("fl_note"))+P(t("fl_credit")+".")}),
   ai:()=>({h:t("ai_h"),b:P(esc(t("ai_note",{m:D.ai_model||""})))+`<p class="dim">${t("ai_src")}</p>`}),
   st:()=>({h:t("st_h"),b:P(t("st_note"))}),
-  offline:()=>({h:t("side_off"),b:P(t("off_1"))+P(`${t("updated")}: ${fmtTime(S.generated,{day:"numeric",month:"short",...HM})} ${t("irst")}${SEP()}${ago(S.generated)}`)+
+  indep:()=>({h:t("ind_h"),b:P(t("ind"))+P(t("ind_more"))+`<p><a href="#privacy">${t("ind_priv")}</a></p>`}),
+  offline:()=>({h:t("side_off"),b:P(t("ind"))+P(t("off_1"))+P(`${t("updated")}: ${fmtTime(S.generated,{day:"numeric",month:"short",...HM})} ${t("irst")}${SEP()}${ago(S.generated)}`)+
     (D.has_map?P(t("off_map"))+`<p><a href="map.html" download="quiet_lantern_map.html">${t("map_dl")}</a></p>`:"")+
     (D.telegram?P(t("off_tg"))+`<p><a href="${esc(D.telegram)}" target="_blank" rel="noopener">${t("l_tg")} <bdi dir="ltr">${esc(D.channel)}</bdi></a></p>`:"")})
 };

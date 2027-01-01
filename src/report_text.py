@@ -28,8 +28,15 @@ def header(title, now=None):
     ]
 
 
+INDEPENDENT = ("Quiet Lantern is independent and not affiliated with any country, government, party or group. "
+               "It is not a spy tool, collects no personal information, and exists only for people's safety.")
+INDEPENDENT_FA = ("\u0633\u0648\u0633\u0648 \u0645\u0633\u062a\u0642\u0644 \u0627\u0633\u062a \u0648 \u0628\u0647 \u0647\u06cc\u0686 \u06a9\u0634\u0648\u0631\u060c \u062f\u0648\u0644\u062a\u060c \u062d\u0632\u0628 \u06cc\u0627 \u06af\u0631\u0648\u0647\u06cc \u0648\u0627\u0628\u0633\u062a\u0647 \u0646\u06cc\u0633\u062a. "
+                  "\u0627\u0628\u0632\u0627\u0631 \u062c\u0627\u0633\u0648\u0633\u06cc \u0646\u06cc\u0633\u062a\u060c \u0647\u06cc\u0686 \u0627\u0637\u0644\u0627\u0639\u0627\u062a \u0634\u062e\u0635\u06cc \u062c\u0645\u0639 \u0646\u0645\u06cc\u200c\u06a9\u0646\u062f \u0648 \u0641\u0642\u0637 \u0628\u0631\u0627\u06cc \u0627\u06cc\u0645\u0646\u06cc \u0645\u0631\u062f\u0645 \u0633\u0627\u062e\u062a\u0647 \u0634\u062f\u0647 \u0627\u0633\u062a.")
+
+
 def footer():
-    return [f'{CHANNEL}  |  <a href="{DASHBOARD}">Dashboard</a>']
+    """Last lines of every Telegram post: the independence statement (Persian, then English), channel and dashboard."""
+    return [f"<i>{INDEPENDENT_FA}</i>", f"<i>{INDEPENDENT}</i>", f'{CHANNEL}  |  <a href="{DASHBOARD}">Dashboard</a>']
 
 
 def odds_by_pair(odds):

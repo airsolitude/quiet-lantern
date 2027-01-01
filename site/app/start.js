@@ -4,6 +4,8 @@ route(location.hash,false);
 setInterval(clocks,30000);setInterval(status,60000);
 addEventListener("online",status);addEventListener("offline",status);
 /* Offline copy (sw.js): the page and its latest data stay in this browser, so it opens without internet */
+/* Stay safe guide: fetched after the page (not in its first load), kept offline by sw.js */
+if(document.readyState==="complete")loadGuide();else addEventListener("load",loadGuide);
 if("serviceWorker" in navigator&&window.isSecureContext)addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});
   /* The Persian font arrived before the offline copy took over the page: keep it with the copy (from the browser cache, no new download) */
   const fu=new URL("vendor/vazirmatn-fa.woff2",location.href).href;
