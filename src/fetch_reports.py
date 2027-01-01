@@ -28,15 +28,16 @@ session = requests.Session()
 session.headers.update(HEADERS)
 
 
-def _get(path, **params):
-    """GET with up to 3 tries (the feed slows down sharply on busy nights)."""
-    for attempt in range(3):
+def _get(path, tries=3, timeout=30, **params):
+    """GET with up to 3 tries (the feed slows down sharply on busy nights). Per-report details get one short try,
+    so a slow feed cannot hold the run for long; a report whose details do not arrive is skipped."""
+    for attempt in range(tries):
         try:
-            r = session.get(f"{API}{path}", params=params or None, timeout=30)
+            r = session.get(f"{API}{path}", params=params or None, timeout=timeout)
             r.raise_for_status()
             return r.json()
         except Exception:
-            if attempt == 2:
+            if attempt == tries - 1:
                 raise
 
 
@@ -128,7 +129,7 @@ def load_recent_feed(layer_ids, since):
 
 def load_detail(item):
     try:
-        return _get(f"/features/{item['publicId']}")
+        return _get(f"/features/{item['publicId']}", tries=1, timeout=20)
     except Exception:
         return None
 
