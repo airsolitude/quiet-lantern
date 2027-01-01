@@ -29,3 +29,7 @@ public/
 
 # History copies restored from the Actions cache
 .hist-cache/
+
+# Generated each run, never committed
+data/tg_reports.json
+data/attack_state.json

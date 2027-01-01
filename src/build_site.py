@@ -80,6 +80,32 @@ def make_alerts(zones):
     } for i, z in enumerate(sorted(zones, key=lambda z: iso(z.get("created_at")), reverse=True)[:500])]
 
 
+TG_KIND = {"explosion": ("Explosion reported in {c}", "\u06af\u0632\u0627\u0631\u0634 \u0627\u0646\u0641\u062c\u0627\u0631 \u062f\u0631 {c}"),
+           "evacuation": ("Evacuation reported in {c}", "\u06af\u0632\u0627\u0631\u0634 \u062a\u062e\u0644\u06cc\u0647 \u062f\u0631 {c}"),
+           "airspace": ("Airspace notice reported for {c}", "\u06af\u0632\u0627\u0631\u0634 \u062d\u0631\u06cc\u0645 \u0647\u0648\u0627\u06cc\u06cc \u062f\u0631 {c}"),
+           "earthquake": ("Earthquake reported in {c}", "\u06af\u0632\u0627\u0631\u0634 \u0632\u0645\u06cc\u0646\u200c\u0644\u0631\u0632\u0647 \u062f\u0631 {c}")}
+
+
+def tg_zones(tg, attack):
+    """Reader reports from the Telegram news source as map/feed entries: our own one-line summary per city burst
+    (never the source's text), placed at the city centre, unverified unless another source agrees."""
+    corr = {c["en"] for c in (attack or {}).get("cities") or [] if c.get("corroborated")}
+    out = []
+    for c in (tg or {}).get("clusters") or []:
+        en, fa = TG_KIND.get(c.get("cat"), TG_KIND["explosion"])
+        n = c.get("n", 1)
+        out.append({
+            "zone_name": "Reader reports", "zone_name_fa": "\u06af\u0632\u0627\u0631\u0634 \u0645\u0631\u062f\u0645\u06cc",
+            "layer": "readerReport", "lat": c["lat"], "lon": c["lon"], "city": c["city"], "province": c.get("province"),
+            "city_fa": c.get("city_fa"), "province_fa": None,
+            "description_en": en.format(c=c["city"]) + (f" ({n} messages)" if n > 1 else "") + ". Unverified reader reports.",
+            "description_fa": fa.format(c=c.get("city_fa") or c["city"]) + (f" ({n} \u067e\u06cc\u0627\u0645)".translate(str.maketrans("0123456789", "\u06f0\u06f1\u06f2\u06f3\u06f4\u06f5\u06f6\u06f7\u06f8\u06f9")) if n > 1 else "") + "\u060c \u06af\u0632\u0627\u0631\u0634 \u0645\u0631\u062f\u0645\u06cc \u062a\u0623\u06cc\u06cc\u062f\u0646\u0634\u062f\u0647.",
+            "verified": "verified" if c["city"] in corr and c.get("cat") == "explosion" else "not-verified",
+            "created_at": c.get("last"), "color": "#c77700", "danger_radius_m": None, "is_danger": False,
+        })
+    return out
+
+
 def _pt(series, i):
     try:
         v = series[i]
@@ -199,9 +225,11 @@ def main():
     zones = load("active_zones.json", [])
     meta = load("scrape_meta.json", {})
     brief = load("brief.json", {})
+    attack = load("attack_state.json", {})
+    zones = zones + tg_zones(load("tg_reports.json", {}), attack)
 
     for name in ("active_zones.json", "scrape_meta.json", "brief.json", "odds_history.json", "report_history.json",
-                 "flights.json", "flight_history.json", "forecast.json", "forecast_model.json", "forecast_features.json", "events_auto.json"):
+                 "flights.json", "flight_history.json", "forecast.json", "forecast_model.json", "forecast_features.json", "events_auto.json", "attack_state.json"):
         src = os.path.join(DATA, name)
         if os.path.exists(src):
             shutil.copy(src, os.path.join(PUB, "data", name))
@@ -212,6 +240,9 @@ def main():
     if os.path.exists(os.path.join(BASE, "alert_map.png")):
         shutil.copy(os.path.join(BASE, "alert_map.png"), os.path.join(PUB, "alert_map.png"))
 
+    n_tg = sum(1 for z in zones if z.get("layer") == "readerReport")
+    if n_tg:
+        meta = dict(meta, count=meta.get("count", 0) + n_tg, by_layer=dict(meta.get("by_layer") or {}, **{"Reader reports": n_tg}))
     fa_names = {z.get("zone_name"): z.get("zone_name_fa") for z in zones if z.get("zone_name_fa")}
     def num(v):
         try:
@@ -242,7 +273,11 @@ def main():
         "window_h": meta.get("lookback_hours", 24),
         "by_layer": [{"en": k, "fa": fa_names.get(k, k), "n": v}
                      for k, v in sorted((meta.get("by_layer") or {}).items(), key=lambda x: -x[1])],
-        "level": brief.get("level"),
+        # Attacks reported now (attack_state.py) is observed, and replaces the statistical level while it lasts
+        "level": "Attacks" if attack.get("active") else brief.get("level"),
+        "atk": {"last": attack.get("last"), "since": attack.get("since"), "src": attack.get("sources"),
+                "c": [{"en": c["en"], "fa": c["fa"], "t": c["last"], "v": c["corroborated"]} for c in attack.get("cities") or []][:12]}
+               if attack.get("active") else None,
         "ind": brief.get("indicators"),
         "odds": [dict(r, deadline_iso=deadline_iso(r.get("deadline"))) for r in (brief.get("odds") or {}).get("rows", [])],
         "odds_error": (brief.get("odds") or {}).get("error"),
@@ -259,7 +294,7 @@ def main():
         "channel": CHANNEL,
     }
     # Small first-paint payload: the status card and the latest reports render from it before the rest arrives
-    status = {k: payload[k] for k in ("generated", "live", "level", "ind", "signals")}
+    status = {k: payload[k] for k in ("generated", "live", "level", "atk", "ind", "signals")}
     status.update(top=alerts[:5], count_alerts=len(alerts), fc=fc_card)
     enc = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     with open(os.path.join(SITE, "template.html"), encoding="utf-8") as f:

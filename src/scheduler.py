@@ -12,6 +12,8 @@ Schedule (UTC):
   04:30 daily        Situation Brief, daily brief (Telegram)
   04:32 daily        Hourly Map Update, daily map post (Telegram)
   :07 :22 :37 :52    Situation Brief, alert check; posts only on a sharp change (see news_brief.py)
+  :02 :32 :47        Hourly Map Update, page refresh without the AI digest, only while the published page shows
+                     attacks reported now (data/attack_state.json), so the page refreshes every 15 minutes then
 
 04:30 UTC is 08:00 Tehran, 06:30 Israel, 23:30 Washington (EST): the post follows the US working
 day and evening statements and the Israeli evening security cabinet, and reaches Iran in the morning.
@@ -58,6 +60,20 @@ def dispatch(workflow, inputs):
             time.sleep(20)
 
 
+STATE_URL = "https://airsolitude.github.io/quiet-lantern/data/attack_state.json"
+
+
+def attacks_now():
+    """True while the published page is in the attacks-reported-now state. If it cannot be read, refresh anyway."""
+    try:
+        with urllib.request.urlopen(urllib.request.Request(STATE_URL + f"?t={int(time.time())}",
+                                                           headers={"Cache-Control": "no-cache"}), timeout=20) as r:
+            return bool(json.loads(r.read()).get("active"))
+    except Exception as e:
+        print(f"attack state unreadable ({type(e).__name__}); refreshing anyway", flush=True)
+        return True
+
+
 def newer_scheduler():
     try:
         runs = []
@@ -75,12 +91,14 @@ def events(after):
     for h in range(0, 27):
         t = base + timedelta(hours=h)
         out.append((t.replace(minute=17), "broadcast.yml", {"mode": "full"}))
+        for m in (2, 32, 47):
+            out.append((t.replace(minute=m), "broadcast.yml", {"mode": "page", "_if_attack": True}))
         for m in (7, 22, 37, 52):
             out.append((t.replace(minute=m), "news-brief.yml", {"mode": "check", "dry_run": False}))
         if t.hour == 4:
             out.append((t.replace(minute=30), "news-brief.yml", {"mode": "daily", "dry_run": False}))
             out.append((t.replace(minute=32), "broadcast.yml", {"mode": "post"}))
-    return sorted(e for e in out if e[0] > after)
+    return sorted((e for e in out if e[0] > after), key=lambda e: (e[0], e[1]))
 
 
 def main():
@@ -103,7 +121,10 @@ def main():
         if newer_scheduler():  # a newer scheduler started while this one slept: let it send this run
             print("a newer scheduler is running; exiting", flush=True)
             return
-        dispatch(nxt[1], nxt[2])
+        inputs = dict(nxt[2])
+        if inputs.pop("_if_attack", False) and not attacks_now():
+            continue
+        dispatch(nxt[1], inputs)
         time.sleep(5)
     if DRY:
         print("dry run: not starting a successor", flush=True)

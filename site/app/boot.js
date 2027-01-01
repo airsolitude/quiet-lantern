@@ -25,6 +25,7 @@ const T={
   fc_l3:"A new round of strikes in the next 7 days is quite possible: about 1 in {n}.",
   fc_l4:"A new round of strikes in the next 7 days is about as likely as not.",
   fc_l5:"A new round of strikes in the next 7 days is more likely than not.",
+  fc_obs:"Under way",fc_obs_l:"Attacks are already being reported: this is observed, not predicted. The 7- and 30-day figures remain statistical estimates.",
   fc_act:"Strikes were reported in the past 7 days. These figures are for a new round after a quiet week.",
   fc_dr:"Driven by",fc_up:"raises it",fc_down:"lowers it",fc_acc:"How accurate is this?",fc_miss:"Not available today: {l}.",
   dr:{market:"market odds",market_change:"change in market odds",coverage:"news coverage volume",coverage_jump:"news coverage volume",coverage_z30:"news coverage volume",tone:"news tone",tone_change:"news tone",oil_change:"oil price"}},
@@ -53,6 +54,7 @@ const T={
   fc_l3:"آغاز دور تازه‌ای از حملات در ۷ روز آینده کاملاً ممکن است: حدود ۱ از {n}.",
   fc_l4:"آغاز دور تازه‌ای از حملات در ۷ روز آینده تقریباً به همان اندازه محتمل است که نامحتمل.",
   fc_l5:"آغاز دور تازه‌ای از حملات در ۷ روز آینده محتمل‌تر از رخ ندادن آن است.",
+  fc_obs:"در جریان",fc_obs_l:"حمله‌ها هم‌اکنون گزارش می‌شوند: این مشاهده است، نه پیش‌بینی. ارقام ۷ و ۳۰ روزه همچنان برآورد آماری‌اند.",
   fc_act:"در ۷ روز گذشته حملاتی گزارش شده است. این ارقام برای آغاز دور تازه پس از یک هفته آرام است.",
   fc_dr:"عوامل اصلی",fc_up:"افزایش‌دهنده",fc_down:"کاهش‌دهنده",fc_acc:"این پیش‌بینی چقدر دقیق است؟",fc_miss:"امروز در دسترس نبود: {l}.",
   dr:{market:"احتمال بازار پیش‌بینی",market_change:"تغییر احتمال بازار",coverage:"حجم پوشش خبری",coverage_jump:"حجم پوشش خبری",coverage_z30:"حجم پوشش خبری",tone:"لحن اخبار",tone_change:"لحن اخبار",oil_change:"قیمت نفت"}}
@@ -71,7 +73,7 @@ const fmtTime=(iso,opt)=>iso?dtf(loc(),{timeZone:"Asia/Tehran",...opt}).format(n
 function ago(iso){const m=Math.round((Date.now()-new Date(iso))/60000);if(isNaN(m))return "";
   if(m<1)return t("now");if(m<60)return num(m)+" "+t("min")+" "+t("ago");const h=Math.round(m/60);
   if(h<48)return num(h)+" "+t("h")+" "+t("ago");return num(Math.round(h/24))+" "+t("d")+" "+t("ago");}
-const LVC={Low:"var(--green)",Elevated:"var(--amber)",High:"var(--red)",Severe:"var(--red)"};
+const LVC={Low:"var(--green)",Elevated:"var(--amber)",High:"var(--red)",Severe:"var(--red)",Attacks:"var(--red)"};
 const PAIR_FA={"US–Iran":"آمریکا–ایران","Israel–Iran":"اسرائیل–ایران"};
 const pairName=p=>LANG==="fa"?(PAIR_FA[p]||p):p;
 const PLACE_FA={tehran:"تهران",alborz:"البرز",karaj:"کرج",isfahan:"اصفهان",esfahan:"اصفهان",fars:"فارس",shiraz:"شیراز",khuzestan:"خوزستان",ahvaz:"اهواز",ahwaz:"اهواز",
@@ -103,13 +105,13 @@ function clocks(){$("ct").textContent=$("ct2").textContent=clockAt("Asia/Tehran"
 /* The pill says how fresh the data is at a glance: Live, Delayed or No live feed, and how long ago it was compiled.
    Without a connection the page (from the saved copy) says so */
 function status(){
-  const mins=(Date.now()-new Date(S.generated))/60000,st=!S.live?"off":mins>120?"stale":"live",net=navigator.onLine===false;
+  const mins=(Date.now()-new Date(S.generated))/60000,st=!S.live?"off":mins>(S.atk?30:120)?"stale":"live",net=navigator.onLine===false;
   $("pill").className="pill "+(net&&st==="live"?"stale":st);$("pillt").textContent=(net?t("offline"):t(st))+SEP()+ago(S.generated);S.st=st;sideStatus();
 }
 function renderStatus(){
   const lv=S.level;$("status").style.setProperty("--lv",LVC[lv]||"var(--label-3)");
   $("lvl").textContent=lv?(T[LANG].lv[lv]||lv):"–";
-  $("mean").textContent=lv?(T[LANG].mean[lv]||""):"";
+  $("mean").textContent=lv==="Attacks"?atkMean(T[LANG],LANG==="fa"):lv?(T[LANG].mean[lv]||""):"";
   /* Above Low, what to do comes right under the level: the preparedness steps move up from the end of the card */
   const act=!!lv&&lv!=="Low";$("prepgo").hidden=!act;$("prepm").hidden=act;
   const SG=(S.signals||[]).filter(g=>!g.info),RK={ok:0,watch:1,alert:2};
@@ -133,12 +135,12 @@ const fcp=p=>p==null?"–":p<0.01?t("fc_lt1"):(LANG==="fa"?num(Math.round(p*100)
 function renderForecast(){const F=S.fc,el=$("forecast");el.hidden=!F||!F.h;if(el.hidden)return;
   const H=F.h,w=(H["7d"]||{}).p,DR=T[LANG].dr,L=LANG==="fa"?"، ":", ";
   const line=w==null?"":w<0.05?t("fc_l1"):w<0.15?t("fc_l2",{n:num(Math.max(2,Math.round(1/w)))}):w<0.35?t("fc_l3",{n:num(Math.max(2,Math.round(1/w)))}):w<0.65?t("fc_l4"):t("fc_l5");
-  const K=["24h","7d","30d"],cell=k=>`<div><dt>${T[LANG].fcw[k]}</dt><dd><span class="p">${fcp((H[k]||{}).p)}</span></dd></div>`;
+  const K=["24h","7d","30d"],A=S.atk,cell=k=>`<div><dt>${T[LANG].fcw[k]}</dt><dd><span class="p">${A&&k==="24h"?t("fc_obs"):fcp((H[k]||{}).p)}</span></dd></div>`;
   const rg=K.filter(k=>H[k]&&H[k].low!=null&&H[k].high!=null).map(k=>`${T[LANG].fcw[k]}: ${t("fc_rng2",{a:fcp(H[k].low),b:fcp(H[k].high)})}`).join(LANG==="fa"?"؛ ":"; ");
   const seen={},dr=(F.dr||[]).filter(d=>DR[d.id]&&!seen[DR[d.id]]&&(seen[DR[d.id]]=1));
   const miss=(F.missing||[]).map(k=>DR[k]).filter(Boolean),old=F.t&&Date.now()-new Date(F.t)>3*3600e3;
   el.innerHTML=`<h2 id="fc-h">${t("fc_h")}</h2><dl class="fcn" aria-labelledby="fc-h">${K.map(cell).join("")}</dl>`+
-    `<p class="line">${esc(F.state==="active"?t("fc_act")+" "+line:line)}</p>`+
+    `<p class="line">${esc(A?t("fc_obs_l"):F.state==="active"?t("fc_act")+" "+line:line)}</p>`+
     `<details class="fcd"><summary>${t("fc_det")}</summary><div class="body">`+
     (dr.length?`<p class="drv">${t("fc_dr")}: ${dr.map(d=>`<b>${esc(DR[d.id])} ${d.dir==="up"?"↑":"↓"}</b><span class="vh"> ${t(d.dir==="up"?"fc_up":"fc_down")}</span>`).join(L)}</p>`:"")+
     `<p>${esc(t("fc_est",{r:rg}))}</p>`+
@@ -169,6 +171,6 @@ function fitBar(){const b=$("bar"),tr=$("tabrow"),tb=$("tabs"),inHead=getCompute
 function sideStatus(){const lv=S.level,F=S.fc,H=F&&F.h,p=$("pill");
   $("sstl").textContent=lv?(T[LANG].lv[lv]||lv):"–";$("sstl").style.color=LVC[lv]||"";
   $("sstp").className="sst-f "+p.className.replace("pill","").trim();$("sstf").textContent=$("pillt").textContent;
-  $("sfc").hidden=!H;if(H)$("sfn").innerHTML=["24h","7d","30d"].map(k=>`<span><b>${fcp((H[k]||{}).p)}</b><small>${t("fc_"+k)}</small></span>`).join("");}
+  $("sfc").hidden=!H;if(H)$("sfn").innerHTML=["24h","7d","30d"].map(k=>`<span><b>${S.atk&&k==="24h"?t("fc_obs"):fcp((H[k]||{}).p)}</b><small>${t("fc_"+k)}</small></span>`).join("");}
 function boot(){texts();$("tabs").setAttribute("aria-label",t("tabs_aria"));tabsSel();clocks();renderStatus();renderLatest();fitBar();}
 boot();
