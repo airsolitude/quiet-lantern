@@ -78,6 +78,7 @@ LABELS = {
 # half of the estimate is replaced by an isotonic recalibration fitted on those scores; and when the market
 # odds jumped sharply in 3 days (log-odds +1.0 or more, odds at least 20%), the estimate is never below them.
 FLOOR_MOM, FLOOR_MIN = 1.0, 0.2
+P_MIN, P_MAX = 0.001, 0.999  # published range; never exactly 0 or 1
 ISO_MIX = 0.5
 MIN_HIST_DAYS, MIN_HIST_EVENTS = 200, 3
 # Shown for context only, never used to train: their history starts in Dec 2026
@@ -608,13 +609,18 @@ def forecast(model, fdata):
         floor = m is not None and mom is not None and mom >= FLOOR_MOM and m >= FLOOR_MIN and pv < m
         if floor:  # market odds rising sharply: never show less than them
             pv = m
+        # A statistical estimate is never certain: strike contracts trade near 1.0 while attacks are reported
+        # (they resolve on them), so keep every published value inside [P_MIN, P_MAX]; the page shows
+        # "over 99%" / "under 1%" at the ends.
+        pv = min(max(pv, P_MIN), P_MAX)
         boots = [_apply(b, x, m, mom, p.get("post"))[meth] for b in p.get("boot") or [] if b.get("coef")]
         if meth in ("model", "blend") and len(boots) >= 20:
             lo, hi = float(np.percentile(boots, 10)), float(np.percentile(boots, 90))
         else:  # market odds as quoted: show the spread between the market and the blend instead
             lo, hi = min(r["market"], r["blend"]), max(r["market"], r["blend"])
+        lo, hi = min(max(lo, P_MIN), P_MAX), min(max(hi, P_MIN), P_MAX)
         hz[name] = {"p": round(pv, 3), "low": round(min(lo, pv), 3), "high": round(max(hi, pv), 3), "method": meth,
-                    "market": None if m is None else round(m, 3), "floor": bool(floor)}
+                    "market": None if m is None else round(min(max(m, P_MIN), P_MAX), 3), "floor": bool(floor)}
         if r["contrib"] is not None and name == "7d":
             # Push of each input on the published 7-day estimate, in log-odds, against the long-run average
             a = p["platt"][0] if p.get("platt") else 1.0

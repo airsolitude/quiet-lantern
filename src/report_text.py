@@ -15,6 +15,17 @@ ODDS_NOTE = ("Source: Polymarket ceasefire contracts; probability = 1 - price of
 ODDS_NOTE_FA = "منبع: قراردادهای آتش‌بس در پلی‌مارکت. برآورد بازار است، نه پیش‌بینی."
 
 
+def pct_en(n):
+    """A whole-number percent for display, never reading as certain: 1-99, else "over 99%" / "under 1%"."""
+    n = round(float(n))
+    return "over 99%" if n >= 100 else "under 1%" if n <= 0 else f"{n}%"
+
+
+def pct_fa(n):
+    n = round(float(n))
+    return "بیش از ۹۹٪" if n >= 100 else "کمتر از ۱٪" if n <= 0 else f"{fa_num(n)}٪"
+
+
 def e(v):
     return html.escape(str(v if v is not None else ""))
 
@@ -60,13 +71,13 @@ def odds_table(odds):
     pairs = odds_by_pair(odds)
     if not pairs:
         return None
-    rows = [f"{'Pair':<13}{'7-day':>14}{'30-day':>15}"]
+    rows = [f"{'Pair':<13}{'7-day':>22}{'30-day':>23}"]
     for pair, d in pairs.items():
         cells = []
         for h in ("week", "month"):
             r = d.get(h)
-            cells.append(f"{r['pct']}% ({short_date(r['deadline'])})" if r else "n/a")
-        rows.append(f"{pair:<13}{cells[0]:>14}{cells[1]:>15}")
+            cells.append(f"{pct_en(r['pct'])} ({short_date(r['deadline'])})" if r else "n/a")
+        rows.append(f"{pair:<13}{cells[0]:>22}{cells[1]:>23}")
     return "<pre>" + e("\n".join(rows)) + "</pre>"
 
 
@@ -74,7 +85,7 @@ def odds_inline(odds):
     """One-line form for captions."""
     parts = []
     for pair, d in odds_by_pair(odds).items():
-        vals = [f"{d[h]['pct']}% {HORIZON_LABEL[h]}" for h in ("week", "month") if h in d]
+        vals = [f"{pct_en(d[h]['pct'])} {HORIZON_LABEL[h]}" for h in ("week", "month") if h in d]
         if vals:
             parts.append(f"{pair} {', '.join(vals)}")
     return "; ".join(parts)
@@ -85,9 +96,9 @@ def odds_inline_fa(odds):
     for pair, d in odds_by_pair(odds).items():
         vals = []
         if "week" in d:
-            vals.append(f"۷ روز {fa_num(d['week']['pct'])}٪")
+            vals.append(f"۷ روز {pct_fa(d['week']['pct'])}")
         if "month" in d:
-            vals.append(f"۳۰ روز {fa_num(d['month']['pct'])}٪")
+            vals.append(f"۳۰ روز {pct_fa(d['month']['pct'])}")
         if vals:
             parts.append(f"{d['fa']}: {'، '.join(vals)}")
     return " | ".join(parts)

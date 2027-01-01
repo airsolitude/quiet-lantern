@@ -26,7 +26,7 @@ import pytz
 import requests
 
 from fmt import TEHRAN as _T, fa_num, parse_ts
-from report_text import (LEVEL_FA, ODDS_NOTE, ODDS_NOTE_FA, e, footer, header,
+from report_text import (pct_en, LEVEL_FA, ODDS_NOTE, ODDS_NOTE_FA, e, footer, header,
                          indicators_fa, odds_inline, odds_inline_fa, odds_table)
 from ai_digest import digest
 from statements import fetch_statements, pick as pick_statements
@@ -444,7 +444,7 @@ def alert_triggers(level, ind, odds, state, now):
     if odds.get("rows") and "last_week_pct" in state:
         wk, last_wk = week_max(odds), state["last_week_pct"]
         if wk - last_wk >= 15 and wk >= 35:
-            out.append(("odds", f"Market-implied 7-day probability of renewed hostilities at {wk}% "
+            out.append(("odds", f"Market-implied 7-day probability of renewed hostilities at {pct_en(wk)} "
                                 f"(+{wk - last_wk} points since the last post)"))
     return [(key, msg) for key, msg in out if _cool(state, key, now)]
 

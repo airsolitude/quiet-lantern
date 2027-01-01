@@ -24,7 +24,7 @@ const T={
   latest_h:"Latest reports",all_rep:"All reports ({n})",verified:"Verified",onmap:"Map",onmap_l:"Show on map: {p}",feed_none:"No reports match.",
   fc_h:"Estimated chance of a new round of strikes",fcw:{"24h":"within 24 hours","7d":"within 7 days","30d":"within 30 days"},
   fc_det:"Range, drivers and method",fc_est:"A statistical estimate from past patterns, not a certainty. Likely range: {r}.",
-  fc_24h:"24 hours",fc_7d:"7 days",fc_30d:"30 days",fc_rng:"range {a}–{b}",fc_rng2:"{a}–{b}",fc_old:"estimated {a}",fc_lt1:"under 1%",
+  fc_24h:"24 hours",fc_7d:"7 days",fc_30d:"30 days",fc_rng:"range {a}–{b}",fc_rng2:"{a}–{b}",fc_old:"estimated {a}",fc_lt1:"under 1%",fc_gt99:"over 99%",
   fc_l1:"A new round of strikes in the next 7 days looks unlikely, but it cannot be ruled out.",
   fc_l2:"A new round of strikes in the next 7 days is possible but not expected: about 1 in {n}.",
   fc_l3:"A new round of strikes in the next 7 days is quite possible: about 1 in {n}.",
@@ -58,7 +58,7 @@ const T={
   latest_h:"آخرین گزارش‌ها",all_rep:"همه گزارش‌ها ({n})",verified:"تأییدشده",onmap:"نقشه",onmap_l:"نمایش روی نقشه: {p}",feed_none:"گزارشی یافت نشد.",
   fc_h:"برآورد احتمال آغاز دور تازه‌ای از حملات",fcw:{"24h":"تا ۲۴ ساعت","7d":"تا ۷ روز","30d":"تا ۳۰ روز"},
   fc_det:"بازه، عوامل و روش",fc_est:"برآوردی آماری بر پایه الگوهای گذشته است، نه قطعی. بازه محتمل: {r}.",
-  fc_24h:"۲۴ ساعت",fc_7d:"۷ روز",fc_30d:"۳۰ روز",fc_rng:"بازه {a} تا {b}",fc_rng2:"{a} تا {b}",fc_old:"برآورد {a}",fc_lt1:"کمتر از ۱٪",
+  fc_24h:"۲۴ ساعت",fc_7d:"۷ روز",fc_30d:"۳۰ روز",fc_rng:"بازه {a} تا {b}",fc_rng2:"{a} تا {b}",fc_old:"برآورد {a}",fc_lt1:"کمتر از ۱٪",fc_gt99:"بیش از ۹۹٪",
   fc_l1:"آغاز دور تازه‌ای از حملات در ۷ روز آینده بعید به نظر می‌رسد، اما منتفی نیست.",
   fc_l2:"آغاز دور تازه‌ای از حملات در ۷ روز آینده ممکن است، اما انتظار نمی‌رود: حدود ۱ از {n}.",
   fc_l3:"آغاز دور تازه‌ای از حملات در ۷ روز آینده کاملاً ممکن است: حدود ۱ از {n}.",
@@ -143,7 +143,8 @@ function renderStatus(){
   status();
 }
 /* Escalation forecast (src/forecast.py): a statistical estimate, shown with its range and main inputs */
-const fcp=p=>p==null?"–":p<0.01?t("fc_lt1"):(LANG==="fa"?num(Math.round(p*100))+"٪":Math.round(p*100)+"%");
+/* every probability shown is an estimate: 1–99 %, else "over 99%" / "under 1%" (never 0 or 100) */
+const fcp=p=>p==null||isNaN(p)?"–":p>=0.995?t("fc_gt99"):p<0.005?t("fc_lt1"):(LANG==="fa"?num(Math.round(p*100))+"٪":Math.round(p*100)+"%");
 function renderForecast(){const F=S.fc,el=$("forecast");el.hidden=!F||!F.h;if(el.hidden)return;
   const H=F.h,w=(H["7d"]||{}).p,DR=T[LANG].dr,L=LANG==="fa"?"، ":", ";
   const line=w==null?"":w<0.05?t("fc_l1"):w<0.15?t("fc_l2",{n:num(Math.max(2,Math.round(1/w)))}):w<0.35?t("fc_l3",{n:num(Math.max(2,Math.round(1/w)))}):w<0.65?t("fc_l4"):t("fc_l5");

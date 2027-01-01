@@ -21,7 +21,7 @@ const hx=d=>Date.parse(d.length===10?d+"T12:00:00Z":d)/1000;
 /* Series colours (--chart-1 blue, --chart-2 plum) are told apart by every colour vision type and also by line: solid, dashed */
 const HPAIRS=[["US–Iran","--chart-1"],["Israel–Iran","--chart-2"]];
 function hfmt(ts,opt){return dtf(loc(),{timeZone:"Asia/Tehran",...opt}).format(new Date(ts*1000));}
-const hpc=v=>v==null?"–":num(Math.round(v))+(LANG==="fa"?"٪":"%");
+const hpc=v=>fcp(v==null?null:v/100),hax=v=>num(v)+(LANG==="fa"?"٪":"%");
 function drawHist(){
   const d=HC.data,el=$("hchart");if(!d||!window.uPlot||!el.clientWidth)return;
   if(HC.u){HC.u.destroy();HC.u=null;}
@@ -41,7 +41,7 @@ function drawHist(){
     axes:[
       {...axis,space:84,values:(u,v)=>v.map(ts=>{const span=u.scales.x.max-u.scales.x.min;
         return span>200*86400?hfmt(ts,{month:"short",year:"2-digit"}):hfmt(ts,{day:"numeric",month:"short"});})},
-      {...axis,size:44,splits:()=>[0,25,50,75,100],values:(u,v)=>v.map(hpc)}
+      {...axis,size:44,splits:()=>[0,25,50,75,100],values:(u,v)=>v.map(hax)}
     ],
     hooks:{
       setCursor:[u=>hleg(u)],

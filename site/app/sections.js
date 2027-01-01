@@ -1,6 +1,6 @@
 let FILTER=null,SFILTER=null,FEEDN=15,STN=10;
 const DONE=new Set();
-const pct=p=>LANG==="fa"?num(p)+"٪":p+"%";
+const pct=p=>fcp(p==null?null:p/100);
 /* Market odds: red from 50 %, otherwise neutral (amber means only the Elevated level) */
 const pcol=p=>p>=50?"var(--red)":"var(--label)";
 const rtl=s=>/[\u0600-\u06FF]/.test(s||"");
@@ -90,7 +90,7 @@ function news(){
 /* How accurate is this: the walk-forward backtest of the escalation forecast */
 function accuracy(){const A=D.forecast,el=$("accb");$("accuracy").hidden=!A||!A.backtest;if(!A||!A.backtest)return;
   const B=A.backtest,M=A.methods||{},sc=(r,k)=>r&&r[k]?`${num(r[k].brier.toFixed(3))}<small>${num(r[k].logloss.toFixed(3))}</small>`:"–";
-  const pc=p=>p==null?"–":(LANG==="fa"?num(Math.round(p*100))+"٪":Math.round(p*100)+"%");
+  const pc=fcp;
   const dt=d=>fmtTime(d+"T12:00:00Z",{day:"numeric",month:"short",year:"numeric"});
   const k7=B["7d"]||{},ev=k7.events_tested||0;
   let h=t("acc_intro",{n:num(A.events||0),k:num(ev),from:k7.from?dt(k7.from):"–"});
