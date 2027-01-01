@@ -29,9 +29,40 @@ session.headers.update(HEADERS)
 
 
 def _get(path, **params):
-    r = session.get(f"{API}{path}", params=params or None, timeout=20)
-    r.raise_for_status()
-    return r.json()
+    """GET with up to 3 tries (the feed slows down sharply on busy nights)."""
+    for attempt in range(3):
+        try:
+            r = session.get(f"{API}{path}", params=params or None, timeout=30)
+            r.raise_for_status()
+            return r.json()
+        except Exception:
+            if attempt == 2:
+                raise
+
+
+PUBLISHED = "https://airsolitude.github.io/quiet-lantern/data/active_zones.json"
+TG_PATH = os.path.join(DATA_DIR, "tg_reports.json")
+
+
+def fallback(since):
+    """When the feed does not answer: the feed reports published with the page (still inside the window), and
+    whether the Telegram news source answered in this run. The page then still refreshes with what is known."""
+    zones = []
+    try:
+        r = requests.get(PUBLISHED, timeout=20, headers={"Cache-Control": "no-cache"})
+        r.raise_for_status()
+        for z in r.json():
+            t = _parse_time(z.get("created_at"))
+            if t and t >= since:
+                zones.append(z)
+    except Exception as e:
+        print(f"published copy unavailable ({type(e).__name__})")
+    try:
+        with open(TG_PATH, encoding="utf-8") as f:
+            tg_ok = bool(json.load(f).get("ok"))
+    except Exception:
+        tg_ok = False
+    return zones, tg_ok
 
 
 def _parse_time(value):
@@ -142,7 +173,7 @@ def to_zone(detail, layer):
     }
 
 
-def write_outputs(zones, live, note):
+def write_outputs(zones, live, note, feed_ok=True):
     os.makedirs(DATA_DIR, exist_ok=True)
     with open(JSON_PATH, "w", encoding="utf-8") as f:
         json.dump(zones, f, indent=2, ensure_ascii=False)
@@ -156,6 +187,7 @@ def write_outputs(zones, live, note):
             "by_layer": by_layer,
             "lookback_hours": LOOKBACK_HOURS,
             "note": note,
+            "feed_ok": feed_ok,
             "scraped_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         }, f, indent=2, ensure_ascii=False)
     gh_out = os.getenv("GITHUB_OUTPUT")
@@ -181,7 +213,9 @@ def main():
             details = list(pool.map(load_detail, feed))
         zones = [z for z in (to_zone(d, layers.get(it["layerId"], {})) for it, d in zip(feed, details)) if z]
     except Exception as e:
-        write_outputs([], False, f"API error: {type(e).__name__}")
+        zones, tg_ok = fallback(since)
+        # live stays true when another live source (the Telegram news source) answered, so the page still updates
+        write_outputs(zones, tg_ok, f"feed API error ({type(e).__name__}); kept {len(zones)} published feed reports", feed_ok=False)
         return
 
     # A reachable API with zero alerts is still a real, live result

@@ -75,17 +75,17 @@ jobs:
       - name: Install Playwright Chromium (+ system deps)
         run: playwright install --with-deps chromium
 
+      - name: Telegram news source (reader reports of explosions, evacuation, airspace, earthquakes); before the feed, which falls back on it
+        continue-on-error: true
+        timeout-minutes: 3
+        run: python src/tg_news.py
+
       - name: Fetch location reports
         id: scrape
         env:
           FEED_API: ${{ secrets.FEED_API }}
           FEED_ORIGIN: ${{ secrets.FEED_ORIGIN }}
         run: python src/fetch_reports.py
-
-      - name: Telegram news source (reader reports of explosions, evacuation, airspace, earthquakes)
-        continue-on-error: true
-        timeout-minutes: 3
-        run: python src/tg_news.py
 
       - name: Build base map
         run: python src/build_base_map.py
