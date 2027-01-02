@@ -1,0 +1,63 @@
+name: reel-post
+
+# Posts one approved Reel to the Telegram channel. Dispatched by hand (or by Hark) only
+# after the owner has approved that specific post. Nothing runs on a schedule here.
+on:
+  workflow_dispatch:
+    inputs:
+      video_url:
+        description: 'Short-lived HTTPS URL of the 720p MP4'
+        required: true
+      caption_b64:
+        description: 'Caption, base64 (UTF-8), max 1024 characters'
+        required: true
+      pin:
+        description: 'Pin the post in the channel'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download video
+        env:
+          VIDEO_URL: ${{ inputs.video_url }}
+        run: |
+          echo "::add-mask::$VIDEO_URL"
+          curl -fsSL --max-time 300 -o reel.mp4 "$VIDEO_URL"
+          ls -l reel.mp4
+      - name: Send to Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: "@urbantransitmesh"
+          CAPTION_B64: ${{ inputs.caption_b64 }}
+          PIN: ${{ inputs.pin }}
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, subprocess, sys
+          tok = os.environ["TELEGRAM_BOT_TOKEN"]; chat = os.environ["TELEGRAM_CHAT_ID"]
+          cap = base64.b64decode(os.environ["CAPTION_B64"]).decode("utf-8")
+          if len(cap) > 1024:
+              sys.exit(f"caption too long: {len(cap)}")
+          out = subprocess.run(["curl", "-sS", "--max-time", "300",
+              f"https://api.telegram.org/bot{tok}/sendVideo",
+              "-F", f"chat_id={chat}", "-F", "video=@reel.mp4",
+              "-F", "supports_streaming=true", "-F", f"caption={cap}"],
+              capture_output=True, text=True).stdout
+          r = json.loads(out)
+          if not r.get("ok"):
+              sys.exit("sendVideo failed: " + str(r.get("description")))
+          mid = r["result"]["message_id"]
+          print("posted message", mid)
+          if os.environ.get("PIN") == "true":
+              p = json.loads(subprocess.run(["curl", "-sS",
+                  f"https://api.telegram.org/bot{tok}/pinChatMessage",
+                  "-d", f"chat_id={chat}", "-d", f"message_id={mid}",
+                  "-d", "disable_notification=true"], capture_output=True, text=True).stdout)
+              print("pinned" if p.get("ok") else "pin failed: " + str(p.get("description")))
+          PY
